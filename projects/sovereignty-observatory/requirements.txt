@@ -1,6 +1,7 @@
 # Python 3.11. Exact versions with which edition 2026 was built and checked (22 Nov 2026).
 
-# Pipeline: fetch_data.py (standard library only), analyse.py, export_texts.py
+# Pipeline: fetch_data.py (standard library, and certifi for the certificates), analyse.py, export_texts.py
+certifi==2026.11.20
 pandas==3.1.1
 numpy==2.4.6
 openpyxl==3.1.5

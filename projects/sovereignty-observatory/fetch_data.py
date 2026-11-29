@@ -17,11 +17,22 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import ssl
 import time
 import urllib.request
 from pathlib import Path
 
 from chains import stages
+
+# The certificates the downloads trust: certifi's bundle when it is installed (requirements.txt). Some Pythons, such
+# as the one uv installs on macOS, lack the certificate Eurostat's chain needs and stop with CERTIFICATE_VERIFY_FAILED;
+# without certifi, the system's certificates.
+try:
+    import certifi
+
+    TLS = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    TLS = ssl.create_default_context()
 
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
@@ -99,7 +110,7 @@ def get(url: str, retries: int = 3) -> bytes:
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "sovereignty-observatory/1.0"})
-            with urllib.request.urlopen(req, timeout=300) as r:  # redirects are followed automatically
+            with urllib.request.urlopen(req, timeout=300, context=TLS) as r:  # redirects are followed automatically
                 return r.read()
         except Exception:
             if attempt == retries - 1:
