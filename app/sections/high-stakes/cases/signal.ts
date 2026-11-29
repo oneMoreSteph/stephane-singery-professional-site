@@ -44,7 +44,7 @@ export default {
       '04 / THE RESULT',
       'Alerts teams act on.',
       [
-        '525 tests a day, about 60,000 executions so far.',
+        '680 tests a day, about 80,000 executions so far.',
         'Harmless alerts leave the teams’ queue and stay on record.',
         'What reaches the teams is worth acting on.',
         'Teams trust their alerts.',

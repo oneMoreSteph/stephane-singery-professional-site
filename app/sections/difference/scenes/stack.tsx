@@ -422,7 +422,7 @@ function Observability() {
       <Inspectable
         id="st-marts"
         title="Snowflake marts, tested"
-        body="Elementary tests run on the Snowflake marts: 525 a day.|One mart shows an anomaly."
+        body="Elementary tests run on the Snowflake marts: 680 a day.|One mart shows an anomaly."
       >
         <g>
           <Lab x={390} y={150} t="SNOWFLAKE · MARTS" c="center" />
@@ -433,7 +433,7 @@ function Observability() {
             </Fragment>
           ))}
           <Lab x={480} y={176} t="!" c="center warm" />
-          <Sub x={390} y={300} t="Elementary tests · 525 a day" c="center" />
+          <Sub x={390} y={300} t="Elementary tests · 680 a day" c="center" />
         </g>
       </Inspectable>
       <Arrow from={[522, 238]} to={[556, 238]} />
@@ -488,7 +488,7 @@ function Observability() {
           <Sub x={374} y={372} t="Confirmed by the next run" c="end" />
         </g>
       </Inspectable>
-      <Close t="OBSERVABILITY · EVERY ALERT FIXED" s="525 tests a day; each anomaly qualified, then fixed.">
+      <Close t="OBSERVABILITY · EVERY ALERT FIXED" s="680 tests a day; each anomaly qualified, then fixed.">
         <CaseChip
           x={560}
           y={578}

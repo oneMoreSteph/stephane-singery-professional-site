@@ -536,7 +536,7 @@ function ThePlatform() {
 
 // ---------- 5 · In operation ----------
 const D = { x: 240, y: 300, r: 150 };
-const N = 525;
+const N = 680;
 const bad = [137, 402];
 const flow: [string, string, React.ReactNode][] = [
   ['DETECT', 'In the run, automatically', icon.lens],
@@ -552,9 +552,9 @@ function InOperation() {
     <Layer steps={[4]}>
       <Lab x={40} y={92} t="TODAY'S RUN" c="strong" />
       <Inspectable
-        id="vs-525"
-        title="525 tests a day"
-        body="525 automated tests run every day; about 60,000 executions so far.|Industrialised: no manual run."
+        id="vs-680"
+        title="680 tests a day"
+        body="680 automated tests run every day; about 80,000 executions so far.|Industrialised: no manual run."
       >
         <g>
           {Array.from({ length: N }, (_, i) => {
@@ -582,19 +582,19 @@ function InOperation() {
           </path>
           <circle className="tx-stop" cx={D.x} cy={D.y} r="5" />
           <T x={D.x} y={D.y + 52} className="tx-big center">
-            525
+            680
           </T>
           <Sub x={D.x} y={D.y + 76} t="Tests a day" c="center" />
         </g>
       </Inspectable>
       <Inspectable
-        id="vs-60k"
-        title="About 60,000 executions"
-        body="About 60,000 test executions so far.|A platform in daily use."
+        id="vs-80k"
+        title="About 80,000 executions"
+        body="About 80,000 test executions so far.|A platform in daily use."
       >
         <g>
           <T x={D.x} y={510} className="tx-big center">
-            ~60,000
+            ~80,000
           </T>
           <Sub x={D.x} y={536} t="Executions so far" c="center" />
         </g>
@@ -668,7 +668,7 @@ function Observability() {
             d="M60 384H94V362H128V346H162V318H196V290H230V262H264V230H298V206"
           />
           <circle className="tx-stop" cx={298} cy={206} r="5" />
-          <Lab x={290} y={192} t="525" c="end warm" />
+          <Lab x={290} y={192} t="680" c="end warm" />
           <Lab x={336} y={176} t="BY DOMAIN" />
           {domains.map(([d, v], k) => (
             <Fragment key={d}>

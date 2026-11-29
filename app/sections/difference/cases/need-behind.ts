@@ -35,7 +35,7 @@ export default {
         'Asked: Data tests.',
         'Seen: tests are one signal among others.',
         'Built: a Data Quality and Observability platform. Detect, qualify, prioritise, notify, govern.',
-        '525 tests a day.',
+        '680 tests a day.',
       ],
     ],
   ],

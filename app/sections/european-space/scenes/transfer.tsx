@@ -496,9 +496,9 @@ const fiveVs: [string, string, string, string, string, string, string, React.Rea
     'VERACITY',
     'How far it can be trusted',
     'VERISURE',
-    '525 Data tests a day',
+    '680 Data tests a day',
     'verisure',
-    'Veracity: how far the Data can be trusted.|At Verisure, 525 automated Data tests a day, and each anomaly fixed.',
+    'Veracity: how far the Data can be trusted.|At Verisure, 680 automated Data tests a day, and each anomaly fixed.',
     <>
       <path d="M0-15L13-10V0C13 8 7 13 0 16C-7 13-13 8-13 0V-10Z" />
       <path d="M-6 0L-2 5 7-5" />

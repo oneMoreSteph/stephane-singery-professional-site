@@ -268,16 +268,16 @@ function Result() {
       </Inspectable>
       <Inspectable
         id="sg-volume"
-        title="525 tests a day"
-        body="525 tests a day, about 60,000 executions so far.|The volume behind every alert."
+        title="680 tests a day"
+        body="680 tests a day, about 80,000 executions so far.|The volume behind every alert."
       >
         <g>
           <T x={720} y={140} className="tx-big">
-            525 / day
+            680 / day
           </T>
           <Sub x={720} y={166} t="Automated Data tests" />
           <T x={720} y={240} className="tx-big">
-            ~60,000
+            ~80,000
           </T>
           <Sub x={720} y={266} t="Executions so far" />
         </g>

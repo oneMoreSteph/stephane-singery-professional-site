@@ -31,7 +31,7 @@ export const concepts: Record<string, [what: string, why: string]> = {
   ],
   'nb-iv': [
     'An automated Data test: a check that runs by itself and says whether Data meets a rule.',
-    '525 run every day, in place of manual controls.',
+    '680 run every day, in place of manual controls.',
   ],
   'nb-patient': [
     'The Data the whole company relies on to decide and operate.',
@@ -181,7 +181,7 @@ export const concepts: Record<string, [what: string, why: string]> = {
   ],
   'o-sensors': [
     'Elementary: an open-source observability tool for dbt, which stores and reports test results.',
-    '525 automated tests a day: a sensor on every section.',
+    '680 automated tests a day: a sensor on every section.',
   ],
   'o-leak': [
     'A Data anomaly: a value, a volume or a delay outside what is expected.',

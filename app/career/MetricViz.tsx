@@ -144,20 +144,20 @@ function views(still: boolean): Record<string, () => React.ReactNode> {
     ),
     verisure: () => (
       <>
-        {Array.from({ length: 105 }, (_, i) => (
+        {Array.from({ length: 136 }, (_, i) => (
           <rect
             key={i}
             className={`mv-test ${i === 58 ? 'ko' : 'mv-fill'}`}
-            style={v(i * 0.48)}
-            x={(2 + (i % 35) * 7.85).toFixed(2)}
-            y={5 + Math.floor(i / 35) * 8}
+            style={v(i * 0.37)}
+            x={(2 + (i % 34) * 8.12).toFixed(2)}
+            y={5 + Math.floor(i / 34) * 8}
             width="6"
             height="6"
             rx="1"
           />
         ))}
         {still ? null : (
-          <rect className="mv-scan" y="3" width="3" height="26">
+          <rect className="mv-scan" y="3" width="3" height="34">
             <animate attributeName="x" values="2;276;2" dur="8s" repeatCount="indefinite" />
           </rect>
         )}

@@ -426,7 +426,7 @@ function Verisure() {
             </Fragment>
           ))}
           <T x={60} y={262} className="tx-win-t">
-            525 TESTS A DAY
+            680 TESTS A DAY
           </T>
         </Win>
       </Inspectable>

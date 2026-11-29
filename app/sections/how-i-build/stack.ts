@@ -132,7 +132,7 @@ export const groups: StackGroup[] = [
       },
       {
         name: 'Automated tests in production',
-        what: '525 tests a day, about 60,000 executions so far; qualification, prioritisation, alerts, fixes.',
+        what: '680 tests a day, about 80,000 executions so far; qualification, prioritisation, alerts, fixes.',
         cases: ['verisure'],
       },
       {

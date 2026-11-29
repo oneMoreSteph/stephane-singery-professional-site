@@ -50,9 +50,9 @@ export default {
     ],
     [
       '05 / IN OPERATION',
-      '525 tests, every day.',
+      '680 tests, every day.',
       [
-        'Tests industrialised and automated: 525 a day, about 60,000 executions so far.',
+        'Tests industrialised and automated: 680 a day, about 80,000 executions so far.',
         'Qualification, prioritisation and automatic alerts: teams treat each anomaly quickly.',
         'An alert is worth its fix: each anomaly is fixed, then confirmed by the next run.',
       ],
@@ -105,6 +105,6 @@ export default {
     period: '2025–present',
     title: 'Analytics Engineer · apprenticeship',
     fact: 'From a request for Data tests to a Data Quality and Observability platform.',
-    metric: ['525', 'One square: 5 tests', 'automated Data tests a day'],
+    metric: ['680', 'One square: 5 tests', 'automated Data tests a day'],
   },
 } satisfies Case;
