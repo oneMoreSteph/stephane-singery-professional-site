@@ -6,16 +6,16 @@ test('the cockpit leads through Courses to the NYC Taxi case and back', async ({
   await page.goto('/');
   await page.locator('#cockpit').getByRole('link', { name: 'COURSES' }).click();
   await expect(page).toHaveURL(/\/courses\/?$/);
-  // The cockpit locks scrolling; a page reached from it must scroll again.
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+  // The cockpit locks scrolling; a page reached from it must scroll again, once its transition has landed.
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflow))
+    .not.toBe('hidden');
   await expect(page.getByRole('heading', { name: 'Data Visualisation & BI' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'mathew.mano@gmail.com' })).toBeVisible();
-  // Projects are collapsed by default: open the course's projects first.
-  await expect(page.getByRole('link', { name: /Open the project/ })).toBeHidden();
-  await page.locator('.course__projects-title').first().click();
+  // Data Visualisation & BI's projects are open on arrival (DEC-120): the page scrolls to the NYC Taxi card.
   await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await page.getByRole('link', { name: /Open the project/ }).click();
+  await page.getByRole('link', { name: /NYC Taxi/ }).click();
   await expect(page).toHaveURL(/\/courses\/nyc-taxi\/?$/);
   await expect(page.getByRole('heading', { name: /One day/ })).toBeVisible();
   await expect(page.locator('.taxi-steps button')).toHaveCount(9);
