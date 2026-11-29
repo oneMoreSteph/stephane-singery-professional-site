@@ -60,14 +60,6 @@ for (const size of [128, 320]) {
     (s) => s.webp({ effort: 6, quality: 84 }),
   );
 }
-// Mano Mathew (Data Visualisation & BI): 320 × 320 copy of his LinkedIn photo; hair at the top edge, chin at 232 px.
-await portrait(
-  'courses/mano-mathew.jpg',
-  'assets/courses/mano-mathew.jpg',
-  { left: 7, top: -10, size: 280 },
-  320,
-  (s) => s.jpeg({ quality: 86, mozjpeg: true }),
-);
 
 // Favicons from one SVG.
 await copyFile(src('favicon.svg'), out('favicon.svg'));
