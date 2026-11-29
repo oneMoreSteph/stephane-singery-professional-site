@@ -355,3 +355,12 @@ body.landing :is(.chapter,.map,.detail-overlay,.track-overlay),body.landing :is(
 .value-tip:after{content:"";position:absolute;left:20px;top:100%;border:7px solid transparent;border-top-color:rgba(246,215,122,.8)}
 .value-tag:hover>.value-tip{opacity:1;visibility:visible;transform:none;transition:opacity .32s cubic-bezier(.2,.72,.16,1) .08s,transform .32s cubic-bezier(.2,.72,.16,1) .08s,visibility 0s}
 @media(prefers-reduced-motion:reduce){.value-tag,.value-tip,.value-tag:hover>.value-tip{transition:none}}
+/* The cockpit and the world cross-fade on the graphics card, so work on the page never stalls them (DEC-110). */
+.cockpit{will-change:transform,opacity}.world-canvas{will-change:opacity}
+/* Courses, in view under the cockpit's intro (DEC-110): the EFREI logo, a gold outline, the site's easing. */
+.cockpit-courses{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:10px 16px 10px 14px;border:1px solid rgba(246,215,122,.6);border-radius:999px;background:rgba(6,16,24,.62);color:#f6d77a;font-size:10px;font-weight:820;letter-spacing:.16em;text-decoration:none;text-shadow:none;transition:background-color .25s cubic-bezier(.2,.8,.2,1),border-color .25s cubic-bezier(.2,.8,.2,1)}
+.cockpit-courses:hover,.cockpit-courses:focus-visible{background:rgba(246,215,122,.16);border-color:#f6d77a}
+.cockpit-courses .efrei-logo{height:18px;width:auto}
+.cockpit-courses b{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.cockpit-courses:hover b{transform:translateX(3px)}
+@media(max-width:700px){.cockpit-courses{margin-top:14px;padding:8px 12px;font-size:9px}.cockpit-courses .efrei-logo{height:15px}}
+@media(prefers-reduced-motion:reduce){.cockpit-courses,.cockpit-courses b{transition:none}}

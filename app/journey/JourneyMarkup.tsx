@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { countWord, pad, stopCount, stopSections } from '~/content';
 import { site } from '~/site';
 import { CockpitScreens } from './CockpitScreens';
+import { EfreiLogo } from '~/sections/courses/origin';
 
 const first = stopSections[0];
 const last = stopSections[stopSections.length - 1];
@@ -52,6 +53,10 @@ export const JourneyMarkup = memo(function JourneyMarkup({ onStart }: { onStart:
               From live rail operations to Data Platforms and observability: I design for production and think
               for operations. My next step: contributing to Europe’s technological sovereignty.
             </p>
+            {/* The way to that next step, in view (DEC-110): the courses where the sovereignty work lives. */}
+            <Link className="cockpit-courses" to="/courses" prefetch="intent" viewTransition>
+              <EfreiLogo /> COURSES <b aria-hidden="true">→</b>
+            </Link>
           </div>
           <button
             className="display-entry"
@@ -79,11 +84,8 @@ export const JourneyMarkup = memo(function JourneyMarkup({ onStart }: { onStart:
             >
               VIEW {first.title.toUpperCase()} ↗
             </button>
-            <Link className="text-link" to="/contact">
+            <Link className="text-link" to="/contact" viewTransition>
               CONTACT ↗
-            </Link>
-            <Link className="text-link" to="/courses">
-              COURSES ↗
             </Link>
           </div>
         </section>
@@ -219,9 +221,15 @@ export const JourneyMarkup = memo(function JourneyMarkup({ onStart }: { onStart:
                 <a href={site.cv} target="_blank" rel="noopener">
                   OPEN CV ↗
                 </a>
-                <Link to="/how-i-build">HOW I BUILD ↗</Link>
-                <Link to="/courses">COURSES ↗</Link>
-                <Link to="/contact">CONTACT ↗</Link>
+                <Link to="/how-i-build" viewTransition>
+                  HOW I BUILD ↗
+                </Link>
+                <Link to="/courses" viewTransition>
+                  COURSES ↗
+                </Link>
+                <Link to="/contact" viewTransition>
+                  CONTACT ↗
+                </Link>
               </span>
             </div>
           </div>

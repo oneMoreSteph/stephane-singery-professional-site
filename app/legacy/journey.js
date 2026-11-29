@@ -48,6 +48,8 @@ let pointerX = 0, pointerY = 0, globeDrag = null, suppressClick = false, globeAn
 let lastDetailTrigger = null, lastMapTrigger = null, detailHasHistoryEntry = false;
 let activeView = null, viewHandle = null, viewHasHistoryEntry = false, lastViewTrigger = null, chapterInstrument = null;
 let returnTrip = null;
+// When the scene last changed: the cockpit hides the world once its cross-fade is over (DEC-110).
+let sceneAt = 0, hardwareReady = null;
 const devices = {};
 const orbitLines = [];
 const raycaster = new THREE.Raycaster();
@@ -56,6 +58,7 @@ const clock = new THREE.Clock();
 
 function setScene(next) {
   activeScene = next;
+  sceneAt = performance.now();
   body.dataset.scene = next;
   experience.scrollTop = 0;
   cockpit.inert = next !== 'cockpit';
@@ -313,7 +316,8 @@ const smooth = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function moveCamera(toPosition, toLook, duration, done) {
   if (!worldReady || !camera) { done?.(); return; }
-  cameraMove = { start: performance.now(), duration: reducedMotion ? 80 : duration, from: camera.position.clone(), fromLook: currentLook.clone(), to: toPosition.clone(), toLook: toLook.clone(), done };
+  // The clock starts on the first frame drawn, so a slow first frame never makes the glide jump (DEC-110).
+  cameraMove = { start: null, duration: reducedMotion ? 80 : duration, from: camera.position.clone(), fromLook: currentLook.clone(), to: toPosition.clone(), toLook: toLook.clone(), done };
 }
 
 async function openMap(push = true) {
@@ -547,6 +551,8 @@ function stepPreview(delta) {
 function tick(time) {
   frameId = requestAnimationFrame(tick);
   if (!renderer) return;
+  // The cockpit covers the world once its cross-fade is over: nothing to draw until the visitor leaves it (DEC-110).
+  if (activeScene === 'cockpit' && !cameraMove && time - sceneAt > 3000) return;
   const elapsed = clock.getElapsedTime();
   for (const [id, device] of Object.entries(devices)) {
     const target = activeScene === 'map' || (activeScene === 'cockpit' && id !== activeDestination) ? device.mapUnit : device.chapterUnit;
@@ -571,6 +577,7 @@ function tick(time) {
     if (t >= 1) globeMove = null;
   }
   if (cameraMove) {
+    cameraMove.start ??= time;
     const t = Math.min(1, (time - cameraMove.start) / cameraMove.duration);
     const ease = smooth(t);
     camera.position.copy(cameraMove.from).lerp(cameraMove.to, ease);
@@ -610,7 +617,7 @@ async function initWorld() {
       worldReady = true;
       requestAnimationFrame(tick);
       listen(window, 'resize', resize);
-      loadHardware().catch(error => console.warn('Spacecraft models unavailable:', error));
+      hardwareReady = loadHardware().catch(error => console.warn('Spacecraft models unavailable:', error));
       return true;
     } catch (error) {
       console.error('Mission map unavailable:', error);
@@ -791,5 +798,18 @@ function destroy() {
   renderer?.dispose();
 }
 
-return { start, goTo, destroy };
+// Prepares the world while the cockpit is shown (DEC-110): the code, the textures and the spacecraft load, the GPU
+// programs compile and the Earth's texture is uploaded ahead, so leaving the cockpit starts at once and stays smooth.
+// Nothing is drawn while the cockpit covers the world.
+async function prepare() {
+  if (!(await initWorld()) || !renderer) return;
+  await hardwareReady;
+  const anchors = Object.values(devices).map(device => [device.anchor, device.anchor.visible]);
+  for (const [anchor] of anchors) anchor.visible = true;
+  renderer.compile(scene, camera);
+  if (earth?.material.map) renderer.initTexture(earth.material.map);
+  for (const [anchor, visible] of anchors) anchor.visible = visible;
+}
+
+return { start, goTo, prepare, destroy };
 }

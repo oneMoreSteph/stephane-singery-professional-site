@@ -13,16 +13,27 @@ type Loaded = {
 };
 import { JourneyMarkup } from './JourneyMarkup';
 
-// The 3D journey and Three.js load only when needed: never for the cockpit alone.
+// The 3D journey and Three.js load after the cockpit has shown, never before it (loaded once, DEC-110).
+let journeyCode: Promise<Loaded> | null = null;
 const loadJourney = () =>
-  Promise.all([import('~/legacy/journey.js'), import('~/cases/mountCase'), import('~/career/mount')]).then(
-    ([journey, cases, career]) => ({
-      startJourney: journey.startJourney,
-      mountCase: cases.mountCase,
-      mountInstrument: career.mountInstrument,
-      mountView: career.mountView,
-    }),
-  );
+  (journeyCode ??= Promise.all([
+    import('~/legacy/journey.js'),
+    import('~/cases/mountCase'),
+    import('~/career/mount'),
+  ]).then(([journey, cases, career]) => ({
+    startJourney: journey.startJourney,
+    mountCase: cases.mountCase,
+    mountInstrument: career.mountInstrument,
+    mountView: career.mountView,
+  })));
+
+/** A connection where a visitor would rather not download the 3D world before asking for it. */
+const sparing = () => {
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  return Boolean(connection?.saveData) || /2g|3g/.test(connection?.effectiveType ?? '');
+};
 
 /** Old "#earth?case=rail" addresses become "/experience/rail". */
 function fromOldHash(hash: string): string | null {
@@ -101,6 +112,34 @@ export function JourneyIsland() {
       loadJourney().then((loaded) => create(loaded).goTo(pathname, search));
     }
   }, [location, create]);
+
+  // On the cockpit, the journey is prepared ahead (DEC-110): at idle time on a good connection, otherwise as soon as
+  // the visitor points at or focuses "Start the journey". Its first move then starts at once and stays smooth.
+  useEffect(() => {
+    if (window.location.pathname !== '/') return;
+    let gone = false;
+    const prepare = () => {
+      if (gone) return;
+      void loadJourney().then((loaded) => {
+        if (!gone) void create(loaded).prepare();
+      });
+    };
+    const button = document.getElementById('open-map');
+    const intents = ['pointerenter', 'focus', 'touchstart'] as const;
+    for (const intent of intents) button?.addEventListener(intent, prepare, { once: true, passive: true });
+    const idleApi = typeof window.requestIdleCallback === 'function';
+    const idle = sparing()
+      ? 0
+      : idleApi
+        ? window.requestIdleCallback(prepare, { timeout: 2500 })
+        : window.setTimeout(prepare, 1500);
+    return () => {
+      gone = true;
+      for (const intent of intents) button?.removeEventListener(intent, prepare);
+      if (idle && idleApi) window.cancelIdleCallback(idle);
+      else if (idle) window.clearTimeout(idle);
+    };
+  }, [create]);
 
   // Buttons pressed before the journey has loaded: load it, then go where the button points.
   const onStart = useCallback(

@@ -16,6 +16,8 @@ export interface JourneyOptions {
 export interface Journey {
   start(pathname: string, search: string): void;
   goTo(pathname: string, search: string): Promise<void>;
+  /** Loads and compiles the world ahead while the cockpit is shown (DEC-110); draws nothing. */
+  prepare(): Promise<void>;
   destroy(): void;
 }
 
