@@ -44,9 +44,11 @@ Two pages open from the cockpit too:
 
 ## ⚡ Quick start
 
-You need **Node.js 22 or later**.
+You need **Node.js 22 or later**. Get the code, then work from the repository's root folder (the one that holds `package.json`):
 
 ```bash
+git clone https://github.com/oneMoreSteph/stephane-singery-professional-site.git
+cd stephane-singery-professional-site
 npm install
 ```
 
@@ -80,6 +82,8 @@ Then open <http://127.0.0.1:8901>.
 
 ## 📋 Commands
 
+Run every command from the repository's root folder (the one that holds `package.json`).
+
 | Command           | What it does                                                        |
 | ----------------- | ------------------------------------------------------------------- |
 | `npm install`     | Installs the packages, once                                         |
@@ -94,7 +98,7 @@ Then open <http://127.0.0.1:8901>.
 
 ## ✅ Quality gates
 
-GitHub Actions runs them on every push and pull request ([`quality.yml`](.github/workflows/quality.yml)). Run them all locally with `npm run verify`.
+GitHub Actions runs them on every push and pull request ([`quality.yml`](.github/workflows/quality.yml)). Run them all locally with `npm run verify`, from the repository's root folder (the one that holds `package.json`).
 
 | Gate             | Command                 | What it checks                                                                                                                                                                               |
 | ---------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -189,12 +193,14 @@ Every portrait uses the same framing in its round frame: the whole hair at the t
 
 1. Put the original photo in `assets-src/`.
 2. Add one `portrait()` line in `scripts/optimize-images.mjs`, with the square to keep.
-3. Run `npm run images`.
+3. Run `npm run images` from the repository's root folder (the one that holds `package.json`).
 
 </details>
 
 <details>
 <summary>👀 <b>Check visual changes</b></summary>
+
+From the repository's root folder (the one that holds `package.json`):
 
 ```bash
 npm run build && npm run preview                                   # in one terminal

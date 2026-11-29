@@ -61,7 +61,7 @@ payment type and itemised tolls/taxes/surcharges constrain explanations of charg
 
 ## Reproduce the analysis
 
-From the repository root, with Python 3.11 or newer:
+From the repository's root folder (the one that holds `package.json`), with Python 3.11 or newer:
 
 ```bash
 python3 -m venv projects/nyc-taxi/.venv
@@ -81,7 +81,7 @@ python projects/nyc-taxi/build_notebook.py
 
 `build_notebook.py` writes the notebook, executes it in a real Jupyter kernel and exports
 `reports/analytical_notebook.html`. To rerun it by hand, open it in Jupyter and run all cells.
-The notebook resolves paths from either the repository root or this project folder.
+The notebook resolves paths from either the repository's root folder or this project folder.
 
 The validated analytical execution used Python 3.14.7, pandas 3.1.1, NumPy 2.5.4,
 Plotly.py 7.1.0 and missingno 0.5.2. The portfolio bundles Plotly.js 4.1.1 from that installed
@@ -89,7 +89,7 @@ Plotly package; its original license notices are retained.
 
 ## Run the portfolio
 
-From the repository root:
+From the repository's root folder (the one that holds `package.json`):
 
 ```bash
 npm install
@@ -102,7 +102,7 @@ and rebuild the site after changing the source or cleaning rules.
 The interpretations describe this submitted sample and configuration; review their text
 whenever the data or analytical choices change.
 
-For the production site and existing repository checks:
+For the production site and existing repository checks, from the same folder:
 
 ```bash
 npm run check

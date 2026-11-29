@@ -75,18 +75,20 @@ together, and every page above answers.
 
 ## Run
 
-**Pipeline**, from `projects/sovereignty-observatory/`:
+**Pipeline**, from its folder, `projects/sovereignty-observatory/`:
 
 ```bash
+cd projects/sovereignty-observatory   # from the repository's root folder (the one that holds `package.json`)
 uv run --no-project --python 3.11 --with-requirements requirements.txt python fetch_data.py      # 1 to 10 minutes, with the connection
 uv run --no-project --python 3.11 --with-requirements requirements.txt python analyse.py         # edition_<year>.json
 uv run --no-project --python 3.11 --with-requirements requirements.txt python export_texts.py    # texts_<year>.json
 uv run --no-project --python 3.11 --with-requirements requirements.txt python build_notebook.py  # review notebook (DEC-025)
 ```
 
-Without uv: `python3.11 -m pip install -r requirements.txt`, then `python3.11 <script>` in the same order.
+Without uv, from the same folder: `python3.11 -m pip install -r requirements.txt`, then `python3.11 <script>` in the same
+order.
 
-**Site**, from the repository root:
+**Site**, from the repository's root folder (the one that holds `package.json`):
 
 ```bash
 npm ci            # the exact versions of package-lock.json
@@ -103,7 +105,7 @@ member-state files and `texts_2026.json` came out byte-identical.
 
 ## Checks
 
-From the repository root, after `npm ci`:
+From the repository's root folder (the one that holds `package.json`), after `npm ci`:
 
 | Command                 | What it checks                                                                |
 | ----------------------- | ----------------------------------------------------------------------------- |
@@ -116,7 +118,8 @@ From the repository root, after `npm ci`:
 
 ## Troubleshooting
 
-- **Port 8901 already in use**: `node scripts/serve.mjs 8902`, then use port 8902 in the addresses above.
+- **Port 8901 already in use**: from the repository's root folder (the one that holds `package.json`), `node scripts/serve.mjs 8902`, then use port 8902 in the
+  addresses above.
 - **`npm ci` refuses to run**: check `node --version` (22 or later).
 - **No Python 3.11**: `uv` installs it on the fly with the commands above
   ([install uv](https://docs.astral.sh/uv/getting-started/installation/)).
@@ -132,7 +135,7 @@ From the repository root, after `npm ci`:
    have Stéphane validate them, then run `export_texts.py`, which writes `data/editions/texts_<year>.json`.
 4. In `app/sections/courses/sovereignty-observatory/edition.ts`, point the two imports and the member-state folder
    (`members_<year>/`) to the new year.
-5. `npm run build`. Keep the previous edition files in `data/editions/`.
+5. `npm run build`, from the repository's root folder (the one that holds `package.json`). Keep the previous edition files in `data/editions/`.
 
 ## Folder map
 
