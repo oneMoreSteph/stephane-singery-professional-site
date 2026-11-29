@@ -37,30 +37,32 @@ together, and every page above answers.
 
 ## What the brief asks, and where it is
 
-| The brief                                      | In the dashboard                                                                                                                                                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A decision-maker and the decisions it supports | The welcome card and the tour's first stop: an analyst in an EU economic-security unit; spot the dependencies, decide which to treat first, recommend the lever                                        |
-| At least 3 analytical questions                | Five standing **watches**, each a question: Dependencies, Chokepoints, Instrumentalisation risk, Levers, Priorities                                                                                    |
-| At least 5 KPIs                                | The five watch tiles under the title, each with its value, its trend since 2015 and whether it is better or worse for Europe (see [Indicators](#indicators))                                           |
-| An executive overview first                    | The main view: the five tiles, the priority matrix played from 2015 to 2025, and the priority list beside it                                                                                           |
-| A comparison: actual, benchmark, gap, change   | The Levers watch (defence R&T against the EDA 2% target, investment against the 20% benchmark), and the "Actual against benchmark" table of every item's detail: Actual · Benchmark · Gap · Since 2015 |
-| Drill-down and filters                         | EU27 → any member state (every chart turns to it), € ↔ tonnes, the list's filters by situation and by chain, an item's detail, each chart ↔ its table with a CSV export                                |
-| A Decision Support / Recommendations page      | **Decision** in the top bar: what to act on first, what to protect, the signals to watch, Europe's own effort, the limits; its lines open the items and views that show the evidence                   |
-| What-if, labelled as a simulation              | "What if it is missing?" in an item's detail opens the systemic cartography's What if, cut on that item. It traces dependencies through the cartography's links; it never forecasts losses             |
-| Data sourcing, cleaning and quality            | [Sources](#sources), [Data quality decisions](#data-quality-decisions), [Limits of the data](#limits-of-the-data), and the Method view in the top bar                                                  |
+| The brief                                      | In the dashboard                                                                                                                                                                                                           |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A decision-maker and the decisions it supports | The welcome card and the tour's first stop: an analyst in an EU economic-security unit; spot the dependencies, decide which to treat first, recommend the lever                                                            |
+| At least 3 analytical questions                | Five standing **watches**, each a question: Dependencies, Chokepoints, Instrumentalisation risk, Levers, Priorities                                                                                                        |
+| At least 5 KPIs                                | The five watch tiles under the title, each with its value and whether it is better or worse for Europe; four also draw their trend over the years (see [Indicators](#indicators))                                          |
+| An executive overview first                    | The main view: the five tiles, the priority matrix played from 2015 to 2025, and the priority list beside it                                                                                                               |
+| A comparison: actual, benchmark, gap, change   | The Levers watch (defence R&T against the EDA 2% target, investment against the 20% benchmark), and the "Actual against benchmark" table of every item's detail: Actual · Benchmark · Gap · Since 2015                     |
+| Drill-down and filters                         | EU27 → any member state (every chart turns to it), € ↔ tonnes, the list's filters by situation and by chain, an item's detail, whose charts flip to their table with a CSV export; the priority list exports what it shows |
+| A Decision Support / Recommendations page      | **Decision** in the top bar: what to act on first, what to protect, the signals to watch, Europe's own effort, the limits; its lines open the items and views that show the evidence                                       |
+| What-if, labelled as a simulation              | "What if it is missing?" in an item's detail opens the systemic cartography's What if, cut on that item. It traces dependencies through the cartography's links; it never forecasts losses                                 |
+| Data sourcing, cleaning and quality            | [Sources](#sources), [Data quality decisions](#data-quality-decisions), [Limits of the data](#limits-of-the-data), and the Method view in the top bar                                                                      |
 
 ## Explore the dashboard
 
 - **Watch tiles** (top): a tile opens its watch and the reading of its chart.
-- **Views**: each watch has several; the arrows under the title, or ← →, step through them.
+- **Views**: each watch has several; the ‹ › arrows of the view bar, or the ← → keys, step through them.
 - **€ ↔ tonnes**: the same indicators by value or by weight.
 - **EU27 ↔ a member state**: the picker in the top bar; the banner says which state is shown.
-- **Priority list** (right): sort, filter, open an item's detail (why it ranks, the recommended lever, Europe's own
-  production, the benchmark, its path since 2015, who supplies it, the member states that buy it).
-- **Chart ↔ table**: every chart has its table and a CSV export.
+- **Priority list** (right): sort, filter, open an item's detail (its situation and figures, the recommended lever,
+  Europe's own production, the benchmark, its path since 2015, who supplies it, and for a stage the member states that
+  buy it).
+- **Chart ↔ table**: in an item's detail, each chart (its path since 2015, who supplies it, the member states that buy
+  it) flips to its table, with a CSV export. The priority list exports what it shows as a CSV.
 - **Method**: the question, the sources, the quality checks and how each indicator is computed, with its formula.
 - **Decision**: the decision support board.
-- **Full screen**, zoom and the player of the years sit on the chart.
+- **Full screen** and zoom sit on the chart; the matrix has its player of the years, 2015 to 2025.
 
 ## Tool versions
 
@@ -128,7 +130,8 @@ From the repository root, after `npm ci`:
 2. `analyse.py` writes `data/editions/edition_<year>.json`, the year being the download year.
 3. The readings in `interpretations.py` quote the figures of edition 2026: reread them against the new figures and
    have Stéphane validate them, then run `export_texts.py`, which writes `data/editions/texts_<year>.json`.
-4. In `app/sections/courses/sovereignty-observatory/edition.ts`, point the two imports to the new year.
+4. In `app/sections/courses/sovereignty-observatory/edition.ts`, point the two imports and the member-state folder
+   (`members_<year>/`) to the new year.
 5. `npm run build`. Keep the previous edition files in `data/editions/`.
 
 ## Folder map
@@ -143,7 +146,9 @@ projects/sovereignty-observatory/          the pipeline
 ├── interpretations.py     the readings validated by Stéphane (DEC-050)
 ├── export_texts.py        exports the validated readings → data/editions/texts_<year>.json
 ├── data/raw/              the downloads, kept out of the repository (DEC-023)
-├── data/editions/         the data contract: edition_<year>.json, texts_<year>.json
+├── data/editions/         the data contract: edition_<year>.json, texts_<year>.json, members_<year>/ (one file per
+│                          member state)
+├── data/context/          the defence motives of each member state, gathered by hand from official texts (draft)
 ├── build_notebook.py      the review notebook (DEC-025), with captions.py, section_indicators.py,
 │                          formula_sources.py and review_nav.html → Observatory_SINGERY_2026_BDML2.ipynb
 ├── reports/               analytical_notebook.html, the review notebook as a web page
@@ -161,6 +166,7 @@ app/sections/courses/sovereignty-observatory/   the dashboard
 ├── scenes/                the SVG scenes and their drawing kit
 ├── story/                 the steps of the analysis as views of the cockpit
 ├── utils/                 pure functions: formats, scales, KPIs, colour ranges
+├── CardPicture.tsx        the Observatory's picture on the Courses page (GroupPicture.tsx: the project group's)
 ├── observatory.css        scene styles
 └── cockpit.css            cockpit styles
 ```
@@ -173,6 +179,7 @@ The route is declared in `app/routes.ts`; the page is listed in `app/sections/co
 | --------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `edition_<year>.json` | `analyse.py`      | every indicator of the edition: chains, quality checks, `trade` (in €), `trade_tonnes` (in tonnes), priorities matrix, defence R&T, defence investment, production facts, R&D shares; shares are 0–1 |
 | `texts_<year>.json`   | `export_texts.py` | the 40 validated readings, keyed by analysis step (`"1-3"`), with `read` and `takeaway`                                                                                                              |
+| `members_<year>/`     | `analyse.py`      | one file per member state: its trade in € and in tonnes and its priority matrix, loaded when a reader picks the state                                                                                |
 
 `edition.ts` imports both files at build time, with their TypeScript types. The dashboard never fetches a source and
 never recomputes an indicator. A field is added on both sides in the same change.
