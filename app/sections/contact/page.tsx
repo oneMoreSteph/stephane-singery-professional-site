@@ -32,7 +32,7 @@ export default function ContactPage() {
         <p className="lede">
           My next step: contributing to Europe’s technological sovereignty. Where it starts:{' '}
           <Link to="/courses#european-technology-sovereignty" viewTransition>
-            European Technology Sovereignty <span aria-hidden="true">→</span>
+            European Technology Sovereignty&nbsp;<span aria-hidden="true">→</span>
           </Link>
         </p>
         <ContactLinks className="contact-links contact-links--large" withText />

@@ -27,6 +27,7 @@ const SovereigntyGroupPicture = lazy(() =>
   import('./sovereignty-observatory/GroupPicture').then((m) => ({ default: m.SovereigntyGroupPicture })),
 );
 import './courses.css';
+import { markFromCourses } from './arrival';
 
 export const meta = () => metaForPath('/courses');
 
@@ -162,7 +163,14 @@ function ProjectEntry({
       {content}
     </article>
   ) : (
-    <Link id={project.slug} to={project.path} className={className} prefetch="intent" viewTransition>
+    <Link
+      id={project.slug}
+      to={project.path}
+      className={className}
+      prefetch="intent"
+      viewTransition
+      onClick={() => markFromCourses(project.path)}
+    >
       {content}
     </Link>
   );
@@ -280,7 +288,15 @@ export default function CoursesPage() {
         <h1>
           Courses. <em>What I built in each.</em>
         </h1>
-        <p className="lede">Each course, its teacher, and the projects made for it.</p>
+        {/* Who takes these courses, in the EFREI case's own words, and the way to that case (DEC-120). */}
+        <p className="lede">
+          Engineering degree in Computer Science, Big Data & Machine Learning at EFREI: year 2 of 3, as an
+          apprentice at Verisure. Each course, its teacher, and the projects made for it.{' '}
+          <Link to="/education/study-efrei" prefetch="intent" viewTransition>
+            {/* A non-breaking space: the arrow never sits alone on a line. */}
+            My EFREI path&nbsp;<span aria-hidden="true">→</span>
+          </Link>
+        </p>
 
         {courses.map((course) => (
           <section key={course.id} id={course.id} className="course" aria-labelledby={`${course.id}-title`}>

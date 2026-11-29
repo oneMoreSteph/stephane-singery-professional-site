@@ -31,21 +31,20 @@ export default function CartographyEvidenceMap() {
   const root = useEngine<HTMLDivElement>(mountEvidenceMap, { libraries: LIBRARIES, frame: false });
   return (
     <div ref={root} className="carto carto--evidence-map">
-      {/* The title section, the blocks' own (DEC-107), outside the part the engine draws. */}
-      <div className="page">
-        <Header
-          page={PAGE}
-          title="Systemic cartography of Europe's technology dependencies and resilience"
-          subClass="lead"
-          sub={
-            <>
-              The cartography of Europe's technology dependencies, made more reliable with EU texts:{' '}
-              <span className="b">blue</span> where they confirm or add, <span className="r">red</span> where
-              they diverge, <span className="g">gold</span> for the cartography’s positions.
-            </>
-          }
-        />
-      </div>
+      {/* The title section, the blocks' own (DEC-107), outside the part the engine draws: full width, as on the
+          blocks (DEC-125). */}
+      <Header
+        page={PAGE}
+        title="Systemic cartography of Europe's technology dependencies and resilience"
+        subClass="key"
+        sub={
+          <>
+            The cartography of Europe's technology dependencies, made more reliable with EU texts:{' '}
+            <span className="b">blue</span> where they confirm or add, <span className="r">red</span> where
+            they diverge, <span className="g">gold</span> for the cartography’s positions.
+          </>
+        }
+      />
       <div className="page" data-drawn>
         <nav className="tabs" role="tablist" aria-label="Steps" id="tabs"></nav>
         <main className="case">

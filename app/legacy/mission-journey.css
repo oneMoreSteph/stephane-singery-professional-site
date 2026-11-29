@@ -364,3 +364,9 @@ body.landing :is(.chapter,.map,.detail-overlay,.track-overlay),body.landing :is(
 .cockpit-courses b{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.cockpit-courses:hover b{transform:translateX(3px)}
 @media(max-width:700px){.cockpit-courses{margin-top:14px;padding:8px 12px;font-size:9px}.cockpit-courses .efrei-logo{height:15px}}
 @media(prefers-reduced-motion:reduce){.cockpit-courses,.cockpit-courses b{transition:none}}
+/* the same pill on the experience map (DEC-125): bottom left, above the bottom bar's line. The bar lets clicks through
+   to the Earth, the pill takes them, until the bar fades for a stop. On a phone the stop card spans the width: it rises
+   above the pill. */
+.map-bottom .map-courses{position:absolute;left:0;bottom:calc(100% + 14px);margin:0;pointer-events:auto}
+body[data-scene="approaching"] .map-courses,body[data-scene="chapter"] .map-courses{pointer-events:none}
+@media(max-width:700px){.map-bottom .map-courses{bottom:calc(100% + 10px)}.map .mission-brief{bottom:calc(2% + 66px)}}

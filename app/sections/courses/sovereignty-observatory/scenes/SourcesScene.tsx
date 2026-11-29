@@ -34,12 +34,12 @@ const SOURCES = [
     title: 'R&D',
     accent: '#7fe0b0',
     lines: [
-      'JRC · EU Industrial R&D Scoreboard',
+      'Joint Research Centre · R&D Scoreboard',
       'company panel · 2011–2024',
       'the world’s top 2,000 R&D investors',
     ],
     feeds: ['levers'],
-    note: 'R&D of the world’s 2,000 biggest R&D spenders, by head-office country.',
+    note: 'The EU Industrial R&D Investment Scoreboard of the Joint Research Centre (JRC), the European Commission’s science and knowledge service: R&D of the world’s 2,000 biggest R&D spenders, by head-office country.',
   },
 ];
 

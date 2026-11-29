@@ -364,20 +364,29 @@ export function wrapLines(text: string, max: number): string[] {
   return lines;
 }
 
-/** Under a coverage-ratio axis: what each part of the axis means for Europe (DEC-067). The axis split in the five
- *  colours of the coverage ratio, and three words over it: worse for Europe (it buys more), balanced, better for
- *  Europe (it sells more). Each word explains itself in its bubble. */
+/** The zone row over a chart (DEC-131): the room it takes above the bars, its band's place in it. */
+export const ZONE_ROW = { room: 72, band: 34 };
+
+/** What each part of a coverage-ratio axis means for Europe (DEC-067): the axis split in the five colours of the
+ *  coverage ratio, and three words: worse for Europe (it buys more), balanced, better for Europe (it sells more). Each
+ *  word explains itself in its bubble. `above`: over the chart, the words then the band right above the bars, the
+ *  axis's values staying under the chart (DEC-131, Stéphane: "Move this king of helper on top of the chart", "But
+ *  maintain the scale below"); otherwise under the axis, the band then the words. */
 export function ZoneRow({
   x,
   from,
   to,
   y,
+  above = false,
 }: {
   x: (v: number) => number;
   from: number;
   to: number;
   y: number;
+  above?: boolean;
 }) {
+  const bandY = above ? y + ZONE_ROW.band : y;
+  const wordY = above ? y + 10 : y + 32;
   const cuts = [from, ...SCALES.coverage.cuts.filter((c) => c > from && c < to), to];
   const [buysMore, , , sellsMore] = SCALES.coverage.cuts;
   const zones = [
@@ -409,7 +418,7 @@ export function ZoneRow({
         <rect
           key={a}
           x={x(a)}
-          y={y}
+          y={bandY}
           width={Math.max(1, x(cuts[i + 1]) - x(a) - 2)}
           height={10}
           rx={3}
@@ -422,7 +431,7 @@ export function ZoneRow({
           key={z.text}
           className="obs-note obs-has-tip"
           x={z.at}
-          y={y + 32}
+          y={wordY}
           textAnchor="middle"
           fill={z.colour}
           {...tipProps({ title: z.text.toLowerCase().replace(/^./, (c) => c.toUpperCase()), note: z.note })}

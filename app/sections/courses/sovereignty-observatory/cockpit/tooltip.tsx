@@ -2,7 +2,7 @@
 // the mouse rests on it. One small store outside React, so a bubble that follows the pointer redraws only itself.
 // Mouse only: on a touch screen a tap opens the object's evidence instead.
 import { useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
-import { Lines } from '../components/Icon';
+import { Icon, Lines } from '../components/Icon';
 import { LEVELS, levelOf, scaleLegend, SCALES, type ScaleId } from '../utils/levels';
 import { SYMBOLS } from './glossary';
 
@@ -13,6 +13,8 @@ export interface Tip {
   note?: string;
   /** A figure with a range: its five ranges drawn in their colours, its own range lit (DEC-097). */
   scale?: { id: ScaleId; value?: number };
+  /** What is better for Europe, as the question card draws it: the green compass, its words, its arrow (DEC-136). */
+  way?: { label: string; arrow: string; what: string };
 }
 
 interface State {
@@ -74,7 +76,13 @@ export const delegatedTips = {
         id && id in SCALES
           ? { id: id as ScaleId, value: el.dataset.tipValue ? Number(el.dataset.tipValue) : undefined }
           : undefined;
-      tips.show({ title: el.dataset.tip, kicker: el.dataset.tipKicker, note: el.dataset.tipNote, scale }, e);
+      const { tipWay, tipWayArrow, tipWayWhat } = el.dataset;
+      const way =
+        tipWay && tipWayWhat ? { label: tipWay, arrow: tipWayArrow ?? '', what: tipWayWhat } : undefined;
+      tips.show(
+        { title: el.dataset.tip, kicker: el.dataset.tipKicker, note: el.dataset.tipNote, scale, way },
+        e,
+      );
     }
   },
   onPointerMove: (e: ReactPointerEvent) => {
@@ -144,6 +152,16 @@ export function TooltipLayer() {
             </div>
           ))}
         </dl>
+      )}
+      {tip.way && (
+        <p className="obs-tip__way">
+          <Icon name="compass" />
+          <span className="obs-tip__way-label">{tip.way.label}</span>
+          <span className="obs-tip__way-arrow">{tip.way.arrow}</span>
+          <span className="obs-tip__way-what">
+            <Lines text={tip.way.what} />
+          </span>
+        </p>
       )}
       {tip.note && (
         <p className="obs-tip__note">

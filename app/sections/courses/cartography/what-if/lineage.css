@@ -2072,12 +2072,14 @@ body:has(.carto--what-if) {
   gap: 10px;
   margin: 0;
 }
-.carto--what-if .wi-detail__facts .carto-fact {
+/* Stronger than the shared `.carto.carto .carto-facts .carto-fact` rules (they won before, so a value kept 22 px and left
+   its box): a box is never narrower than its value, it moves to the next row instead (DEC-061). */
+.carto.carto--what-if .carto-facts.wi-detail__facts .carto-fact {
   flex: 1 1 100px;
-  min-width: 0;
+  min-width: min-content;
   padding: 9px 12px 11px;
 }
-.carto--what-if .wi-detail__facts .carto-fact b {
+.carto.carto--what-if .carto-facts.wi-detail__facts .carto-fact b {
   font-size: 18px;
   white-space: nowrap;
 }

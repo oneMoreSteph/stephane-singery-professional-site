@@ -47,6 +47,8 @@ interface TopBarProps {
   onHome: () => void;
   /** Whether the main view is already shown. */
   home: boolean;
+  /** The Tour button brightens: arriving from the Courses page, after the folds' demonstration (DEC-153). */
+  greet?: boolean;
 }
 
 export function TopBar({
@@ -61,6 +63,7 @@ export function TopBar({
   onDecision,
   onHome,
   home,
+  greet = false,
 }: TopBarProps) {
   return (
     <header className="obs-top">
@@ -106,8 +109,9 @@ export function TopBar({
         <MemberPicker member={member} onMember={onMember} />
         <button
           type="button"
-          // The Tour calls on every arrival while it is not running (DEC-093, 26 Nov: even after a first tour).
-          className={`obs-pill obs-pill--gold${touring ? ' is-on' : ' is-calling'}`}
+          // The Tour stands out while it is not running (DEC-093); it brightens only on an arrival from the Courses page,
+          // as the demonstration's last step (DEC-153).
+          className={`obs-pill obs-pill--gold${touring ? ' is-on' : ' is-calling'}${greet && !touring ? ' is-greeting' : ''}`}
           onClick={onTour}
           data-tip="Guided tour"
           data-tip-note={`${TOUR.length} stops: what the Observatory is for, the five watches in reading order, the decision support, your tools`}
@@ -157,25 +161,50 @@ export function TopBar({
 }
 
 /* ================================================================================================= view bar */
-export function ViewBar({ lens, view, onView }: { lens: Lens; view: string; onView: (id: string) => void }) {
+/** The question of a view whose question card is folded (DEC-134): a "?" right after the list of charts. */
+interface Ask {
+  text: string;
+  kicker: string;
+  note: string;
+  /** What is better for Europe on this chart, drawn in the bubble with its green compass (DEC-136). */
+  way?: { label: string; arrow: string; what: string };
+  onOpen: () => void;
+}
+
+/** The room the "?" takes after the list of charts: its width and its gap. */
+const ASK_ROOM = 38;
+
+export function ViewBar({
+  lens,
+  view,
+  onView,
+  ask,
+}: {
+  lens: Lens;
+  view: string;
+  onView: (id: string) => void;
+  ask?: Ask;
+}) {
   const i = lens.steps.findIndex((s) => s.id === view);
   const go = (to: number) => onView(lens.steps[(to + lens.steps.length) % lens.steps.length].id);
   /** The room left for the view tabs, and the tabs themselves on one line: they show only when they fit. */
   const slot = useRef<HTMLDivElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
   const [fits, setFits] = useState(true);
+  const hasAsk = !!ask;
   useLayoutEffect(() => {
     const box = slot.current;
     const row = ruler.current;
     if (!box || !row) return;
-    const measure = () => setFits(row.scrollWidth <= box.clientWidth + 1);
+    // the "?" after the list takes its room too
+    const measure = () => setFits(row.scrollWidth + (hasAsk ? ASK_ROOM : 0) <= box.clientWidth + 1);
     measure();
     const resize = new ResizeObserver(measure);
     resize.observe(box);
     resize.observe(row);
     void document.fonts?.ready.then(measure);
     return () => resize.disconnect();
-  }, [lens.id]);
+  }, [lens.id, hasAsk]);
   return (
     <nav className="obs-viewbar" aria-label={`Views of the ${lens.name} watch`}>
       <span className="obs-viewbar__lens" data-tip={lens.question} data-tip-note="The watch you are reading">
@@ -216,6 +245,26 @@ export function ViewBar({ lens, view, onView }: { lens: Lens; view: string; onVi
           ))}
         </div>
         {!fits && <ViewMenu lens={lens} view={view} onView={onView} />}
+        {ask && (
+          <button
+            type="button"
+            className="obs-viewbar__ask"
+            aria-label={`The question: ${ask.text}`}
+            onClick={ask.onOpen}
+            data-tip={ask.text}
+            data-tip-kicker={ask.kicker}
+            data-tip-note={ask.note}
+            data-tip-way={ask.way?.label}
+            data-tip-way-arrow={ask.way?.arrow}
+            data-tip-way-what={ask.way?.what}
+          >
+            {/* a plain sign in its round frame, centred (DEC-136) */}
+            <svg className="obs-viewbar__ask-sign" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.5" />
+              <circle cx="12" cy="16.6" r=".4" />
+            </svg>
+          </button>
+        )}
       </div>
       <ScopeTag view={view} lens={lens.id} />
     </nav>
@@ -440,7 +489,10 @@ function BetterLine({ way }: { way: Way }) {
       <Icon name="compass" />
       <span className="obs-better__label">{scoped('Better for Europe')}</span>
       <span className="obs-better__arrow">{way.arrow}</span>
-      <span>{scoped(way.what)}</span>
+      {/* two figures, one per line: "a · b" (DEC-133) */}
+      <span>
+        <Lines text={scoped(way.what)} />
+      </span>
     </span>
   );
 }
@@ -512,7 +564,9 @@ export function YearBar({ trails, onTrails }: { trails: boolean; onTrails: () =>
   const { t, playing } = usePlayer();
   const year = Math.round(t);
   return (
-    <div className="obs-yearbar" role="group" aria-label="Play the years">
+    // Folded to its play button, the block shows while the pointer is on it, or the keyboard, or the years play
+    // (DEC-144, cockpit.css).
+    <div className={`obs-yearbar${playing ? ' is-playing' : ''}`} role="group" aria-label="Play the years">
       <button
         type="button"
         className="obs-yearbar__play"
@@ -701,6 +755,8 @@ export function TourCard({ stop, unit, index, total, onGo, onEnd }: TourCardProp
 const welcome = oncePerVisit('obs-welcome-visit');
 /** Starting the tour closes it for the rest of the visit. */
 export const closeWelcome = welcome.close;
+/** Whether the welcome card covers the cockpit on this page. */
+export const useWelcomeShown = welcome.useShown;
 
 /** The first screen of a visit: what the Observatory is, for whom, and how to read it. The tour and the main view stay
  *  one tap away. */
@@ -755,7 +811,8 @@ export function Welcome({ onTour }: { onTour: () => void }) {
         <span>
           <span className="obs-line">My Data Visualisation &amp; BI project at EFREI.</span>
           <span className="obs-line">
-            Official EU datasets: Eurostat, the European Defence Agency and the JRC.
+            Official EU datasets: Eurostat, the European Defence Agency and the Commission’s Joint Research
+            Centre.
           </span>
           <span className="obs-line">
             Built on my{' '}

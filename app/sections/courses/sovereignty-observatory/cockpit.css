@@ -979,6 +979,9 @@ g.obs-ico {
 .obs-tone--dim {
   --tone: #8fa9b2;
 }
+.obs-tone--orange {
+  --tone: #f2a65a;
+}
 .obs-hud-label {
   display: inline-flex;
   align-items: center;
@@ -2290,8 +2293,11 @@ g.obs-ico {
     white-space: normal;
   }
 }
-/* Icon buttons are round: a plain sign inside one frame, never a circled sign inside a square. */
+/* Icon buttons are round: a plain sign inside one frame, never a circled sign inside a square. No padding: the browser's
+   own (6 px a side) left 14 px for a 16 px sign, which then sat 1 px off centre (DEC-126, "Center the cross every
+   where"). */
 .obs-icon-btn {
+  padding: 0;
   border-radius: 50%;
 }
 .obs-icon-btn .obs-ico {
@@ -2382,8 +2388,10 @@ g.obs-ico {
   .obs-viewbar {
     padding: 18px 20px 0;
   }
+  /* the question one step closer to the bar above it, so the chart gets the height (DEC-126, Stéphane: "level up a
+     bit the title to leave more space to the chart below") */
   .obs-vcard {
-    margin: var(--gap-level) 20px 0;
+    margin: var(--gap-group) 20px 0;
     padding-bottom: var(--gap-level);
     row-gap: 0;
   }
@@ -2835,7 +2843,9 @@ h3 .obs-flag {
 }
 @media (min-width: 1024px) {
   .obs-cockpit .obs-main {
-    grid-template-columns: minmax(0, 1fr) 20px var(--side-w, minmax(360px, 30vw));
+    /* the panel's default width, max(360px, 30vw), is a length (it was minmax(360px, 30vw), the same width), so the
+       panel's fold can move it smoothly (DEC-126) */
+    grid-template-columns: minmax(0, 1fr) 20px var(--side-w, max(360px, 30vw));
     column-gap: 0;
   }
   .obs-splitter {
@@ -3206,6 +3216,11 @@ h3 .obs-flag {
   background: rgba(151, 224, 232, 0.12);
   color: #fff;
 }
+/* The top bar fades in (its animation keeps it a layer of its own), and the tiles below sit on a higher one: while the
+   member list is open, the bar rises above them, as the view menu's bar does. */
+.obs-cockpit .obs-top:has(.obs-picker__list) {
+  z-index: 8;
+}
 
 /* ---------------------------------------------------------------- a benchmark met or missed, said first (DEC-072) */
 .obs-verdict {
@@ -3421,8 +3436,8 @@ h3 .obs-flag {
 .obs-cockpit.is-full .obs-main.is-shut {
   grid-template-columns: minmax(0, 1fr);
 }
-.obs-main.is-shut .obs-splitter,
-.obs-main.is-shut .obs-side {
+.obs-cockpit.is-full .obs-main.is-shut .obs-splitter,
+.obs-cockpit.is-full .obs-main.is-shut .obs-side {
   display: none;
 }
 .obs-zoom__full[aria-pressed='true'] {
@@ -3977,14 +3992,14 @@ h3 .obs-flag {
 }
 
 /* ---------------------------------------------------------------- the Tour button calls a new reader (DEC-093)
-   Until the reader has opened the Tour once in this browser, its button brightens: four slow pulses on arrival, then it
-   stays a little brighter than the other buttons. */
+   While the Tour is not running, its button stands a little brighter than the other buttons. It brightens, two slow
+   pulses, only on an arrival from the Courses page, as the last step of the folds' demonstration (DEC-153). */
 .obs-pill--gold.is-calling {
   border-color: #f6d77a;
   background: rgba(246, 215, 122, 0.2);
-  /* on arrival, one call after the other (28 Nov: "arrow left, arrow right, full screen, Tour"): the chart's arrow
-     (0.5 s), Full screen (2.8 s), then Tour (5.1 s) */
-  animation: obs-call 1.2s ease-in-out 5.1s 2;
+}
+.obs-pill--gold.is-calling.is-greeting {
+  animation: obs-call 1.2s ease-in-out 2;
 }
 @keyframes obs-call {
   0%,
@@ -3998,7 +4013,7 @@ h3 .obs-flag {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .obs-pill--gold.is-calling {
+  .obs-pill--gold.is-calling.is-greeting {
     animation: none;
   }
 }
@@ -4128,6 +4143,126 @@ h3 .obs-flag {
 /* Full screen settles in; leaving it, the top bar and the watches come back the same way. */
 .obs-cockpit.is-full .obs-main {
   animation: obs-settle 0.42s var(--obs-ease) both;
+}
+/* Full screen as one move (DEC-126): the browser's screen changes first, then the layout follows as a view transition
+   (useFullScreen.ts, morph.ts). The chart card morphs from its place to the whole screen, the panel glides to its new place, the
+   top bar and the watches slide up and fade; leaving, they come back down. The names live for the move only
+   (html.obs-morph), so the site's page transitions stay as they are. Where view transitions exist, the settle above
+   gives way to the move. */
+@supports (view-transition-name: none) {
+  .obs-cockpit.is-full .obs-main {
+    animation: none;
+  }
+}
+html.obs-morph .obs-cockpit .obs-stage-cell {
+  view-transition-name: obs-stage;
+}
+html.obs-morph .obs-cockpit .obs-side {
+  view-transition-name: obs-side;
+}
+html.obs-morph .obs-cockpit .obs-top {
+  view-transition-name: obs-top;
+}
+html.obs-morph .obs-cockpit .obs-watchbar {
+  view-transition-name: obs-watches;
+}
+::view-transition-group(obs-stage),
+::view-transition-group(obs-side) {
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.obs-morph--full::view-transition-old(obs-top),
+html.obs-morph--full::view-transition-old(obs-watches),
+html.obs-morph--full::view-transition-old(obs-watch-1),
+html.obs-morph--full::view-transition-old(obs-watch-2),
+html.obs-morph--full::view-transition-old(obs-watch-3),
+html.obs-morph--full::view-transition-old(obs-watch-4),
+html.obs-morph--full::view-transition-old(obs-watch-5) {
+  animation: obs-morph-up 0.32s cubic-bezier(0.4, 0, 1, 1) both;
+}
+html.obs-morph--full::view-transition-new(obs-top),
+html.obs-morph--full::view-transition-new(obs-watches),
+html.obs-morph--full::view-transition-new(obs-watch-1),
+html.obs-morph--full::view-transition-new(obs-watch-2),
+html.obs-morph--full::view-transition-new(obs-watch-3),
+html.obs-morph--full::view-transition-new(obs-watch-4),
+html.obs-morph--full::view-transition-new(obs-watch-5) {
+  animation: obs-morph-down 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
+}
+/* The watches' fold as one move (DEC-128, Stéphane: "While colapsing the score card it is too rude, apply a smooth
+   transition."): each tile glides between its whole card and its row, its content crossfading, cut at the tile's edge;
+   the chart card and the panel follow. The strip's own height transition waits during the move, so the move knows
+   where everything ends. */
+html.obs-morph .obs-cockpit .obs-watch[data-watch='dependencies'] {
+  view-transition-name: obs-watch-1;
+}
+html.obs-morph .obs-cockpit .obs-watch[data-watch='chokepoints'] {
+  view-transition-name: obs-watch-2;
+}
+html.obs-morph .obs-cockpit .obs-watch[data-watch='instrumentalisation'] {
+  view-transition-name: obs-watch-3;
+}
+html.obs-morph .obs-cockpit .obs-watch[data-watch='levers'] {
+  view-transition-name: obs-watch-4;
+}
+html.obs-morph .obs-cockpit .obs-watch[data-watch='priorities'] {
+  view-transition-name: obs-watch-5;
+}
+html.obs-morph .obs-cockpit .obs-watchbar .obs-watches,
+html.obs-morph .obs-cockpit .obs-watchfold {
+  transition: none;
+}
+html.obs-morph--fold::view-transition-group(obs-watch-1),
+html.obs-morph--fold::view-transition-group(obs-watch-2),
+html.obs-morph--fold::view-transition-group(obs-watch-3),
+html.obs-morph--fold::view-transition-group(obs-watch-4),
+html.obs-morph--fold::view-transition-group(obs-watch-5),
+html.obs-morph--fold::view-transition-group(obs-watches),
+html.obs-morph--fold::view-transition-group(obs-stage),
+html.obs-morph--fold::view-transition-group(obs-side) {
+  animation-duration: 0.46s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The arrival's demonstration moves slower, so the reader follows each fold (DEC-137). */
+html.obs-demo .obs-cockpit {
+  --obs-fold: 0.8s;
+}
+html.obs-demo.obs-morph--fold::view-transition-group(obs-watch-1),
+html.obs-demo.obs-morph--fold::view-transition-group(obs-watch-2),
+html.obs-demo.obs-morph--fold::view-transition-group(obs-watch-3),
+html.obs-demo.obs-morph--fold::view-transition-group(obs-watch-4),
+html.obs-demo.obs-morph--fold::view-transition-group(obs-watch-5),
+html.obs-demo.obs-morph--fold::view-transition-group(obs-watches),
+html.obs-demo.obs-morph--fold::view-transition-group(obs-stage),
+html.obs-demo.obs-morph--fold::view-transition-group(obs-side) {
+  animation-duration: 0.85s;
+}
+html.obs-morph--fold::view-transition-old(obs-watch-1),
+html.obs-morph--fold::view-transition-new(obs-watch-1),
+html.obs-morph--fold::view-transition-old(obs-watch-2),
+html.obs-morph--fold::view-transition-new(obs-watch-2),
+html.obs-morph--fold::view-transition-old(obs-watch-3),
+html.obs-morph--fold::view-transition-new(obs-watch-3),
+html.obs-morph--fold::view-transition-old(obs-watch-4),
+html.obs-morph--fold::view-transition-new(obs-watch-4),
+html.obs-morph--fold::view-transition-old(obs-watch-5),
+html.obs-morph--fold::view-transition-new(obs-watch-5) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+@keyframes obs-morph-up {
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes obs-morph-down {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
 }
 @keyframes obs-settle {
   from {
@@ -4403,35 +4538,10 @@ h3 .obs-flag {
     flex-wrap: wrap;
     row-gap: 10px;
   }
-  /* The priority list head and its filters keep to the width of the panel. */
-  .obs-cockpit .obs-plist__head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .obs-cockpit .obs-plist__filterbox,
-  .obs-cockpit .obs-plist__filterbox > .obs-fold,
-  .obs-cockpit .obs-plist__filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .obs-cockpit .obs-plist__top,
-  .obs-cockpit .obs-plist__tools,
-  .obs-cockpit .obs-plist__filters .obs-filters {
-    flex-wrap: wrap;
-    row-gap: 6px;
-    min-width: 0;
-  }
   /* A legend entry wraps inside the chart instead of running past its edge. */
   .obs-cockpit .obs-legend li {
     min-width: 0;
     white-space: normal;
-  }
-  /* The sort switch of the filters keeps to the panel: tighter buttons on a narrow phone. */
-  .obs-cockpit .obs-plist__filters .obs-seg {
-    max-width: 100%;
-  }
-  .obs-cockpit .obs-plist__filters .obs-seg button {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding-inline: clamp(6px, 2vw, 10px);
   }
   /* The keys of a chart (what a mark means): each key wraps inside the card instead of running past it. */
   .obs-cockpit .obs-vcard__read,
@@ -4448,8 +4558,10 @@ h3 .obs-flag {
   }
 }
 
-/* -------- Laptop: the way back beside the controls, the edition at the right of the question */
-@media (min-width: 1024px) and (max-width: 1279px) {
+/* -------- Laptop and Desktop: the way back beside the controls, the edition at the right of the question, as the
+   cartography's title section (Stéphane, 29 Nov 2026: the title gets the same room as the cartography's). It held
+   up to 1279 px only, so a wider window put the edition back beside the way back and pressed the title. */
+@media (min-width: 1024px) {
   /* Three columns, so each row splits its own width: the way back and the controls, the title, the question and the
      edition. */
   .obs-cockpit .obs-top {
@@ -4475,6 +4587,11 @@ h3 .obs-flag {
     grid-area: meta;
     align-self: end;
     justify-items: end;
+    /* its last line, "Last edited …", on the question's line (DEC-151, Stéphane: "I want the sentence Last edited 29 Nov
+       2026 a the same height as 'Is Europe’s technological sovereignty strengthening or weakening, and where?' for
+       visual consistency"): both end the row; their baselines differ by 2 px (10 px type in 14 px lines against 15 px
+       in 21 px), so the block rises by 2 px and the two sit on one line, the row keeping its height */
+    translate: 0 -2px;
     font: 700 10px/1.4 var(--obs-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -4900,6 +5017,42 @@ h3 .obs-flag {
 .obs-whatif:hover span {
   transform: translateX(3px);
 }
+/* The same way to What if, small and quiet in the foot of a board card (DEC-157): the cell holds the card and the
+   link, the card keeps room at its foot, the link rises with the card when it is pointed at. */
+.obs-board__cell {
+  position: relative;
+  display: grid;
+}
+.obs-board__cell > .obs-board__card {
+  align-content: start;
+  padding-bottom: 44px;
+}
+.obs-whatif--card {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 10px;
+  border-color: rgba(240, 122, 104, 0.4);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  transition:
+    background-color 0.25s var(--obs-ease, ease),
+    border-color 0.25s var(--obs-ease, ease),
+    transform 0.2s ease;
+}
+.obs-board__cell:has(> .obs-board__card:hover) > .obs-whatif--card {
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-whatif--card,
+  .obs-board__cell:has(> .obs-board__card:hover) > .obs-whatif--card {
+    transition: none;
+    transform: none;
+  }
+}
 /* each watch's way back to the cartography block it reads (audit M3): the cyan of the cartography's links */
 .obs-reads {
   display: inline-flex;
@@ -4945,10 +5098,6 @@ h3 .obs-flag {
 .obs-zoom__full {
   animation: obs-full-call 1.1s ease-in-out 2.8s 2;
 }
-/* a view without Full screen: Tour right after the arrow */
-body:not(:has(.obs-zoom__full)) .obs-pill--gold.is-calling {
-  animation-delay: 2.8s;
-}
 @media (prefers-reduced-motion: reduce) {
   .obs-zoom__full {
     animation: none;
@@ -4983,5 +5132,1112 @@ body:not(:has(.obs-zoom__full)) .obs-pill--gold.is-calling {
 @media (max-width: 767px) {
   .obs-cockpit .obs-top__controls > .obs-pill--carto {
     grid-column: span 6;
+  }
+}
+
+/* ---------------------------------------------------------------- a short window: scroll, never cut
+   The figure card shrinks until its chart reaches its least height; the main area then keeps that least height (the
+   cockpit measures it: what sits above the chart, plus the chart's minimum), and the cockpit scrolls past the window
+   instead of cutting the card, so the year bar and the zoom stay in reach. A tall window does not move. */
+@media (min-width: 1024px) {
+  .obs-cockpit:not(.is-full) {
+    overflow: hidden auto;
+  }
+  .obs-cockpit:not(.is-full) .obs-main {
+    min-height: var(--obs-main-min, 0px);
+  }
+}
+
+/* ---------------------------------------------------------------- the priority rows, aligned (DEC-142, DEC-154)
+   Stéphane: "Review those layouts, it is a mess, nothing is aligned, title is split into two rows whereas they could
+   stand in one", then "put the country below Watch/dependency, etc. Increase jauge size while not below if possible".
+   Every row has the same grid, at every width: the rank and the ring, then the name on its own line across the row;
+   under it, the situation, then the first state supplier and its share, each on its own line; under them the bar,
+   across the row, and the change at its right (Stéphane: "put the jauge below everytime other wise the country figure
+   is sometime cropped", DEC-156). The phone shows the bar too: under the lines it has room. */
+.obs-cockpit .obs-plist__rows {
+  container-type: inline-size;
+}
+.obs-cockpit .obs-prow {
+  grid-template-columns: 18px 14px minmax(0, 1fr) 52px;
+  grid-template-areas:
+    'rank dot name name'
+    '. . sit sit'
+    '. . state state'
+    '. . bar change';
+  row-gap: 3px;
+  column-gap: 8px;
+  align-items: center;
+  /* the bar and the change end clear of the row's edge (Stéphane: "less widen on the right so there is more space with
+     the edge of the box") */
+  padding-right: 18px;
+}
+.obs-cockpit .obs-prow > .obs-prow__rank {
+  grid-area: rank;
+}
+.obs-cockpit .obs-prow > .obs-dot {
+  grid-area: dot;
+  justify-self: center;
+}
+.obs-cockpit .obs-prow > .obs-prow__name {
+  display: block;
+  grid-area: name;
+  min-width: 0;
+  margin-bottom: 2px;
+  color: #eef9fb;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.obs-cockpit .obs-prow > :is(.obs-prow__sit, .obs-prow__state) {
+  display: block;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.obs-cockpit .obs-prow > .obs-prow__sit {
+  grid-area: sit;
+}
+.obs-cockpit .obs-prow > .obs-prow__state {
+  grid-area: state;
+}
+.obs-cockpit .obs-prow > .obs-prow__bar {
+  display: block;
+  grid-area: bar;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 5px;
+}
+.obs-cockpit .obs-prow > .obs-prow__bar i {
+  border-radius: 5px;
+}
+.obs-cockpit .obs-prow > .obs-prow__change {
+  grid-area: change;
+  margin-top: 5px;
+}
+@media (max-width: 767px) {
+  .obs-cockpit .obs-prow {
+    grid-template-columns: 16px 14px minmax(0, 1fr) 56px;
+  }
+}
+
+/* ---------------------------------------------------------------- the five tiles level their rows (DEC-143)
+   Stéphane: "red, green label should be at the same high", "I never ask to increase the height of the score card, go
+   back to their previous height". Laptop and Desktop, the five tiles on one line: each part of a tile (the name, the
+   figure and its chip, the label) takes the height of the tallest across the five (measured by the strip,
+   WatchStrip.tsx: a tile is a button, whose content cannot share a grid with its neighbours), so a name on two lines
+   (Instrumentalisation risk) no longer pushes its figure down. The tiles keep the height they had (measured first,
+   then held): the trend line sits at the foot and gives up what the levelling takes. A very narrow tile sets its figure
+   and chip a little smaller, so they stay on one line. */
+@media (min-width: 1024px) {
+  .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch {
+    container-type: inline-size;
+    justify-content: flex-start;
+    height: var(--obs-tile-h, auto);
+  }
+  .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch__head {
+    min-height: var(--obs-row-head, 0px);
+  }
+  .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch__main {
+    min-height: var(--obs-row-main, 0px);
+  }
+  .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch__label {
+    min-height: var(--obs-row-label, 0px);
+  }
+  .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch__trend {
+    flex: 0 1 auto;
+    min-height: 0;
+    /* at the foot, its 6 px above it kept as padding, so the tile keeps its height */
+    margin-top: auto;
+    padding-top: 6px;
+  }
+  .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch__trend .obs-spark {
+    min-height: 0;
+  }
+  @container (max-width: 180px) {
+    .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch__value {
+      font-size: 20px;
+    }
+    .obs-cockpit .obs-watchbar:not(.is-folded) .obs-watch__chip {
+      padding-inline: 5px;
+      font-size: 10.5px;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- fold the five watches (DEC-124)
+   A thin vertical bar in the left gutter, near the window's edge, beside the tiles: a click folds the tiles to one row
+   each (DEC-128), smoothly; folded, the bar spans the rows, gold, to unfold them. The bar spans the tiles exactly (the
+   strip reports its padding, --obs-tiles-top and --obs-tiles-bottom). The tiles show in full on every arrival: the
+   fold lasts while the reader stays; the tour shows the tiles whatever the fold. */
+.obs-cockpit.is-full .obs-watchbar {
+  display: none;
+}
+.obs-cockpit .obs-watchbar .obs-watches {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  interpolate-size: allow-keywords;
+  transition:
+    height var(--obs-fold) var(--obs-ease),
+    min-height var(--obs-fold) var(--obs-ease),
+    padding var(--obs-fold) var(--obs-ease),
+    opacity var(--obs-fold) var(--obs-ease),
+    visibility 0s;
+}
+/* Folded (DEC-128, Stéphane: "a score card with one row with content: number, logo, figure trend. While hovering over
+   the card, the regular laytout with the exact same content is displayed."): each tile is one row, its number, its
+   sign, its figure and its trend; the strip takes the row's height, smoothly. The pointer on a row (or the keyboard)
+   shows the whole tile over the chart, the same content in the same layout, with the tile's own spacing (measured
+   while unfolded: --obs-tile-pad, --obs-tile-gap). */
+.obs-cockpit .obs-watchbar {
+  --obs-row-h: 46px;
+  position: relative;
+}
+.obs-cockpit .obs-watchbar.is-folded {
+  z-index: 7;
+}
+.obs-cockpit .obs-watchbar.is-folded .obs-watches {
+  flex: none;
+  /* as many rows as the tiles take lines, measured while unfolded */
+  height: calc(
+    var(--obs-tiles-top, 4px) + var(--obs-tile-lines, 1) * var(--obs-row-h) + (var(--obs-tile-lines, 1) - 1) *
+      var(--obs-tiles-gap, 10px) + var(--obs-tiles-bottom, 16px)
+  );
+  min-height: 0;
+  overflow: visible;
+}
+.obs-cockpit .obs-watchbar.is-folded .obs-watch {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: var(--obs-row-h);
+  min-height: 0;
+  padding-block: 0;
+  overflow: visible;
+}
+.obs-watch__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.obs-watch__row .obs-ico {
+  flex: none;
+}
+.obs-cockpit .obs-watch__row .obs-watch__value {
+  font-size: 19px;
+  line-height: 1;
+}
+.obs-watch__row .obs-watch__chip {
+  flex: none;
+}
+/* a narrow row: the trend's mark alone, in its colour; the whole tile still shows on hover */
+@container (max-width: 200px) {
+  .obs-watch__row {
+    gap: 6px;
+  }
+  .obs-watch__row .obs-watch__word {
+    display: none;
+  }
+  .obs-cockpit .obs-watch__row .obs-watch__value {
+    font-size: 16px;
+  }
+}
+.obs-watch__pop {
+  position: absolute;
+  z-index: 2;
+  top: -1px;
+  right: -1px;
+  left: -1px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--obs-tile-gap, 4px);
+  padding: var(--obs-tile-pad, 12px 18px);
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 14px;
+  background: #0a1c27;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s var(--obs-ease),
+    visibility 0s linear 0.25s;
+}
+.obs-watch:is(:hover, :focus-visible) > .obs-watch__pop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.2s ease 0.06s,
+    transform 0.25s var(--obs-ease) 0.06s,
+    visibility 0s linear 0.06s;
+}
+.obs-watch.is-on > .obs-watch__pop {
+  border-color: rgba(246, 215, 122, 0.6);
+}
+.obs-watchfold {
+  position: absolute;
+  z-index: 2;
+  top: var(--obs-tiles-top, 4px);
+  left: 2px;
+  width: 12px;
+  height: calc(100% - var(--obs-tiles-top, 4px) - var(--obs-tiles-bottom, 16px));
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  transition: height var(--obs-fold) var(--obs-ease);
+}
+/* The bar itself: thin and quiet beside the tiles, gold under the pointer or the keyboard; folded, it stays gold, so
+   the way back is plain (Stéphane: "the bar must stay gold. While colapse."). */
+.obs-watchfold::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 3px;
+  border-radius: 3px;
+  background: rgba(151, 224, 232, 0.3);
+  transition:
+    background-color 0.2s ease,
+    left 0.2s ease,
+    width 0.2s ease;
+}
+.obs-watchbar.is-folded .obs-watchfold::before,
+.obs-watchfold:hover::before,
+.obs-watchfold:focus-visible::before {
+  background: #f6d77a;
+}
+.obs-watchfold:hover::before,
+.obs-watchfold:focus-visible::before {
+  left: 3px;
+  width: 5px;
+}
+.obs-watchfold:focus-visible {
+  outline: 2px solid rgba(246, 215, 122, 0.6);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-cockpit .obs-watchbar .obs-watches,
+  .obs-cockpit .obs-watchbar.is-folded .obs-watches,
+  .obs-watchfold,
+  .obs-watchfold::before,
+  .obs-watch__pop,
+  .obs-watch:is(:hover, :focus-visible) > .obs-watch__pop {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- fold the side panel (DEC-126)
+   Laptop and Desktop: a double click on the divider's stick (or Enter) slides the panel out to the right and the chart
+   takes the whole width; folded, the stick waits at the right edge, gold, as the watches' bar, and a double click
+   brings the panel back. The panel keeps its width while it slides (--obs-side-live), so its content moves instead of
+   reflowing; the grid's columns move only while it slides (.is-sliding), so a drag of the stick stays immediate. */
+@media (min-width: 1024px) {
+  .obs-cockpit:not(.is-full) .obs-main.is-sliding {
+    transition: grid-template-columns var(--obs-fold) var(--obs-ease);
+  }
+  .obs-cockpit:not(.is-full) .obs-main.is-shut {
+    grid-template-columns: minmax(0, 1fr) 20px 0px;
+  }
+  .obs-cockpit:not(.is-full) .obs-main:is(.is-shut, .is-sliding) .obs-side {
+    min-width: var(--obs-side-live, auto);
+  }
+  .obs-cockpit:not(.is-full) .obs-main .obs-side {
+    transition:
+      opacity var(--obs-fold) var(--obs-ease),
+      visibility 0s;
+  }
+  .obs-cockpit:not(.is-full) .obs-main.is-shut .obs-side {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--obs-fold) var(--obs-ease),
+      visibility 0s linear var(--obs-fold);
+  }
+  /* folded, the stick only brings the panel back: gold, a hand instead of the resize arrows */
+  .obs-cockpit:not(.is-full) .obs-main.is-shut .obs-splitter {
+    cursor: pointer;
+  }
+  .obs-cockpit:not(.is-full) .obs-main.is-shut .obs-splitter span {
+    background: #f6d77a;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-cockpit:not(.is-full) .obs-main.is-sliding,
+  .obs-cockpit:not(.is-full) .obs-main .obs-side,
+  .obs-cockpit:not(.is-full) .obs-main.is-shut .obs-side {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Decision Support / Recommendations (DEC-122) */
+/* Under the cards, which are its evidence: the answer of the edition, then the three key insights, the two
+   recommendations and the limitation, each in its column. One sentence per line; the evidence is one click away. */
+.obs-support {
+  display: grid;
+  gap: var(--gap-group);
+  margin-top: var(--gap-section);
+  padding-top: var(--gap-level);
+  border-top: 1px dashed rgba(151, 224, 232, 0.25);
+}
+/* The board's two views (DEC-126): the view bar's own step and chips under the board's label; the view shown rises in.
+   The recommendations are a view of their own: no rule above them. */
+.obs-board__views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 12px;
+}
+.obs-board__page {
+  animation: obs-rise 0.32s var(--obs-ease) both;
+}
+/* The decision support stands alone (DEC-128, Stéphane: "decision support should not be a page display over the last
+   opend section, it should be display uniquely"): the view under it hides (Laptop and Desktop; Tablet and Phone
+   already drop it), so nothing of the last section shows through. */
+.obs-cockpit .obs-stage-cell:has(> .obs-board) > :not(.obs-board) {
+  visibility: hidden;
+}
+/* The board's groups are bands (DEC-128, Stéphane: "find a way to align the boxes"): a group's label, then its cards
+   side by side on shared rows, so their edges line up and each band fills its width. One column on a narrow board; two
+   from 560 px, a band with an odd count giving its last card the whole row; from 820 px the bands of three go three
+   across (Act first stays two by two); from 1100 px, the panel folded or full screen, every band goes across. */
+.obs-board__page {
+  container-type: inline-size;
+}
+.obs-board__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.obs-board__bandhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+.obs-board__bandhead .obs-board__note {
+  margin-left: auto;
+}
+.obs-board__cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 20px;
+}
+.obs-board__cards > .obs-board__card {
+  align-content: start;
+}
+@container (min-width: 560px) {
+  .obs-board__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .obs-board__cards > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 820px) {
+  .obs-board__cards[data-n='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .obs-board__cards[data-n='3'] > :last-child {
+    grid-column: auto;
+  }
+}
+@container (min-width: 1100px) {
+  .obs-board__cards[data-n='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Every legend entry shows its colour, in the shape the chart draws it (DEC-130, Stéphane: "for some legend there is a
+   color range describe but withour displaying the color, always display colors"): the swatches had no size, so every
+   chart's legend read as words alone. An entry without a colour of its own takes the legend's grey. */
+.obs-legend li > i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+.obs-legend .obs-legend__dot {
+  border-radius: 50%;
+  background: currentColor;
+}
+.obs-legend .obs-legend__square {
+  border-radius: 2px;
+  background: currentColor;
+}
+.obs-legend .obs-legend__line {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.obs-legend .obs-legend__dash {
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed currentColor;
+}
+.obs-legend .obs-legend__diamond {
+  width: 8px;
+  height: 8px;
+  margin: 0 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.obs-legend .obs-legend__ring {
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+/* The chart card's title section folds (DEC-133, Stéphane: "allow to colapse all the title section above the list of
+   chart, with a subtile small button embedded in the right corner of the window that the rounded corner. Why colapsed,
+   put a interrogation mark that display the question while hovering over it."): the view bar and the question card
+   fold away, smoothly, and the chart takes their height. The button sits in the card's top right corner, shaped by its
+   rounded corner; folded, a "?" beside it tells the question in its bubble and brings the section back. Clipped only
+   while it moves or is folded, so the view menu still opens over the chart. */
+/* A one-row grid whose row folds from 1fr to 0fr: every browser moves it smoothly, both ways (DEC-134, Stéphane: "make
+   the expand/colapse both a smooth transition"); the card inside is clipped while it moves or is folded, and holds its
+   own top margin, so folded it closes to nothing. */
+.obs-stage-head {
+  display: grid;
+  flex: none;
+  grid-template-rows: 1fr;
+  min-width: 0;
+  transition:
+    grid-template-rows var(--obs-fold) var(--obs-ease),
+    opacity var(--obs-fold) var(--obs-ease),
+    visibility 0s;
+}
+.obs-stage-head.is-shut {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--obs-fold) var(--obs-ease),
+    opacity var(--obs-fold) var(--obs-ease),
+    visibility 0s linear var(--obs-fold);
+}
+.obs-stage-head__in {
+  display: flow-root;
+  min-width: 0;
+  min-height: 0;
+}
+.obs-stage-head:is(.is-shut, .is-moving) > .obs-stage-head__in {
+  overflow: clip;
+}
+/* the view bar keeps clear of the corner button */
+.obs-cockpit .obs-stage-cell > .obs-viewbar {
+  padding-right: 52px;
+}
+.obs-stage-fold {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--obs-glass-line);
+  border-left: 1px solid var(--obs-glass-line);
+  border-radius: 0 0 0 12px;
+  border-top-right-radius: inherit;
+  background: rgba(151, 224, 232, 0.05);
+  color: rgba(169, 231, 241, 0.7);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.obs-stage-fold:hover,
+.obs-stage-fold:focus-visible {
+  background: rgba(246, 215, 122, 0.12);
+  color: #f6d77a;
+}
+.obs-stage-fold:focus-visible {
+  outline: 2px solid rgba(246, 215, 122, 0.6);
+  outline-offset: -2px;
+}
+.obs-stage-fold svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--obs-fold) var(--obs-ease);
+}
+.obs-stage-cell:has(> .obs-stage-head.is-shut) .obs-stage-fold svg {
+  transform: rotate(180deg);
+}
+/* folded, the question card's "?" sits right after the list of charts (DEC-134) */
+.obs-viewbar__ask {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 10px;
+  padding: 0;
+  border: 1px solid rgba(151, 224, 232, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: #a9e7f1;
+  cursor: pointer;
+  animation: obs-fade 0.3s ease both;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.obs-viewbar__ask:hover,
+.obs-viewbar__ask:focus-visible {
+  border-color: #f6d77a;
+  color: #f6d77a;
+}
+.obs-viewbar__ask-sign {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the bubble's better-for-Europe line, as the question card's (DEC-136): the green compass, its words and arrow, then
+   the figures one per line */
+.obs-tip__way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 8px 0 0;
+  color: #dce9ed;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.obs-tip__way .obs-ico {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #7fe0b0;
+  opacity: 0.75;
+}
+.obs-tip__way-label {
+  color: #7fe0b0;
+  font:
+    700 10.5px ui-monospace,
+    'SF Mono',
+    Menlo,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.obs-tip__way-arrow {
+  color: #7fe0b0;
+  font-weight: 700;
+}
+.obs-tip__way-what {
+  flex-basis: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-stage-head,
+  .obs-stage-head.is-shut,
+  .obs-stage-fold svg,
+  .obs-viewbar__ask {
+    transition: none;
+    animation: none;
+  }
+}
+/* The year bar folds to its play button, as the legends fold (DEC-144, Stéphane: "colapse the show trail, like for
+   legend, use the button play current to have the block displayed while hovering over it"): at rest only the play
+   button shows, in its place; the pointer on it (or the keyboard, or a tap) shows the whole block, the track, the year
+   and the trails, and so do the years while they play. The button never moves. */
+.obs-yearbar {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.obs-yearbar > :not(.obs-yearbar__play) {
+  transition:
+    opacity 0.25s ease,
+    visibility 0s;
+}
+.obs-yearbar:not(:hover, :focus-within, .is-playing) {
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.obs-yearbar:not(:hover, :focus-within, .is-playing) > :not(.obs-yearbar__play) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+.obs-yearbar .obs-yearbar__play {
+  pointer-events: auto;
+}
+/* The play button stands out on the chart (DEC-155, Stéphane: "Make the button play more visible"): folded, it is the
+   year bar's only sign over the matrix, so it is a solid gold disc with a dark sign, a soft gold ring and a shadow
+   that lifts it off the bubbles; it grows a little under the pointer or the keyboard. The triangle sits 1 px right,
+   so it looks centred. */
+.obs-cockpit .obs-yearbar__play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: #f6d77a;
+  color: #071a24;
+  box-shadow:
+    0 0 0 4px rgba(246, 215, 122, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.obs-cockpit .obs-yearbar__play:is(:hover, :focus-visible) {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 6px rgba(246, 215, 122, 0.3),
+    0 8px 22px rgba(0, 0, 0, 0.55);
+}
+.obs-cockpit .obs-yearbar__play:focus-visible {
+  outline: 2px solid #f2fbfd;
+  outline-offset: 3px;
+}
+.obs-cockpit .obs-yearbar__play .obs-ico {
+  width: 20px;
+  height: 20px;
+  vertical-align: 0;
+}
+.obs-cockpit .obs-yearbar:not(.is-playing) .obs-yearbar__play .obs-ico {
+  translate: 1px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-cockpit .obs-yearbar__play {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-yearbar,
+  .obs-yearbar > :not(.obs-yearbar__play) {
+    transition: none;
+  }
+}
+/* The decision support's title, laid out as a section's (DEC-145): its view bar where a chart card has its view bar
+   (the board's padding is the card's), its title in the question's line and size, the edition at its right where a
+   chart says what is better for Europe, the close button level with the bar. */
+.obs-cockpit .obs-board {
+  padding-top: 18px;
+  padding-inline: 20px;
+}
+.obs-cockpit .obs-board__head {
+  align-items: center;
+  row-gap: 0;
+  margin-bottom: var(--gap-level);
+}
+.obs-cockpit .obs-board__bar {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  padding: 0;
+}
+.obs-cockpit .obs-board__bar .obs-viewbar__lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.obs-cockpit .obs-board__bar .obs-viewbar__lens .obs-ico {
+  width: 14px;
+  height: 14px;
+}
+.obs-cockpit .obs-board__title {
+  margin-top: var(--gap-group);
+}
+.obs-cockpit .obs-board__title .obs-vcard__ask {
+  font-size: 19px;
+}
+/* the title on the question's line; the edition, two lines, from the same top */
+.obs-cockpit .obs-board__title .obs-vcard__ask.has-way {
+  align-items: start;
+}
+.obs-cockpit .obs-board__title h2.obs-vcard__q {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.obs-cockpit .obs-board__title .obs-board__edition {
+  justify-self: end;
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .obs-cockpit .obs-board {
+    padding-inline: 12px;
+  }
+}
+/* The charts' legends fold (DEC-129): the legend's first item is its name, "Legend", a button that folds it to that one
+   word; the pointer on it (or the keyboard) shows the legend whole again, its items fading in, and a click keeps it
+   open. Folded, it sits on the left, next to the zoom buttons, and opens to the right. */
+.obs-legend__fold button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid rgba(151, 224, 232, 0.32);
+  border-radius: 999px;
+  background: transparent;
+  color: #97e0e8;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.obs-legend__fold button:hover,
+.obs-legend__fold button:focus-visible {
+  border-color: #f6d77a;
+  color: #f6d77a;
+}
+.obs-legend__fold .obs-ico {
+  width: 13px;
+  height: 13px;
+}
+.obs-cockpit .obs-legend.is-folded {
+  margin-left: 0;
+}
+.obs-legend.is-folded > li:not(.obs-legend__fold) {
+  display: none;
+}
+.obs-legend.is-folded:is(:hover, :focus-within) > li:not(.obs-legend__fold) {
+  display: inline-flex;
+  animation: obs-fade 0.22s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-legend.is-folded:is(:hover, :focus-within) > li:not(.obs-legend__fold) {
+    animation: none;
+  }
+}
+/* The view's title across the whole board, under the label and the close button; the edition at its right, level with
+   it, in the label's type (DEC-127, Stéphane: "put this text at the top right of the decision support window, at the
+   same height as the title"). Narrow, the edition goes under the title, still at the right. */
+.obs-board__head {
+  flex-wrap: wrap;
+}
+.obs-board__title {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.obs-board__titlerow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin-top: 6px;
+}
+.obs-board__titlerow h2 {
+  margin: 0;
+}
+.obs-board__edition {
+  margin: 0 0 0 auto;
+  color: var(--tone);
+  font: 500 12px var(--obs-mono);
+  letter-spacing: 0.1em;
+  line-height: 1.45;
+  text-align: right;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.obs-board__page.obs-support {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  container-type: inline-size;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-board__page {
+    animation: none;
+  }
+}
+.obs-support__answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid rgba(240, 122, 104, 0.45);
+  border-radius: 12px;
+  background: rgba(240, 122, 104, 0.06);
+  color: #eef9fb;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.obs-support__answer .obs-ico {
+  flex: none;
+  margin-top: 2px;
+  color: #f07a68;
+}
+.obs-support__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--gap-level) 20px;
+  align-items: start;
+}
+.obs-support__group {
+  --support-tone: #97e0e8;
+  display: grid;
+  gap: var(--gap-group);
+}
+.obs-support__group.is-red {
+  --support-tone: #f07a68;
+}
+.obs-support__group.is-gold {
+  --support-tone: #f6d77a;
+}
+.obs-support__group.is-dim {
+  --support-tone: #8fa9b2;
+}
+/* The limitation's own colour (DEC-141): orange, the warning that goes with its sign. */
+.obs-support__group.is-orange {
+  --support-tone: #f2a65a;
+}
+.obs-support__items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-support__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--support-tone) 35%, transparent);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.obs-support__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: #eef9fb;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.obs-support__num {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--support-tone);
+  border-radius: 50%;
+  color: var(--support-tone);
+  font: 700 12px var(--obs-mono);
+}
+.obs-support__item p {
+  margin: 0;
+  color: #c9d6dc;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+/* An insight opens with what it answers (DEC-146): the watch, then its question, one per line, in the cyan of the
+   button that opens that view; then its notion, muted, before the finding. */
+.obs-support__kicker {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.obs-support__kicker span:first-child {
+  color: #9fbec6;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.obs-support__kicker span:last-child {
+  color: #97e0e8;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.obs-support__item p.obs-support__intro {
+  color: #9fbec6;
+  font-style: italic;
+}
+.obs-support__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  /* at the foot of its box, so the buttons of two boxes side by side line up */
+  margin-top: auto;
+  padding: 4px 11px;
+  border: 1px solid rgba(151, 224, 232, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: #97e0e8;
+  font: 700 12px var(--obs-mono);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.obs-support__link:hover,
+.obs-support__link:focus-visible {
+  background: rgba(151, 224, 232, 0.1);
+  color: #eef9fb;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-support__link {
+    transition: none;
+  }
+}
+/* Two columns whose boxes share rows, edges and buttons lined up, no gap (DEC-126, Stéphane: "Always fill the gap and
+   align."): a row for the two labels, then the three insights; the first recommendation sits level with insights 1 and
+   2 (the raw materials), the second level with insight 3 (Telecommunications). The limitation is a sub-section of its
+   own below the third insight, its label above its box, across both columns (DEC-141, Stéphane: "Finally put
+   limitation below the third insight"). One column when the board is narrow. */
+@container (min-width: 620px) {
+  .obs-support__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    gap: 12px 20px;
+    align-items: stretch;
+  }
+  .obs-support__group,
+  .obs-support__group .obs-support__items {
+    display: grid;
+    grid-template-rows: subgrid;
+    gap: inherit;
+  }
+  .obs-support__group--insights {
+    grid-area: 1 / 1 / span 4;
+  }
+  .obs-support__group--recommendations {
+    grid-area: 1 / 2 / span 4;
+  }
+  .obs-support__group--limitation {
+    grid-row: 5 / span 2;
+    grid-column: 1 / -1;
+    /* a little more air above it than between two boxes: it closes the board */
+    margin-top: var(--gap-group);
+  }
+  .obs-support__group--insights .obs-support__items,
+  .obs-support__group--recommendations .obs-support__items {
+    grid-row: 2 / span 3;
+  }
+  .obs-support__group--recommendations .obs-support__item:first-child {
+    grid-row: span 2;
+  }
+  /* Each recommendation is linked to the insights it answers, level with it (DEC-148, DEC-149): a bracket in the gap between
+     the columns, from the first of them to the last, its arrow into the recommendation. */
+  .obs-support__group--recommendations .obs-support__item {
+    position: relative;
+  }
+  .obs-support__group--recommendations .obs-support__item::before,
+  .obs-support__group--recommendations .obs-support__item::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+  .obs-support__group--recommendations .obs-support__item::before {
+    top: 18px;
+    bottom: 18px;
+    left: -17px;
+    width: 7px;
+    border: 1.5px solid color-mix(in srgb, var(--support-tone) 65%, transparent);
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .obs-support__group--recommendations .obs-support__item::after {
+    top: 50%;
+    left: -10px;
+    border-block: 4px solid transparent;
+    border-left: 6px solid color-mix(in srgb, var(--support-tone) 65%, transparent);
+    transform: translateY(-50%);
+  }
+}
+
+/* ---------------------------------------------------------------- the side panel keeps its content to its width
+   The divider narrows the panel down to 320 px at any screen width, so these rules hold at every width (they held up
+   to 1279 px only, and a narrow panel on a wide screen cut "14 of 14" and the lever box). The list head wraps, the
+   filters keep to the panel, and an item's detail keeps every block inside it: a block never widens the column. */
+.obs-cockpit .obs-plist__head,
+.obs-cockpit .obs-detail,
+.obs-cockpit .obs-detail .obs-block {
+  grid-template-columns: minmax(0, 1fr);
+}
+.obs-cockpit .obs-plist__filterbox,
+.obs-cockpit .obs-plist__filterbox > .obs-fold,
+.obs-cockpit .obs-plist__filters {
+  grid-template-columns: minmax(0, 1fr);
+}
+.obs-cockpit .obs-plist__top,
+.obs-cockpit .obs-plist__tools,
+.obs-cockpit .obs-plist__filters .obs-filters {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-width: 0;
+}
+/* The sort switch of the filters keeps to the panel: tighter buttons in a narrow panel. */
+.obs-cockpit .obs-plist__filters .obs-seg {
+  max-width: 100%;
+}
+.obs-cockpit .obs-plist__filters .obs-seg button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: clamp(6px, 2vw, 10px);
+}
+/* The tables of an item's detail keep to a narrow panel: when their box is under 340 px, tighter cells and capitals
+   (the benchmark table needed 299 px in a 274 px panel). */
+.obs-cockpit .obs-bench,
+.obs-cockpit .obs-block__table {
+  container-type: inline-size;
+}
+@container (max-width: 340px) {
+  .obs-cockpit .obs-bench th,
+  .obs-cockpit .obs-bench td,
+  .obs-cockpit .obs-block__table th,
+  .obs-cockpit .obs-block__table td {
+    padding-inline: 3px;
+  }
+  .obs-cockpit .obs-bench thead th,
+  .obs-cockpit .obs-block__table thead th {
+    letter-spacing: 0.02em;
+  }
+}
+
+/* The title section breathes (Stéphane: "A bit more space for the title here."): more air above the title and between
+   the title and its question, in a tall window and a short one. */
+@media (min-width: 1024px) {
+  .obs-cockpit .obs-top h1 {
+    margin-top: 28px;
+  }
+  .obs-cockpit .obs-top__sub {
+    margin-top: 14px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 960px) {
+  .obs-cockpit .obs-top h1 {
+    margin-top: 20px;
+  }
+  .obs-cockpit .obs-top__sub {
+    margin-top: 10px;
   }
 }

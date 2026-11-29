@@ -46,14 +46,6 @@ body:has(.carto--evidence-map) {
   max-width: 1440px;
   margin: 0 auto;
 }
-.carto--evidence-map .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 26px 50px 24px;
-  border-bottom: 1px solid rgba(184, 230, 238, 0.14);
-}
 .carto--evidence-map .crumb {
   font: 800 10px var(--mono);
   letter-spacing: 0.16em;
@@ -74,22 +66,15 @@ body:has(.carto--evidence-map) {
   letter-spacing: -0.025em;
   margin: 0 0 18px;
 }
-.carto--evidence-map .lead {
-  margin: 0;
-  padding-left: 18px;
-  border-left: 3px solid var(--data);
-  color: #d6e9ee;
-  font-size: 15px;
-  line-height: 1.5;
-  max-width: 900px;
+/* the question's colour key (DEC-125): the question is the blocks' own; its words keep their colours, blue in the
+   drawing's EU blue, as the paler badge ink would not stand out from the question's grey */
+.carto--evidence-map .key .b {
+  color: var(--eu);
 }
-.carto--evidence-map .lead .b {
-  color: var(--eu-ink);
-}
-.carto--evidence-map .lead .r {
+.carto--evidence-map .key .r {
   color: var(--red);
 }
-.carto--evidence-map .lead .g {
+.carto--evidence-map .key .g {
   color: var(--gold);
 }
 .carto--evidence-map .tabs {
@@ -128,7 +113,7 @@ body:has(.carto--evidence-map) {
 .carto--evidence-map .tab:focus-visible,
 .carto--evidence-map .scene-camera [data-inspect]:focus-visible,
 .carto--evidence-map .ctl button:focus-visible,
-.carto--evidence-map .nav button:focus-visible {
+.carto--evidence-map .story .nav button:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
@@ -317,13 +302,13 @@ body:has(.carto--evidence-map) {
   color: var(--gold);
   font-weight: 600;
 }
-.carto--evidence-map .nav {
+.carto--evidence-map .story .nav {
   display: flex;
   justify-content: space-between;
   padding-top: 18px;
   border-top: 1px solid rgba(184, 230, 238, 0.14);
 }
-.carto--evidence-map .nav button {
+.carto--evidence-map .story .nav button {
   background: none;
   border: 0;
   color: #e4eff1;
@@ -331,7 +316,7 @@ body:has(.carto--evidence-map) {
   cursor: pointer;
   padding: 0;
 }
-.carto--evidence-map .nav button:disabled {
+.carto--evidence-map .story .nav button:disabled {
   color: #5d7a84;
   cursor: default;
 }
@@ -919,7 +904,6 @@ body:has(.carto--evidence-map) {
   margin: 0;
 }
 @media (max-width: 1023px) {
-  .carto--evidence-map .top,
   .carto--evidence-map header.intro {
     padding-left: 24px;
     padding-right: 24px;
@@ -941,9 +925,6 @@ body:has(.carto--evidence-map) {
   }
 }
 @media (max-width: 600px) {
-  .carto--evidence-map .top {
-    padding: 18px 16px;
-  }
   .carto--evidence-map header.intro {
     padding: 22px 16px 0;
   }
@@ -961,31 +942,23 @@ body:has(.carto--evidence-map) {
   }
 }
 
-/* The title section is the blocks' own (DEC-107, cartography.css); the evidence map keeps its wider margins, so the
-   title section lines up with the page under it, and drops its rule under the header, as on the Observatory. */
-.carto.carto--evidence-map .hud.top {
-  padding-right: 50px;
-  padding-left: 50px;
-  border-bottom: 0;
+/* The layout of the blocks (DEC-125, Stéphane, 29 Nov 2026): the title section is theirs (DEC-107, cartography.css),
+   full width; the page under it spans the full width too and starts on the title's edge, 28 px, 20 px under 1024 px. */
+.carto.carto--evidence-map .page {
+  max-width: none;
 }
-.carto.carto--evidence-map .top .sub.lead {
-  max-width: 900px;
-  padding-left: 18px;
-  line-height: 1.5;
-}
-.carto.carto--evidence-map .carto-top__meta {
-  display: flex;
+.carto.carto--evidence-map .tabs,
+.carto.carto--evidence-map main.case,
+.carto.carto--evidence-map footer.sources {
+  margin-right: 28px;
+  margin-left: 28px;
 }
 @media (max-width: 1023px) {
-  .carto.carto--evidence-map .hud.top {
-    padding-right: 24px;
-    padding-left: 24px;
-  }
-}
-@media (max-width: 600px) {
-  .carto.carto--evidence-map .hud.top {
-    padding-right: 16px;
-    padding-left: 16px;
+  .carto.carto--evidence-map .tabs,
+  .carto.carto--evidence-map main.case,
+  .carto.carto--evidence-map footer.sources {
+    margin-right: 20px;
+    margin-left: 20px;
   }
 }
 

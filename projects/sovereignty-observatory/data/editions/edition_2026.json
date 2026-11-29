@@ -3001,6 +3001,8 @@
    "semis": {
     "hhi_first": 0.152141,
     "hhi_last": 0.142014,
+    "suppliers_first": 13,
+    "suppliers_last": 14,
     "upstream_top_first": "KR",
     "upstream_top_last": "US",
     "upstream_share_first": 0.380297,
@@ -3010,6 +3012,8 @@
    "telecom": {
     "hhi_first": 0.146214,
     "hhi_last": 0.141769,
+    "suppliers_first": 13,
+    "suppliers_last": 15,
     "upstream_top_first": "CN",
     "upstream_top_last": "CN",
     "upstream_share_first": 0.568537,
@@ -3019,6 +3023,8 @@
    "space": {
     "hhi_first": 0.239938,
     "hhi_last": 0.216072,
+    "suppliers_first": 9,
+    "suppliers_last": 9,
     "upstream_top_first": "US",
     "upstream_top_last": "US",
     "upstream_share_first": 0.41627,
@@ -11010,6 +11016,8 @@
    "semis": {
     "hhi_first": 0.307846,
     "hhi_last": 0.231263,
+    "suppliers_first": 12,
+    "suppliers_last": 13,
     "upstream_top_first": "KR",
     "upstream_top_last": "CN",
     "upstream_share_first": 0.404859,
@@ -11019,6 +11027,8 @@
    "telecom": {
     "hhi_first": 0.338561,
     "hhi_last": 0.256818,
+    "suppliers_first": 15,
+    "suppliers_last": 19,
     "upstream_top_first": "US",
     "upstream_top_last": "CN",
     "upstream_share_first": 0.425582,
@@ -11028,6 +11038,8 @@
    "space": {
     "hhi_first": 0.163638,
     "hhi_last": 0.157502,
+    "suppliers_first": 8,
+    "suppliers_last": 8,
     "upstream_top_first": "US",
     "upstream_top_last": "US",
     "upstream_share_first": 0.234395,

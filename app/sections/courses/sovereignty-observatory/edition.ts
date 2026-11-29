@@ -56,6 +56,9 @@ export interface Trade {
     {
       hhi_first: number;
       hhi_last: number;
+      /** State suppliers ≥ 1%: the non-EU states that each supply at least 1% of the chain's extra-EU imports (our choice). */
+      suppliers_first: number;
+      suppliers_last: number;
       upstream_top_first: string;
       upstream_top_last: string;
       upstream_share_first: number;

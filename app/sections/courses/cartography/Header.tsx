@@ -39,7 +39,7 @@ export function Header({
   page: CartographyPage;
   title?: string;
   sub?: ReactNode;
-  /** The evidence map's question carries its own colour key (its lead). */
+  /** The evidence map's question carries its own colour key: blue, red and gold words. */
   subClass?: string;
 }) {
   return (

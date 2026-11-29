@@ -1118,3 +1118,65 @@
   width: 16px;
   height: 16px;
 }
+
+/* ---- every legend folds (DEC-130), as the Observatory's charts do (DEC-129): its first item, "Legend" with a key sign,
+   folds it to that one word; the pointer on it (or the keyboard) shows it whole, its items fading in, and a click keeps
+   it open (kit/legends.ts). */
+.carto .carto-legend__fold {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid rgba(151, 224, 232, 0.32);
+  border-radius: 999px;
+  background: transparent;
+  color: #97e0e8;
+  font:
+    700 10px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.carto .carto-legend__fold:hover,
+.carto .carto-legend__fold:focus-visible {
+  border-color: #f6d77a;
+  color: #f6d77a;
+}
+.carto .carto-legend__key {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.carto .carto-legend.is-folded:not(:hover):not(:focus-within) > :not(.carto-legend__fold) {
+  display: none;
+}
+/* Folded by default (DEC-132): with scripts on, a legend waits unseen for its button, so it never shows open for a
+   moment and then folds; without scripts, or if the block cannot draw, it stays open and readable. */
+html.js .carto:not([data-failed]) :is(.legend, .wi-key):not(.carto-legend) {
+  visibility: hidden;
+}
+.carto .carto-legend.is-folded:is(:hover, :focus-within) > :not(.carto-legend__fold) {
+  animation: carto-legend-in 0.22s ease both;
+}
+@keyframes carto-legend-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto .carto-legend.is-folded:is(:hover, :focus-within) > :not(.carto-legend__fold) {
+    animation: none;
+  }
+}

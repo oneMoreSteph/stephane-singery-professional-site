@@ -30,6 +30,9 @@ FIRST, LAST = o.FIRST, o.LAST
 # stage would be noise. The stage is read on the export side only, and kept out of every import-side measure.
 EXPORT_SIDE_ONLY = {"space_sys"}
 
+# A supplier state counts from 1% of a chain's extra-EU imports (our choice): below it, it cannot replace the first one.
+SUPPLIER_FLOOR = 0.01
+
 # The EDA collective benchmark: member states spend 2% of their defence expenditure on research and technology (R&T).
 RT_TARGET = 0.02
 # The EDA collective benchmark for equipment procurement including R&D: 20% of defence expenditure.
@@ -110,14 +113,33 @@ def chain_hhi(conc: pd.DataFrame) -> pd.DataFrame:
     return (sums["weighted_hhi"] / sums["imports"]).rename("hhi").reset_index()
 
 
-def apparent_diversification(hhi: pd.DataFrame, conc: pd.DataFrame, reporter: str = "EU27") -> dict:
+def supplier_count(shares: pd.DataFrame) -> pd.DataFrame:
+    """Instrumentalisation risk watch. State suppliers ≥ 1% of each chain and year: the non-EU states that each supply at
+    least SUPPLIER_FLOOR of the chain's extra-EU imports, its import-side stages summed (undisclosed partners in the
+    total, as in every share). Below the floor a partner is a trace flow: in 2025, 166 of the 193 partners Europe
+    bought chips' products from supplied under 0.01% each, and a count of them would follow that noise. A count that
+    grows is what makes a diversification look real."""
+    keys = ["reporter", "chain", "year"]
+    imports = shares[~shares["stage"].isin(EXPORT_SIDE_ONLY)]
+    chain_total = imports.drop_duplicates(keys + ["stage"]).groupby(keys)["total"].sum().rename("chain_total")
+    states = imports[imports["partner_type"] == "non-EU state"].groupby(keys + ["partner"])["value"].sum()
+    states = states.reset_index().join(chain_total, on=keys)
+    suppliers = states[states["value"] / states["chain_total"] >= SUPPLIER_FLOOR]
+    return suppliers.groupby(keys)["partner"].nunique().rename("suppliers").reset_index()
+
+
+def apparent_diversification(
+    hhi: pd.DataFrame, conc: pd.DataFrame, suppliers: pd.DataFrame, reporter: str = "EU27"
+) -> dict:
     """Instrumentalisation risk watch, backbone rule "diversification is not independence".
 
     A chain is flagged when its concentration fell between FIRST and LAST, yet at its upstream stage (the raw
     materials) the same state stayed first, or a new first state supplier holds a larger share than the old one: the suppliers
     look more varied, the main lever stays in one state's hands (DEC-045). Diversification is real only when the first
-    state changed AND its share fell."""
+    state changed AND its share fell. The state suppliers ≥ 1% in both years are written next to the test, as the visible
+    side of the diversification."""
     hhi_eu = level(hhi, reporter).set_index(["chain", "year"])["hhi"]
+    count_eu = level(suppliers, reporter).set_index(["chain", "year"])["suppliers"]
     top_eu = level(conc, reporter).set_index(["stage", "year"])[["top_state", "top_share"]]
     result = {}
     for chain_key, chain in CHAINS.items():
@@ -131,6 +153,8 @@ def apparent_diversification(hhi: pd.DataFrame, conc: pd.DataFrame, reporter: st
         result[chain_key] = {
             "hhi_first": hhi_eu[(chain_key, FIRST)],
             "hhi_last": hhi_eu[(chain_key, LAST)],
+            "suppliers_first": int(count_eu.get((chain_key, FIRST), 0)),
+            "suppliers_last": int(count_eu.get((chain_key, LAST), 0)),
             "upstream_top_first": first_top,
             "upstream_top_last": last_top,
             "upstream_share_first": float(first_share),
@@ -393,6 +417,7 @@ def trade_tables(d: pd.DataFrame) -> dict:
         "cov": coverage(totals),
         "choke": chokepoints(conc),
         "hhi": chain_hhi(conc),
+        "suppliers": supplier_count(shares),
     }
 
 
@@ -414,7 +439,7 @@ def trade_block(d: pd.DataFrame, tables: dict, reporter: str = "EU27") -> dict:
             for k, g in level(conc, reporter).groupby("stage")
         },
         "chain_hhi": {c: hhi[hhi["chain"] == c].set_index("year")["hhi"].to_dict() for c in CHAINS},
-        "apparent_diversification": apparent_diversification(tables["hhi"], conc, reporter),
+        "apparent_diversification": apparent_diversification(tables["hhi"], conc, tables["suppliers"], reporter),
         "footprint": footprint(shares, reporter),
         "supplier_series": supplier_series(shares, reporter),
         "product_suppliers": product_suppliers(d, reporter),

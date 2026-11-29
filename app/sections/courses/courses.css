@@ -6,8 +6,11 @@
   margin: auto;
   padding: 40px 40px 80px;
 }
+/* A calmer page (DEC-147, Stéphane: "the layout of the course page is far too big, text, images, etc. Reduce it a bit
+   please to make it more aéré"): titles about a quarter smaller, the reading text 16 px, the pictures in a narrower
+   column and no taller than 360 px, a little more air between the blocks. */
 .projects-index > h1 {
-  font-size: clamp(34px, 4vw, 52px);
+  font-size: clamp(30px, 3.1vw, 42px);
   line-height: 1.1;
   font-weight: 550;
   letter-spacing: -0.05em;
@@ -18,12 +21,13 @@
   color: var(--color-accent);
 }
 .projects-index > .lede {
-  max-width: 650px;
-  margin: 16px 0 36px;
+  max-width: 620px;
+  margin: 14px 0 44px;
+  font-size: 16px;
 }
 .course {
   border-top: 1px solid var(--color-line);
-  padding-top: 36px;
+  padding-top: 44px;
   scroll-margin-top: 24px;
 }
 .course__head {
@@ -35,7 +39,7 @@
 }
 .course__head h2 {
   color: var(--color-text);
-  font-size: clamp(30px, 3.6vw, 44px);
+  font-size: clamp(24px, 2.6vw, 32px);
   font-weight: 550;
   letter-spacing: -0.04em;
   margin: 12px 0 0;
@@ -173,9 +177,9 @@
    its projects, one under the other; its picture on the right, the copy centred beside it. */
 @media (min-width: 768px) {
   .course__group-title {
-    grid-template-columns: minmax(0, 1.05fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.85fr);
     grid-template-rows: 1fr auto auto auto 1fr;
-    column-gap: 36px;
+    column-gap: 48px;
     padding: 0;
   }
   .course__group-title h4 {
@@ -193,13 +197,13 @@
   }
 }
 .course__group-title h4 {
-  font-size: clamp(30px, 4vw, 46px);
-  line-height: 1.12;
+  font-size: clamp(24px, 2.7vw, 34px);
+  line-height: 1.15;
 }
 .course__group-summary {
-  max-width: 540px;
-  margin-top: 16px;
-  font-size: 17px;
+  max-width: 520px;
+  margin-top: 14px;
+  font-size: 15.5px;
 }
 /* The way into the projects: the count in words, the chevron turns when they open. */
 .course__group-action {
@@ -207,11 +211,11 @@
   align-items: center;
   gap: 12px;
   justify-self: start;
-  margin-top: 26px;
+  margin-top: 22px;
   padding: 8px 0;
   border-bottom: 1px solid currentColor;
   color: var(--color-gold);
-  font-size: 15px;
+  font-size: 14px;
 }
 .course__group-visual {
   display: grid;
@@ -221,6 +225,7 @@
 .course__group-visual svg {
   display: block;
   width: 100%;
+  max-height: 360px;
 }
 
 /* Folds open and close smoothly (DEC-100): the content grows and fades in, then the chevron settles. */
@@ -261,7 +266,7 @@
 .project-entry {
   scroll-margin-top: 24px;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.3fr 0.85fr;
   border-top: 1px solid var(--color-line);
   border-bottom: 1px solid var(--color-line);
   color: inherit !important;
@@ -273,10 +278,10 @@
 }
 .project-entry :is(h4, h5) {
   color: var(--color-text);
-  font-size: clamp(30px, 4vw, 46px);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-  margin: 24px 0;
+  font-size: clamp(24px, 2.7vw, 34px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  margin: 18px 0;
 }
 .project-entry__copy > p:not(.eyebrow) {
   max-width: 530px;
@@ -304,6 +309,7 @@
 }
 .project-entry__visual svg {
   width: 100%;
+  max-height: 360px;
 }
 /* A side project of the course, shown small after its main subject (DEC-103). */
 .project-entry--compact {
@@ -607,9 +613,9 @@
   align-items: center;
   gap: 14px;
 }
-/* 44 px tall, so the logo's middle line, "INGÉNIEURS - NUMÉRIQUE", reads (DEC-120). */
+/* 36 px tall, its middle line, "INGÉNIEURS - NUMÉRIQUE", still read (DEC-120, DEC-147). */
 .course__school .efrei-logo {
-  height: 44px;
+  height: 36px;
 }
 /* The logo is a link to the school's site (DEC-120): on hover or focus it brightens and a thin gold line draws under
    it, the line's place kept at rest so nothing moves. */

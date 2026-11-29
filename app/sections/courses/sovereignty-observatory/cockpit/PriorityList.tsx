@@ -246,25 +246,26 @@ export function PriorityList({ unit, chain, situations, onFilter }: Props) {
               >
                 <span className="obs-prow__rank">{rankOf(r.key)}</span>
                 <i className="obs-dot obs-dot--ring" style={{ borderColor: colour, color: colour }} />
-                <span className="obs-prow__name">
-                  <strong>
-                    <ItemImage kind={r.kind} code={r.key} />{' '}
-                    {itemChains(r).map((c) => (
-                      <Icon key={c} name={CHAINS[c].glyph} className="obs-ico--chain" />
-                    ))}{' '}
-                    {itemName(r)}
-                  </strong>
-                  <small className="obs-line">{SITUATIONS[v.situation].short}</small>
-                  <small className="obs-line">
-                    {v.share === null ? (
-                      'hardly imported'
-                    ) : (
-                      <>
-                        <Flag code={v.first_state} /> {stateName(v.first_state)} {share(v.share, 0)}
-                      </>
-                    )}
-                  </small>
-                </span>
+                {/* The name on its own line, across the row; under it, one line: the situation, the first state
+                    supplier and its share, each on its own line, the bar and the change beside them, in the same columns
+                    on every row (DEC-142, DEC-154). */}
+                <strong className="obs-prow__name">
+                  <ItemImage kind={r.kind} code={r.key} />{' '}
+                  {itemChains(r).map((c) => (
+                    <Icon key={c} name={CHAINS[c].glyph} className="obs-ico--chain" />
+                  ))}{' '}
+                  {itemName(r)}
+                </strong>
+                <small className="obs-prow__sit">{SITUATIONS[v.situation].short}</small>
+                <small className="obs-prow__state">
+                  {v.share === null ? (
+                    'hardly imported'
+                  ) : (
+                    <>
+                      <Flag code={v.first_state} /> {stateName(v.first_state)} {share(v.share, 0)}
+                    </>
+                  )}
+                </small>
                 <span className="obs-prow__bar" aria-hidden="true">
                   <i style={{ width: `${(v.share ?? 0) * 100}%`, background: colour }} />
                   <b style={{ left: '25%' }} />

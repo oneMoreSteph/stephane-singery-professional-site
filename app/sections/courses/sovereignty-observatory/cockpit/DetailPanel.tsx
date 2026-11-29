@@ -122,6 +122,19 @@ export function DetailPanel({ row, unit, onClose, onExplore, onMember }: Props) 
         ]}
       />
 
+      {/* Its loss, simulated in the cartography (DEC-113): the What if block opens already cut on this item. Above the
+          lever (Stéphane, 29 Nov 2026): what its loss would do comes before what to do about it. */}
+      <Link
+        className="obs-whatif"
+        to={`/courses/cartography/what-if?cut=${encodeURIComponent(row.key)}`}
+        prefetch="intent"
+        viewTransition
+        data-tip="What if it is missing?"
+        data-tip-note={`The cartography’s What if block opens with ${itemName(row)} cut: where the shock travels, which member states are exposed, which functions are hit.`}
+      >
+        <Icon name="warning" /> What if it is missing? <span aria-hidden="true">→</span>
+      </Link>
+
       <section
         className="obs-lever"
         data-tip="Recommended lever"
@@ -139,7 +152,7 @@ export function DetailPanel({ row, unit, onClose, onExplore, onMember }: Props) 
         </div>
       </section>
 
-      {/* The answer, then the fact that sets it, then the proof; the exits come last (audit M9). */}
+      {/* The answer, then the fact that sets it, then the proof; the matrix exit comes last (audit M9). */}
       {fact && (
         <section className="obs-sub obs-prod" aria-label="Europe’s own production">
           {/* One level per line: what it is → the verdict → the fact → the official words → where they come from. */}
@@ -188,18 +201,6 @@ export function DetailPanel({ row, unit, onClose, onExplore, onMember }: Props) 
       )}
 
       {row.kind === 'stage' && <MembersBlock row={row} unit={unit} onPick={onMember} />}
-
-      {/* Its loss, simulated in the cartography (DEC-113): the What if block opens already cut on this item. */}
-      <Link
-        className="obs-whatif"
-        to={`/courses/cartography/what-if?cut=${encodeURIComponent(row.key)}`}
-        prefetch="intent"
-        viewTransition
-        data-tip="What if it is missing?"
-        data-tip-note={`The cartography’s What if block opens with ${itemName(row)} cut: where the shock travels, which member states are exposed, which functions are hit.`}
-      >
-        <Icon name="warning" /> What if it is missing? <span aria-hidden="true">→</span>
-      </Link>
 
       <button
         type="button"

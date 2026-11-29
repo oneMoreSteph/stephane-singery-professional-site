@@ -5,6 +5,7 @@ import { afterFonts, syncFrame } from './frame';
 import { loadLibraries, type Library } from './libraries';
 import { installBubble } from './kit/bubble';
 import { foldPanels } from './kit/fold';
+import { foldLegends } from './kit/legends';
 import { createLife, type Life } from './lifecycle';
 
 /** A block's drawing code: draws into `root`, registers with `life` anything that runs outside its elements. */
@@ -110,6 +111,7 @@ export function useEngine<T extends HTMLElement>(engine: Engine, { libraries, fr
         foldPanels(root, life);
         const sync = frame ? syncFrame(root, life) : undefined;
         engine(root, life);
+        foldLegends(root, life);
         wireFullscreen(root, life);
         afterFonts(life, sync);
       },

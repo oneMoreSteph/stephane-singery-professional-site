@@ -16,6 +16,7 @@ import {
   tappable,
   type Way,
   ZoneRow,
+  ZONE_ROW,
   StackedText,
 } from './kit';
 import { iconOf, plain, SvgIcon, type IconName } from '../components/Icon';
@@ -153,7 +154,7 @@ export interface BarsConfig {
   refs?: ByUnit<Reference[]>;
   /** Draw the highlighted balance line at this value (a coverage ratio of 1). */
   balanceAt?: number;
-  /** A coverage-ratio axis: draw the zone row under it (worse, balanced, better for Europe, DEC-067). */
+  /** A coverage-ratio axis: draw the zone row over the bars (worse, balanced, better for Europe, DEC-067, DEC-131). */
   zoneRow?: boolean;
   zones?: ByUnit<Zone[]>;
   /** Rows per scene (fixes the world's height). */
@@ -164,9 +165,10 @@ const BAR = { x0: 330, x1: 900, top: 110, row: 40 };
 
 export function barsScene(config: BarsConfig): Scene {
   const chips = config.choices ? layoutChips(config.choices, 20, 68, 880) : null;
-  /** The top of the bars: below the chips, with a full step for the balance and zone labels. */
-  const top = chips ? Math.max(BAR.top, chips.bottom + 56) : BAR.top;
-  const height = top + config.rows * BAR.row + 70 + (config.zoneRow ? 80 : 0);
+  /** The top of the bars: below the chips, with a full step for the balance and zone labels; the zone row, when drawn,
+   *  takes its room above the bars (DEC-131). */
+  const top = (chips ? Math.max(BAR.top, chips.bottom + 56) : BAR.top) + (config.zoneRow ? ZONE_ROW.room : 0);
+  const height = top + config.rows * BAR.row + 70;
   function Bars({ unit, inspected, inspect }: SceneProps) {
     const [choice, setChoice] = useState(config.choices?.[0].id ?? '');
     const { member } = useCockpit();
@@ -229,7 +231,7 @@ export function barsScene(config: BarsConfig): Scene {
           y1={bottom}
           format={config.tick}
         />
-        {config.zoneRow && <ZoneRow x={x} from={d0 > 0 ? d0 : 0.01} to={d1} y={bottom + 40} />}
+        {config.zoneRow && <ZoneRow above x={x} from={d0 > 0 ? d0 : 0.01} to={d1} y={top - ZONE_ROW.room} />}
         {config.refs?.(unit).map((r) => (
           <g key={r.label}>
             <line

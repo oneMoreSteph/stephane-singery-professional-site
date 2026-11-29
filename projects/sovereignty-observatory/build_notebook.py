@@ -15,13 +15,14 @@ from nbconvert import HTMLExporter
 from nbconvert.preprocessors import ExecutePreprocessor
 from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
+import section_indicators  # section 3, the indicators (it receives the cell helpers below)
+from formula_sources import fill  # the official source of every formula (review notebook only)
 from interpretations import TEXT, VALIDATED
 
 ROOT = Path(__file__).resolve().parent
 NOTEBOOK = ROOT / "Observatory_SINGERY_2026_BDML2.ipynb"
 HTML = ROOT / "reports/analytical_notebook.html"
 
-from formula_sources import fill  # the official source of every formula (review notebook only)
 
 cells = []
 
@@ -872,8 +873,6 @@ conclusion(2, "2.5", "Check that nothing has to be repaired before measuring.", 
 # =====================================================================================================================
 # 3. Building the indicators (NASA sections 3.1 and 5.1–5.3): formula, symbols, worked example, code
 # =====================================================================================================================
-import section_indicators
-
 section_indicators.add(section, sub, md, code, interp, conclusion)
 
 # =====================================================================================================================

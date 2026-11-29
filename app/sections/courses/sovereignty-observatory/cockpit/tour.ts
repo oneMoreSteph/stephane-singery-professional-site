@@ -80,6 +80,10 @@ export const TOUR: TourStop[] = [
         text: 'Right: the panel. The priority list, the reading of the chart, the evidence of what you tap.',
       },
       { icon: 'compass', text: 'Right of every question, in green: what is better for Europe.' },
+      {
+        icon: 'eu',
+        text: 'Top bar: EU27 or one member state. Pick one: the figures turn to it, and the comparisons of the 27 light it.',
+      },
     ],
     brings: 'Read the watches in order, 1 to 5, then open the Decision board.',
     look: 'Hover any tile, bar or line: a bubble gives its definition and its figures.',
@@ -218,7 +222,10 @@ export const TOUR: TourStop[] = [
     panel: 'decision',
     points: [
       { icon: 'flag', text: 'Decision: opens the decision support again, from the top bar.' },
-      { icon: 'eu', text: 'Country: pick a member state in the top bar; every chart turns to it.' },
+      {
+        icon: 'eu',
+        text: 'Member state: pick one in the top bar; every figure with member-state data turns to it.',
+      },
       { icon: 'euro', text: 'Value or tonnes: one switch for every trade figure.' },
       { icon: 'compass', text: 'Method: the sources, the quality checks and how each measure is computed.' },
       { icon: 'download', text: 'CSV: the priority list, exported as you filtered it.' },

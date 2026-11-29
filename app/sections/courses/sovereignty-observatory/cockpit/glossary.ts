@@ -11,6 +11,10 @@ const TERMS: [RegExp, string][] = [
     'First state supplier’s share: the share of Europe’s imports that comes from the non-EU state it buys the most from. 25% or more = concentrated (our choice).',
   ],
   [
+    /state suppliers ≥ 1%/i,
+    'State suppliers ≥ 1%: the non-EU states that each supply at least 1% of Europe’s imports of a chain (our choice). More of them looks like diversification.',
+  ],
+  [
     /HHI|concentration/i,
     'Supplier concentration: the sum of each supplier state’s squared share. Above 0.20 = highly concentrated (EU bands).',
   ],
@@ -272,7 +276,10 @@ export const SYMBOLS: Record<string, SymbolDef> = {
   E: { name: 'Europe’s R&D share', what: 'The share of the sector’s top-2,000 R&D that EU firms carry.' },
   f: { name: 'Firm f', what: 'One of the world’s 2,000 biggest R&D investors in the sector.' },
   RDf: { name: 'R&D of firm f', what: 'What firm f spends on R&D, € million.' },
-  EU: { name: 'EU firms', what: 'Firms whose head office is in an EU member state (JRC reclassification).' },
+  EU: {
+    name: 'EU firms',
+    what: 'Firms whose head office is in an EU member state (the Joint Research Centre’s reclassification).',
+  },
   top: { name: 'Top 2,000', what: 'The world’s 2,000 biggest R&D investors of the sector.' },
   situation: {
     name: 'Situation',

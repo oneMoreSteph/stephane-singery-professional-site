@@ -1,5 +1,6 @@
 // The executive overview: one tile per watch, with its latest value, its trend since the first year drawn as a line,
 // and whether that trend is good or bad for sovereignty (DEC-014). A tile opens its watch in the cockpit.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { edition, FIRST, LAST, YEARS, matrixRows, tradeIn, type Unit } from '../edition';
 import { CHAINS, CHAIN_KEYS, WATCHES, stateName } from '../constants';
 import { share } from '../utils/format';
@@ -8,6 +9,36 @@ import { Icon, Lines } from '../components/Icon';
 import type { LensId } from './model';
 import { Flag } from '../components/Flag';
 import { investmentOf, memberName } from './items';
+import { morph } from './morph';
+
+/** The parts of a tile that level across the five (DEC-143): each takes the tallest one's height. The trend line sits
+ *  at the tile's foot. */
+const PARTS = [
+  ['head', '.obs-watch__head'],
+  ['main', '.obs-watch__main'],
+  ['label', '.obs-watch__label'],
+] as const;
+
+/** Levels the tiles' parts: on a Laptop or a Desktop, the tiles unfolded on one line; otherwise each part keeps its own
+ *  height. The tiles keep the height they had before (Stéphane: "I never ask to increase the height of the score
+ *  card"): measured first, then held; the trend line gives up what the levelling takes. */
+function level(nav: HTMLElement) {
+  const bar = nav.parentElement;
+  if (!bar) return;
+  PARTS.forEach(([k]) => bar.style.removeProperty(`--obs-row-${k}`));
+  bar.style.removeProperty('--obs-tile-h');
+  if (bar.classList.contains('is-folded') || !window.matchMedia('(min-width: 1024px)').matches) return;
+  const tiles = [...nav.querySelectorAll<HTMLElement>('.obs-watch')];
+  const own = Math.max(0, ...tiles.map((t) => t.getBoundingClientRect().height));
+  bar.style.setProperty('--obs-tile-h', `${own}px`);
+  PARTS.forEach(([k, part]) => {
+    const tallest = Math.max(
+      0,
+      ...tiles.map((t) => t.querySelector<HTMLElement>(part)?.getBoundingClientRect().height ?? 0),
+    );
+    bar.style.setProperty(`--obs-row-${k}`, `${tallest}px`);
+  });
+}
 
 interface Trend {
   values: number[];
@@ -88,140 +119,242 @@ function Spark({ trend }: { trend: Trend }) {
 
 interface Props {
   unit: Unit;
-  lens: LensId;
+  /** The watch open in the cockpit; none while the decision support stands alone (DEC-128). */
+  lens: LensId | null;
   onPick: (lens: LensId) => void;
   /** The member state chosen: tiles with member-state data show its figures, the others say they are the EU27's. */
   member?: string | null;
+  /** The tour is on: it points at the tiles, so they show whatever the reader folded. */
+  touring?: boolean;
+  /** The fold shown on arriving from the Courses page (DEC-125, DEC-126): the cockpit folds the tiles for a moment. */
+  hint?: boolean;
 }
 
-export function WatchStrip({ unit, lens, onPick, member = null }: Props) {
+export function WatchStrip({ unit, lens, onPick, member = null, touring = false, hint = false }: Props) {
   const figures = kpis(unit);
   const series = trends(unit);
+  // The tiles show on every arrival (Stéphane: "The score card must appear by default."): the fold lasts while the
+  // reader stays on the cockpit, and is not kept for the next visit.
+  const [foldedByReader, setFolded] = useState(false);
+  const folded = (foldedByReader || hint) && !touring;
+  const foldLabel = folded ? 'Unfold the watches' : 'Fold the watches';
+  // The fold bar spans the tiles exactly: the strip reports its own padding and gap (they change with the screen), and
+  // how many lines its tiles take (one on a Laptop or a Desktop, more on a Tablet or a Phone), at every size, folded
+  // or not: folded, the strip takes as many rows (DEC-128).
+  const strip = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = strip.current;
+    const bar = nav?.parentElement;
+    if (!nav || !bar) return;
+    const measure = () => {
+      const s = getComputedStyle(nav);
+      bar.style.setProperty('--obs-tiles-top', s.paddingTop);
+      bar.style.setProperty('--obs-tiles-bottom', s.paddingBottom);
+      bar.style.setProperty('--obs-tiles-gap', s.rowGap);
+      const tiles = [...nav.querySelectorAll<HTMLElement>('.obs-watch')];
+      bar.style.setProperty('--obs-tile-lines', String(new Set(tiles.map((el) => el.offsetTop)).size));
+      // a tile's own spacing, for the whole tile shown over a folded row: read while the tiles are whole
+      if (bar.classList.contains('is-folded') || !tiles[0]) return;
+      const t = getComputedStyle(tiles[0]);
+      bar.style.setProperty('--obs-tile-pad', t.padding);
+      bar.style.setProperty('--obs-tile-gap', t.rowGap);
+    };
+    const watch = new ResizeObserver(() => {
+      measure();
+      level(nav);
+    });
+    watch.observe(nav, { box: 'border-box' });
+    measure();
+    return () => watch.disconnect();
+  }, []);
+  // the tiles' parts level again after every render (a unit, a member state, a fold changes their content)
+  useLayoutEffect(() => {
+    if (strip.current) level(strip.current);
+  });
   return (
-    <nav className="obs-watches" aria-label="The five watches: latest value and trend">
-      {WATCHES.map((w, i) => {
-        const k = figures[i];
-        const trend = series[w.id];
-        const first = trend?.values[0] ?? 0;
-        const last = trend?.values[trend.values.length - 1] ?? 0;
-        const better = trend ? Math.sign(last - first) === trend.better : null;
-        const flat = trend ? Math.abs(last - first) < 1e-9 : true;
-        const years =
-          w.id === 'levers' ? Object.keys(edition.defence_rt.series) : [String(FIRST), String(LAST)];
-        const own = member && w.id === 'levers' ? leverTile(member) : undefined;
-        if (member && own)
-          return (
-            <button
-              key={w.id}
-              type="button"
-              className={`obs-watch is-member${lens === w.id ? ' is-on' : ''}`}
-              aria-pressed={lens === w.id}
-              data-watch={w.id}
-              onClick={() => onPick(w.id)}
-              data-tip={w.question}
-              data-tip-kicker={`${memberName(member)} · ${LAST}`}
-              data-tip-note={`${own.note} · ${own.direction}`}
-            >
+    <div className={`obs-watchbar${folded ? ' is-folded' : ''}`}>
+      {/* A thin bar in the left gutter (DEC-124): it folds the tiles to one row each, their number, sign, figure and
+          trend; the pointer on a row shows its whole tile over the chart (DEC-128). */}
+      <button
+        type="button"
+        className="obs-watchfold"
+        aria-expanded={!folded}
+        aria-controls="obs-watches"
+        aria-label={foldLabel}
+        onClick={() => morph(() => setFolded(!folded), 'fold')}
+        data-tip={foldLabel}
+        data-tip-note={
+          folded ? 'The five tiles in full' : 'One row each; the pointer on a row shows the whole tile'
+        }
+      />
+      <nav
+        ref={strip}
+        id="obs-watches"
+        className="obs-watches"
+        aria-label="The five watches: latest value and trend"
+      >
+        {WATCHES.map((w, i) => {
+          const k = figures[i];
+          const trend = series[w.id];
+          const first = trend?.values[0] ?? 0;
+          const last = trend?.values[trend.values.length - 1] ?? 0;
+          const better = trend ? Math.sign(last - first) === trend.better : null;
+          const flat = trend ? Math.abs(last - first) < 1e-9 : true;
+          const years =
+            w.id === 'levers' ? Object.keys(edition.defence_rt.series) : [String(FIRST), String(LAST)];
+          const own = member && w.id === 'levers' ? leverTile(member) : undefined;
+          const on = lens === w.id;
+          // The figure and its chip: a member state's own lever, or the watch's. The chip is a mark and a word; a narrow
+          // folded row keeps the mark alone, in its colour (DEC-128).
+          const value = <strong className="obs-watch__value">{own ? own.value : k.value}</strong>;
+          const [tone, mark, word] = own
+            ? [own.chip.good ? 'is-good' : 'is-bad', own.chip.text.slice(0, 1), own.chip.text.slice(2)]
+            : trend
+              ? [
+                  flat ? 'is-flat' : better ? 'is-good' : 'is-bad',
+                  flat ? '=' : last > first ? '▲' : '▼',
+                  flat ? 'no change' : better ? 'better' : 'worse',
+                ]
+              : ['is-bad', '▼', 'worse'];
+          const chip = (
+            <span className={`obs-watch__chip ${tone}`}>
+              {mark} {word}
+            </span>
+          );
+          const rowChip = (
+            <span className={`obs-watch__chip ${tone}`} title={word}>
+              {mark}
+              <span className="obs-watch__word"> {word}</span>
+            </span>
+          );
+          // The tile as it reads unfolded; folded, the same content shows over the chart while the pointer is on its row.
+          const body = own ? (
+            <>
               <span className="obs-watch__head">
                 <span className="obs-watch__n">{i + 1}</span>
                 <Icon name={w.glyph} /> <span className="obs-watch__name">{tileName(w.name)}</span>{' '}
-                <Flag code={member} />
+                {member && <Flag code={member} />}
               </span>
               <span className="obs-watch__main">
-                <strong className="obs-watch__value">{own.value}</strong>
-                <span className={`obs-watch__chip ${own.chip.good ? 'is-good' : 'is-bad'}`}>
-                  {own.chip.text}
-                </span>
+                {value}
+                {chip}
               </span>
               <span className="obs-watch__label">
                 <Lines text={own.label} />
               </span>
-            </button>
-          );
-        return (
-          <button
-            key={w.id}
-            type="button"
-            className={`obs-watch${lens === w.id ? ' is-on' : ''}${member ? ' is-member' : ''}`}
-            aria-pressed={lens === w.id}
-            data-watch={w.id}
-            onClick={() => onPick(w.id)}
-            style={{ animationDelay: `${i * 70}ms` }}
-            data-tip={w.question}
-            data-tip-kicker={member ? `${memberName(member)} · ${FIRST}–${LAST}` : undefined}
-            data-tip-note={`${k.note} · ${k.direction}`}
-          >
-            {/* numbered 1 to 5, the order the tour reads them in; watch N reads the cartography's Block N (audit M10 d) */}
-            <span className="obs-watch__head">
-              <span className="obs-watch__n">{i + 1}</span>
-              <Icon name={w.glyph} /> <span className="obs-watch__name">{tileName(w.name)}</span>
-              {member && <Flag code={member} />}
-            </span>
-            <span className="obs-watch__main">
-              <strong className="obs-watch__value">{k.value}</strong>
+            </>
+          ) : (
+            <>
+              {/* numbered 1 to 5, the order the tour reads them in; watch N reads the cartography's Block N (audit M10 d) */}
+              <span className="obs-watch__head">
+                <span className="obs-watch__n">{i + 1}</span>
+                <Icon name={w.glyph} /> <span className="obs-watch__name">{tileName(w.name)}</span>
+                {member && <Flag code={member} />}
+              </span>
+              <span className="obs-watch__main">
+                {value}
+                {chip}
+              </span>
+              <span className="obs-watch__label">
+                <Lines text={k.label} />
+              </span>
               {trend ? (
-                <span className={`obs-watch__chip ${flat ? 'is-flat' : better ? 'is-good' : 'is-bad'}`}>
-                  {flat ? '= no change' : `${last > first ? '▲' : '▼'} ${better ? 'better' : 'worse'}`}
+                <span className="obs-watch__trend">
+                  <span>
+                    {years[0]} <b>{trend.format(first)}</b>
+                  </span>
+                  <Spark trend={trend} />
+                  <span>
+                    {years[years.length - 1]} <b>{trend.format(last)}</b>
+                  </span>
                 </span>
               ) : (
-                <span className="obs-watch__chip is-bad">▼ worse</span>
-              )}
-            </span>
-            <span className="obs-watch__label">
-              <Lines text={k.label} />
-            </span>
-            {trend ? (
-              <span className="obs-watch__trend">
-                <span>
-                  {years[0]} <b>{trend.format(first)}</b>
-                </span>
-                <Spark trend={trend} />
-                <span>
-                  {years[years.length - 1]} <b>{trend.format(last)}</b>
-                </span>
-              </span>
-            ) : (
-              <span className="obs-watch__trend obs-watch__chains">
-                {CHAIN_KEYS.map((c) => {
-                  const d = tradeIn(unit).apparent_diversification[c];
-                  // A member state that imported nothing at a chain's raw materials in the first or last year: no reading.
-                  if (!d)
+                <span className="obs-watch__trend obs-watch__chains">
+                  {CHAIN_KEYS.map((c) => {
+                    const d = tradeIn(unit).apparent_diversification[c];
+                    // A member state that imported nothing at a chain's raw materials in the first or last year: no reading.
+                    if (!d)
+                      return (
+                        <span
+                          key={c}
+                          data-tip={`${CHAINS[c].name}: no reading`}
+                          data-tip-note={`No imports at its raw materials in ${FIRST} or ${LAST}.`}
+                        >
+                          <Icon name={CHAINS[c].glyph} />
+                          <b aria-hidden="true">–</b>
+                        </span>
+                      );
+                    const apparent = d.flag;
+                    const upstream = `at its raw materials, ${stateName(d.upstream_top_first)} ${share(d.upstream_share_first, 0)} in ${FIRST} → ${stateName(d.upstream_top_last)} ${share(d.upstream_share_last, 0)} in ${LAST}`;
+                    const hhi = `${d.hhi_first.toFixed(3)} → ${d.hhi_last.toFixed(3)}`;
                     return (
                       <span
                         key={c}
-                        data-tip={`${CHAINS[c].name}: no reading`}
-                        data-tip-note={`No imports at its raw materials in ${FIRST} or ${LAST}.`}
+                        data-tip={`${CHAINS[c].name}: diversification ${apparent ? 'only apparent' : d.hhi_last < d.hhi_first ? 'real' : 'absent'}`}
+                        data-tip-kicker="Is the diversification real?"
+                        data-tip-note={
+                          apparent
+                            ? `Concentration fell (${hhi}), yet one state still leads, or leads more: ${upstream}.`
+                            : d.hhi_last < d.hhi_first
+                              ? `Concentration fell (${hhi}) and the new first state supplier holds less: ${upstream}.`
+                              : `Concentration did not fall (${hhi}): ${upstream}.`
+                        }
                       >
                         <Icon name={CHAINS[c].glyph} />
-                        <b aria-hidden="true">–</b>
+                        <Icon
+                          name={apparent ? 'cross' : 'check'}
+                          className={apparent ? 'is-bad' : 'is-good'}
+                        />
                       </span>
                     );
-                  const apparent = d.flag;
-                  const upstream = `at its raw materials, ${stateName(d.upstream_top_first)} ${share(d.upstream_share_first, 0)} in ${FIRST} → ${stateName(d.upstream_top_last)} ${share(d.upstream_share_last, 0)} in ${LAST}`;
-                  const hhi = `${d.hhi_first.toFixed(3)} → ${d.hhi_last.toFixed(3)}`;
-                  return (
-                    <span
-                      key={c}
-                      data-tip={`${CHAINS[c].name}: diversification ${apparent ? 'only apparent' : d.hhi_last < d.hhi_first ? 'real' : 'absent'}`}
-                      data-tip-kicker="Is the diversification real?"
-                      data-tip-note={
-                        apparent
-                          ? `Concentration fell (${hhi}), yet one state still leads, or leads more: ${upstream}.`
-                          : d.hhi_last < d.hhi_first
-                            ? `Concentration fell (${hhi}) and the new first state supplier holds less: ${upstream}.`
-                            : `Concentration did not fall (${hhi}): ${upstream}.`
-                      }
-                    >
-                      <Icon name={CHAINS[c].glyph} />
-                      <Icon name={apparent ? 'cross' : 'check'} className={apparent ? 'is-bad' : 'is-good'} />
-                    </span>
-                  );
-                })}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </nav>
+                  })}
+                </span>
+              )}
+            </>
+          );
+          const tip = own
+            ? {
+                'data-tip': w.question,
+                'data-tip-kicker': member ? `${memberName(member)} · ${LAST}` : undefined,
+                'data-tip-note': `${own.note} · ${own.direction}`,
+              }
+            : {
+                'data-tip': w.question,
+                'data-tip-kicker': member ? `${memberName(member)} · ${FIRST}–${LAST}` : undefined,
+                'data-tip-note': `${k.note} · ${k.direction}`,
+              };
+          return (
+            <button
+              key={w.id}
+              type="button"
+              className={`obs-watch${member ? ' is-member' : ''}${on ? ' is-on' : ''}`}
+              aria-pressed={on}
+              data-watch={w.id}
+              onClick={() => onPick(w.id)}
+              style={own ? undefined : { animationDelay: `${i * 70}ms` }}
+              // folded, the tile itself shows on hover: no bubble on top of it
+              {...(folded ? { 'aria-label': `${w.name}: ${own ? own.value : k.value}` } : tip)}
+            >
+              {folded ? (
+                <>
+                  {/* one row: its number, its sign, its figure and its trend (DEC-128) */}
+                  <span className="obs-watch__row">
+                    <span className="obs-watch__n">{i + 1}</span>
+                    <Icon name={w.glyph} />
+                    {value}
+                    {rowChip}
+                  </span>
+                  <span className="obs-watch__pop" aria-hidden="true">
+                    {body}
+                  </span>
+                </>
+              ) : (
+                body
+              )}
+            </button>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

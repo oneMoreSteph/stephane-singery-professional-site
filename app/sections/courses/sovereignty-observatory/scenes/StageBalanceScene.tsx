@@ -5,19 +5,20 @@ import { CHAINS, CHAIN_KEYS, THRESHOLDS, stageChain, stageName } from '../consta
 import { amount, ratio, UNIT_NAME } from '../utils/format';
 import { log } from '../utils/scales';
 import type { Scene, SceneProps } from '../story/types';
-import { BalanceLine, Band, GridX, ZoneRow, tappable } from './kit';
+import { BalanceLine, Band, GridX, ZONE_ROW, ZoneRow, tappable } from './kit';
 import { SvgItemImage } from '../components/ItemImage';
 
 const W = 1000;
 const X0 = 330;
 const X1 = 940;
-const TOP = 110;
+/** The top of the rows: the zone row takes its room above them (DEC-131). */
+const TOP = 110 + ZONE_ROW.room;
 const ROW = 46;
 const TICKS = [0.1, 0.2, 0.5, 0.8, 1, 1.2, 2, 5, 10];
 
 /** Every stage Europe imports, in chain order (spacecraft are hardly imported: their ratio is in the evidence only). */
 const STAGES = CHAIN_KEYS.flatMap((c) => edition.chains[c].stages).filter((k) => k !== 'space_sys');
-const H = TOP + STAGES.length * ROW + 150;
+const H = TOP + STAGES.length * ROW + 70;
 
 function StageBalance({ unit, inspected, inspect }: SceneProps) {
   const stages = tradeIn(unit).production.stages;
@@ -35,7 +36,7 @@ function StageBalance({ unit, inspected, inspect }: SceneProps) {
       />
       <BalanceLine x1={x(1)} x2={x(1)} y1={TOP - 6} y2={TOP + STAGES.length * ROW + 6} label="BALANCE" />
       <GridX values={TICKS} x={x} y0={TOP - 4} y1={TOP + STAGES.length * ROW} format={(v) => String(v)} />
-      <ZoneRow x={x} from={0.1} to={10} y={TOP + STAGES.length * ROW + 40} />
+      <ZoneRow above x={x} from={0.1} to={10} y={TOP - ZONE_ROW.room} />
       {STAGES.map((key, i) => {
         const s = stages[key];
         if (!s) return null; // a member state that imports nothing at this stage (DEC-084)

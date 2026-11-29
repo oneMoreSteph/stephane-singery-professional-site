@@ -1,12 +1,23 @@
 // The handle between the figure and the side panel: drag it left or right to widen or narrow the panel, or use the
-// arrow keys; a double click goes back to the default width. The width is kept for the next visit (this browser only).
-// It sets a CSS variable on the cockpit's main grid directly, so dragging redraws the layout without a React render.
+// arrow keys; a double click (or Enter) folds the panel away, and brings it back (DEC-126, Stéphane: "could we imagine
+// double clicking on the stick below used to move the width of the right sidebar ?"). Folded, the stick waits at the
+// right edge, gold. The width is kept for the next visit (this browser only). It sets a CSS variable on the cockpit's
+// main grid directly, so dragging redraws the layout without a React render.
 import { useEffect, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 
 const KEY = 'obs-side-w';
 const MIN = 320;
 
-export function Splitter({ main }: { main: RefObject<HTMLDivElement | null> }) {
+export function Splitter({
+  main,
+  folded,
+  onFold,
+}: {
+  main: RefObject<HTMLDivElement | null>;
+  /** The panel is folded away: the stick only brings it back. */
+  folded: boolean;
+  onFold: (fold: boolean) => void;
+}) {
   /** Between the minimum and 60% of the cockpit's width (the width measured once, before a drag). */
   const clamp = (w: number, total = main.current?.clientWidth ?? 1200) =>
     Math.min(Math.max(w, MIN), total * 0.6);
@@ -38,7 +49,7 @@ export function Splitter({ main }: { main: RefObject<HTMLDivElement | null> }) {
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     const el = main.current;
-    if (!el) return;
+    if (!el || folded) return;
     e.preventDefault();
     const handle = e.currentTarget;
     handle.setPointerCapture(e.pointerId);
@@ -69,7 +80,12 @@ export function Splitter({ main }: { main: RefObject<HTMLDivElement | null> }) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onFold(!folded);
+      return;
+    }
+    if (folded || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
     e.stopPropagation();
     const now = main.current?.querySelector('.obs-side')?.getBoundingClientRect().width ?? 400;
@@ -80,12 +96,22 @@ export function Splitter({ main }: { main: RefObject<HTMLDivElement | null> }) {
     <button
       type="button"
       className="obs-splitter"
-      aria-label="Resize the side panel: drag it, or use the left and right arrow keys"
-      data-tip="Drag to widen or narrow the panel"
-      data-tip-note="Or ← → once selected · double-click for the default width"
+      aria-expanded={!folded}
+      aria-controls="obs-side"
+      aria-label={
+        folded
+          ? 'Open the side panel: double-click, or Enter'
+          : 'Resize the side panel: drag it, or use the left and right arrow keys; double-click, or Enter, folds it'
+      }
+      data-tip={folded ? 'Double-click to open the panel' : 'Drag to widen or narrow the panel'}
+      data-tip-note={
+        folded
+          ? 'Priorities, the reading and the details of what you tap'
+          : 'Or ← → once selected · double-click to fold it away'
+      }
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
-      onDoubleClick={() => set(null)}
+      onDoubleClick={() => onFold(!folded)}
     >
       <span />
     </button>

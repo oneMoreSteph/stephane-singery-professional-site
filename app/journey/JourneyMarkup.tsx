@@ -173,6 +173,11 @@ export const JourneyMarkup = memo(function JourneyMarkup({ onStart }: { onStart:
             </div>
           </aside>
           <div className="map-bottom">
+            {/* The way to the courses, as on the cockpit (DEC-110, DEC-125): the same gold pill and EFREI logo, bottom
+                left, above the bar's line; it fades with the bar when a stop opens. */}
+            <Link className="cockpit-courses map-courses" to="/courses" prefetch="intent" viewTransition>
+              <EfreiLogo /> COURSES <b aria-hidden="true">→</b>
+            </Link>
             <span>FOLLOW THE ROUTE · ← → TO MOVE BETWEEN STOPS · DRAG EARTH TO TURN IT</span>
           </div>
           <div className="map-loading" id="map-loading" role="status" hidden>

@@ -43,7 +43,8 @@ export function kpis(unit: Unit): Kpi[] {
     {
       watch: 'Chokepoints',
       value: share(top.top_share, 0),
-      label: `${stateName(top.top_state)} · ${productName(topCode).toLowerCase()}`,
+      // one line, the state then what it supplies, as the other tiles' labels (DEC-143)
+      label: `${stateName(top.top_state)}, ${productName(topCode).toLowerCase()}`,
       note: `First state supplier’s share of Europe’s ${productName(topCode).toLowerCase()} imports, the most concentrated raw material.`,
       direction: '↓ lower = no state dominates the supply',
       part: 3,

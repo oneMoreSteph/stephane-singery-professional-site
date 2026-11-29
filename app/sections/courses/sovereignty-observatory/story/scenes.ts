@@ -673,7 +673,7 @@ export const rdScene = linesScene({
               ['Share of the sector’s top-2,000 R&D', share(v)],
               ['Its firms in the top 2,000', integer(own?.firms[String(year)] ?? 0)],
             ],
-            note: 'A company counts in the member state of its head office (JRC reclassification).',
+            note: 'A company counts in the member state of its head office (the Joint Research Centre’s reclassification).',
           }),
         },
       ];
@@ -729,7 +729,7 @@ export const rdMembersScene = barsScene({
             ['Share of the sector’s top-2,000 R&D', share(m.s)],
             ['Firms in the top 2,000', String(m.firms)],
           ],
-          note: 'A company counts in the member state of its head office (JRC reclassification).',
+          note: 'A company counts in the member state of its head office (the Joint Research Centre’s reclassification).',
         },
       }));
   },

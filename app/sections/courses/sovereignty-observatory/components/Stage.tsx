@@ -1,10 +1,30 @@
 // The stage: one scene that the reader zooms (wheel, buttons, pinch) and pans (drag). When the reader selects
 // something, the camera flies to it; ⤢ brings the whole scene back. A new view enters with a short animation.
-import { useEffect, useRef, type CSSProperties, useEffectEvent, useMemo } from 'react';
+import { useEffect, useRef, type CSSProperties, useEffectEvent, useMemo, useSyncExternalStore } from 'react';
 import type { Unit } from '../edition';
 import { useZoom, type Box } from '../hooks/useZoom';
 import type { Evidence, Scene } from '../story/types';
 import { Icon, Lines } from './Icon';
+
+/** Whether the charts' legends are folded (DEC-129): folded by default (DEC-132, Stéphane: "The legend must be collapsed
+ *  by default everywhere"); the reader's choice holds for every view during the visit. */
+const legendFold = (() => {
+  let folded = true;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => folded,
+    set(on: boolean) {
+      folded = on;
+      listeners.forEach((l) => l());
+    },
+    subscribe(l: () => void) {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
+  };
+})();
 
 interface Props {
   scene: Scene;
@@ -64,6 +84,7 @@ export function Stage({
   };
   // A figure taller than the screen opens at a readable scale and the wheel scrolls it; no hint says so (DEC-085).
   const { view, size, fit, fitReadable, zoomBy } = useZoom(ref, scene.world, padding);
+  const legendFolded = useSyncExternalStore(legendFold.subscribe, legendFold.get, () => true);
   const { Component } = scene;
 
   // A new view, a new size or no target: the whole scene fits the free part of the screen, at once the first time.
@@ -204,8 +225,23 @@ export function Stage({
         )}
       </div>
 
+      {/* The legend folds to one word, "Legend"; the pointer on it (or the keyboard) shows it whole, a click keeps it
+          open (DEC-129, Stéphane: "Everywhere there is such legend, make it colapsable/expandable", "with Legend
+          appearing while hovering over it"). Folded by default (DEC-132). */}
       {scene.legend && (
-        <ul className="obs-legend" aria-label="Legend">
+        <ul className={`obs-legend${legendFolded ? ' is-folded' : ''}`} aria-label="Legend">
+          <li className="obs-legend__fold">
+            <button
+              type="button"
+              aria-expanded={!legendFolded}
+              aria-label={legendFolded ? 'Open the legend' : 'Fold the legend'}
+              onClick={() => legendFold.set(!legendFolded)}
+              data-tip={legendFolded ? undefined : 'Fold the legend'}
+              data-tip-note={legendFolded ? undefined : 'It folds to one word; point at it to read it'}
+            >
+              <Icon name="key" /> Legend
+            </button>
+          </li>
           {scene.legend.map((item) => (
             <li key={item.label} className={item.shape === 'none' ? 'obs-legend__title' : undefined}>
               {item.shape !== 'none' && (
