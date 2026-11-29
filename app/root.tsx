@@ -27,7 +27,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   if (journey && firstScene === null) setFirstScene(sceneHere);
   if (!journey && firstScene !== null) setFirstScene(null);
   return (
-    <html lang="en">
+    // enhance.js marks the page as scripted (class "js") before React starts: that difference is expected (DEC-106).
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -20,7 +20,7 @@ function Proof({ slug }: { slug: string }) {
   const found = findCase(slug);
   if (!found) return null;
   return (
-    <Link className="stack-proof" to={casePath(found.section, found.item)}>
+    <Link className="stack-proof" to={casePath(found.section, found.item)} viewTransition>
       {proofLabel[slug] ?? found.item.title} ↗
     </Link>
   );

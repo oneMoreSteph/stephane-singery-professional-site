@@ -6,10 +6,20 @@ export function Breadcrumb({ trail }: { trail: [label: string, to?: string][] })
     <nav className="course-breadcrumb" aria-label="Breadcrumb">
       <ol>
         <li>
-          <Link to="/">← Cockpit</Link>
+          <Link to="/" viewTransition>
+            ← Cockpit
+          </Link>
         </li>
         {trail.map(([label, to]) => (
-          <li key={label}>{to ? <Link to={to}>{label}</Link> : <span aria-current="page">{label}</span>}</li>
+          <li key={label}>
+            {to ? (
+              <Link to={to} viewTransition>
+                {label}
+              </Link>
+            ) : (
+              <span aria-current="page">{label}</span>
+            )}
+          </li>
         ))}
       </ol>
     </nav>

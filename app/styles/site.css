@@ -90,42 +90,7 @@ html:has(body.page-body) {
   margin: 0;
 }
 
-/* Header and footer of document pages */
-.site-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--color-line);
-}
-.site-header__name {
-  color: var(--color-text);
-  font-weight: 760;
-  letter-spacing: 0.12em;
-  text-decoration: none;
-  text-transform: uppercase;
-  font-size: 13px;
-}
-.site-header__name small {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-}
-.site-header ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.site-header nav a {
-  display: inline-block;
-  min-height: var(--target);
-  padding: 2px 0;
-  font-size: 14px;
-}
+/* Footer of document pages (the header is below, DEC-111) */
 .site-footer {
   display: flex;
   flex-direction: column;
@@ -174,12 +139,6 @@ html:has(body.page-body) {
 }
 
 @media (min-width: 768px) {
-  .site-header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) var(--space-4);
-  }
   .site-footer {
     flex-direction: row;
     justify-content: space-between;
@@ -354,4 +313,313 @@ html:has(body.page-body) {
   paint-order: stroke;
   stroke: #02121b;
   stroke-width: 2.4px;
+}
+
+/* A page change is a transition, never a cut (DEC-106, DEC-111): the page you leave eases out and recedes a little, the
+   page you open rises in with a short overlap, about 0.7 s in all, one easing for the whole site. The site's dark field
+   shows between them, so a bright page (the cockpit) never flashes into a dark one. "Reduce motion" turns it off. */
+@keyframes page-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+::view-transition-old(root) {
+  animation: page-leave 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: page-enter 0.56s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s both;
+  mix-blend-mode: normal;
+}
+::view-transition {
+  background: var(--color-bg);
+}
+/* A browser without page transitions still lets the new page rise in. */
+@supports not (view-transition-name: none) {
+  .page,
+  .page-text__main {
+    animation: page-enter 0.56s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .page,
+  .page-text__main {
+    animation: none;
+  }
+}
+
+/* The header of every document page (DEC-111): a bar with who and Contact, then the sections in one line, the current
+   one underlined in gold; below 1100 px the sections fold into a menu that opens smoothly. */
+.site-header {
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 14px var(--space-5);
+}
+.site-header__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.site-header__name img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.site-header__name span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 760;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.site-header__name small {
+  color: var(--color-text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.site-header__contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid rgba(246, 215, 122, 0.6);
+  border-radius: 999px;
+  color: var(--color-gold);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-header__contact:hover,
+.site-header__contact:focus-visible,
+.site-header__contact.active {
+  border-color: var(--color-gold);
+  background: rgba(246, 215, 122, 0.14);
+}
+.site-header__menu {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+/* Three lines that turn into a cross when the menu is open. */
+.site-header__menu-icon,
+.site-header__menu-icon::before,
+.site-header__menu-icon::after {
+  display: block;
+  width: 14px;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s ease;
+}
+.site-header__menu-icon {
+  position: relative;
+}
+.site-header__menu-icon::before,
+.site-header__menu-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+.site-header__menu-icon::before {
+  top: -5px;
+}
+.site-header__menu-icon::after {
+  top: 5px;
+}
+.site-header.is-open .site-header__menu-icon {
+  background: transparent;
+}
+.site-header.is-open .site-header__menu-icon::before {
+  transform: translateY(5px) rotate(45deg);
+}
+.site-header.is-open .site-header__menu-icon::after {
+  transform: translateY(-5px) rotate(-45deg);
+}
+.site-header__sections ul {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0 var(--space-5);
+  list-style: none;
+}
+.site-header__sections a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+/* The gold line under the current section; a short one under the one you point at. */
+.site-header__sections a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-header__sections a:hover,
+.site-header__sections a:focus-visible,
+.site-header__sections a.active {
+  color: var(--color-text);
+}
+.site-header__sections a:hover::after,
+.site-header__sections a:focus-visible::after {
+  transform: scaleX(0.4);
+}
+.site-header__sections a.active::after {
+  transform: scaleX(1);
+}
+/* Below 1100 px: the sections fold into the menu, which grows open under the bar. */
+@media (max-width: 1099px) {
+  .site-header__menu {
+    display: inline-flex;
+  }
+  .site-header__sections {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .site-header__sections > ul {
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    gap: 0;
+    padding: 0 var(--space-5);
+    visibility: hidden;
+    transition: visibility 0s linear 0.38s;
+  }
+  .site-header.is-open .site-header__sections {
+    grid-template-rows: 1fr;
+  }
+  .site-header.is-open .site-header__sections > ul {
+    padding-bottom: 12px;
+    visibility: visible;
+    transition: visibility 0s;
+  }
+  .site-header__sections li + li {
+    border-top: 1px solid var(--color-line);
+  }
+  .site-header__sections a {
+    width: 100%;
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .site-header__sections a::after {
+    right: auto;
+    bottom: 12px;
+    width: 3px;
+    height: 24px;
+    left: -14px;
+    transform: scaleY(0);
+    transform-origin: center;
+  }
+  .site-header__sections a.active::after {
+    transform: scaleY(1);
+  }
+  .site-header__sections a:hover::after {
+    transform: scaleY(0.5);
+  }
+}
+@media (max-width: 767px) {
+  .site-header__bar,
+  .site-header__sections > ul {
+    padding-inline: var(--space-3);
+  }
+  .site-header__name span {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  /* On a phone the bar keeps one line: the name alone, Contact, and the menu as its icon (its name stays for screen
+     readers). */
+  .site-header__name small {
+    display: none;
+  }
+  .site-header__contact {
+    padding: 0 14px;
+  }
+  .site-header__menu {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+  .site-header__menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .site-header__sections a::after {
+    left: -10px;
+  }
+}
+/* The narrowest phones: the name without the portrait, so the bar keeps one line. */
+@media (max-width: 359px) {
+  .site-header__name img {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header__sections,
+  .site-header__sections > ul,
+  .site-header__sections a::after,
+  .site-header__menu-icon,
+  .site-header__menu-icon::before,
+  .site-header__menu-icon::after {
+    transition: none;
+  }
 }

@@ -19,7 +19,9 @@ export default function CasePage() {
       <Beats beats={item.beats} />
       {item.value && <CaseValue value={item.value} />}
       <p>
-        <Link to={sectionPath(section)}>← {section.title}</Link>
+        <Link to={sectionPath(section)} viewTransition>
+          ← {section.title}
+        </Link>
       </p>
     </article>
   );

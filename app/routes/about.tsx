@@ -21,7 +21,9 @@ export default function AboutPage() {
         </a>
       </p>
       <p>
-        <Link to={sectionPath(section)}>← {section.title}</Link>
+        <Link to={sectionPath(section)} viewTransition>
+          ← {section.title}
+        </Link>
       </p>
     </article>
   );

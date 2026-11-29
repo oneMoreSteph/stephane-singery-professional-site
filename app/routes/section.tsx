@@ -17,7 +17,9 @@ export default function SectionPage() {
       <ul className="text-list">
         {section.cases.map((c) => (
           <li key={c.slug}>
-            <Link to={casePath(section, c)}>{c.title}</Link>
+            <Link to={casePath(section, c)} viewTransition>
+              {c.title}
+            </Link>
             <small>{c.tag}</small>
             <p>{c.summary}</p>
             {c.value && (
@@ -34,7 +36,9 @@ export default function SectionPage() {
         ))}
       </ul>
       <p>
-        <Link to={aboutPath(section)}>{section.stop.about.title}</Link>
+        <Link to={aboutPath(section)} viewTransition>
+          {section.stop.about.title}
+        </Link>
       </p>
     </>
   );

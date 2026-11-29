@@ -17,7 +17,9 @@ export default function NotFound() {
         <p className="eyebrow">404</p>
         <h1>This page does not exist.</h1>
         <p className="lede">
-          <Link to="/">Back to the cockpit</Link>
+          <Link to="/" viewTransition>
+            Back to the cockpit
+          </Link>
         </p>
       </main>
       <SiteFooter />

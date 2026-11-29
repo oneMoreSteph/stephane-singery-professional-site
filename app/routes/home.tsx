@@ -18,7 +18,9 @@ export default function Home() {
       <ul className="text-list">
         {sections.map((s) => (
           <li key={s.slug}>
-            <Link to={sectionPath(s)}>{s.title}</Link>
+            <Link to={sectionPath(s)} viewTransition>
+              {s.title}
+            </Link>
             <p>{s.description}</p>
           </li>
         ))}
