@@ -1,0 +1,2593 @@
+/* Block 5 of the cartography, What if (DEC-113, redesigned 26 Nov as a lineage): the blocks' shared frame, from
+   Block 4's stylesheet (the cockpit look, the header, the question card, the panel, phones), scoped to .carto--what-if;
+   the panel's angles; then the lineage's own styles at the end. */
+/* Shared look of the cartography blocks (Block 1 keeps its own copy in GRAPH.html). */
+html:has(.carto--what-if) {
+  --bg: #040c13;
+  --text: #eaf3f4;
+  --muted: #9fbec6;
+  --dim: #6f8f99;
+  --n1: #bdb4f0;
+  --n2: #97e0e8;
+  --n3: #e8b77e;
+  --fin: #f6d77a;
+  --eu: #6f9cf2;
+  --dv: #f07a68;
+  --ok: #7fe0b0;
+  --glass: rgba(8, 26, 38, 0.72);
+  --glass-line: rgba(151, 224, 232, 0.22);
+  --sans: Inter, 'Avenir Next', Avenir, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+/* Dark in both themes, like the portfolio it belongs to. */
+@media (prefers-color-scheme: light) {
+  html:has(.carto--what-if):not([data-theme='dark']) {
+    color-scheme: dark;
+  }
+}
+html:has(.carto--what-if)[data-theme='light'],
+html:has(.carto--what-if)[data-theme='dark'] {
+  color-scheme: dark;
+}
+.carto--what-if,
+.carto--what-if * {
+  box-sizing: border-box;
+}
+html:has(.carto--what-if),
+body:has(.carto--what-if) {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+}
+body:has(.carto--what-if) {
+  background:
+    radial-gradient(1200px 800px at 50% 50%, rgba(20, 70, 92, 0.5), transparent 70%),
+    radial-gradient(circle at 18% 82%, rgba(111, 156, 242, 0.08), transparent 40%), var(--bg);
+}
+body:has(.carto--what-if)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(151, 224, 232, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(151, 224, 232, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+}
+.carto--what-if button {
+  font: inherit;
+  color: inherit;
+}
+.carto--what-if :focus-visible {
+  outline: 2px solid var(--fin);
+  outline-offset: 2px;
+}
+.carto--what-if .hud {
+  position: fixed;
+  z-index: 5;
+}
+.carto--what-if .title {
+  top: 18px;
+  left: 22px;
+  max-width: min(520px, calc(100vw - 44px));
+  pointer-events: none;
+}
+.carto--what-if .crumb {
+  font: 800 10px var(--mono);
+  letter-spacing: 0.18em;
+  color: var(--n2);
+  text-transform: uppercase;
+}
+.carto--what-if .title h1 {
+  margin: 8px 0 4px;
+  font: 650 clamp(20px, 2.3vw, 30px)/1.1 var(--sans);
+  letter-spacing: -0.02em;
+}
+.carto--what-if .title p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.carto--what-if .title .st {
+  margin-top: 6px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.carto--what-if .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.carto--what-if .seg button {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.carto--what-if .seg button[aria-pressed='true'] {
+  background: rgba(151, 224, 232, 0.16);
+  color: #fff;
+  border-color: rgba(151, 224, 232, 0.55);
+}
+.carto--what-if .seg button:hover {
+  background: rgba(29, 80, 96, 0.6);
+}
+.carto--what-if .panel {
+  position: fixed;
+  z-index: 6;
+  top: 150px;
+  right: 22px;
+  bottom: 20px;
+  width: 370px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.carto--what-if .panel.closed {
+  transform: translateX(calc(100% + 30px));
+  opacity: 0;
+  pointer-events: none;
+}
+.carto--what-if .panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.12);
+}
+.carto--what-if .panel header .k {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--n2);
+}
+.carto--what-if .panel header button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+.carto--what-if .panel .body {
+  padding: 14px 16px 20px;
+  overflow-y: auto;
+}
+.carto--what-if .panel h2 {
+  margin: 0 0 6px;
+  font: 650 22px/1.2 var(--sans);
+  letter-spacing: -0.015em;
+}
+.carto--what-if .panel p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cfe1e6;
+}
+.carto--what-if .panel h3 {
+  margin: 16px 0 8px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--what-if .q {
+  margin: 0 0 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--eu);
+  font-size: 13px;
+  line-height: 1.5;
+  font-style: italic;
+  color: #e4eff1;
+}
+.carto--what-if .ref {
+  font: 600 10.5px var(--mono);
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.carto--what-if .ref a {
+  color: #b9cdfb;
+}
+.carto--what-if .box {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px dashed currentColor;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.carto--what-if .box b {
+  display: block;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+.carto--what-if .box.dv {
+  color: var(--dv);
+}
+.carto--what-if .box.dv span {
+  color: #f3c9c1;
+}
+/* personal-work alert: any content that is not official EU text */
+.carto--what-if .pw {
+  position: relative;
+  margin: 12px 0;
+  padding: 10px 12px 10px 40px;
+  border: 1px solid rgba(240, 179, 90, 0.65);
+  border-radius: 10px;
+  background: rgba(240, 179, 90, 0.08);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #f3dcb8;
+}
+.carto--what-if .pw::before {
+  content: '!';
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f0b35a;
+  color: #1a1206;
+  font: 800 11px/18px var(--mono);
+  text-align: center;
+}
+.carto--what-if .pw b {
+  display: block;
+  margin-bottom: 3px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  color: #f0b35a;
+}
+.carto--what-if .pw small {
+  display: block;
+  margin-top: 6px;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c99a52;
+}
+.carto--what-if .orig {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.carto--what-if .orig.mine {
+  color: var(--fin);
+}
+.carto--what-if .orig.eu {
+  color: #b9cdfb;
+}
+.carto--what-if .bar {
+  display: grid;
+  grid-template-columns: 120px 1fr 44px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  color: #cfe1e6;
+  margin-bottom: 5px;
+}
+.carto--what-if .bar i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #2f5e70;
+}
+.carto--what-if .bar b {
+  font: 700 11px var(--mono);
+  text-align: right;
+}
+.carto--what-if .legend {
+  bottom: 20px;
+  left: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  max-width: min(760px, calc(100vw - 440px));
+}
+.carto--what-if .legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.carto--what-if .legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.carto--what-if .note {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--what-if,
+  .carto--what-if * {
+    animation: none !important;
+  }
+}
+@media (max-width: 900px) {
+  .carto--what-if .legend {
+    max-width: calc(100vw - 44px);
+  }
+}
+@media (max-width: 700px) {
+  .carto--what-if .title {
+    top: 12px;
+    left: 16px;
+    right: 16px;
+  }
+  .carto--what-if .title p,
+  .carto--what-if .title .st {
+    display: none;
+  }
+
+  .carto--what-if .panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 58vh;
+    border-radius: 18px 18px 0 0;
+  }
+  .carto--what-if .panel.closed {
+    transform: translateY(105%);
+  }
+  .carto--what-if .legend {
+    display: none;
+  }
+}
+.carto--what-if .title .read {
+  margin: 6px 0 0;
+  font: 600 11px/1.5 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.carto--what-if .facts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+.carto--what-if .fact {
+  padding: 5px 9px;
+  border: 1px solid var(--glass-line);
+  border-radius: 9px;
+  background: var(--glass);
+  white-space: nowrap;
+}
+.carto--what-if .fact b {
+  display: block;
+  font: 800 15px/1.1 var(--mono);
+  color: #e4f2f5;
+}
+.carto--what-if .fact span {
+  font: 700 9px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.carto--what-if .fact.good b {
+  color: #7fe0b0;
+}
+.carto--what-if .fact.bad b {
+  color: #f07a68;
+}
+@media (max-width: 700px) {
+  .carto--what-if .facts {
+    display: none;
+  }
+}
+.carto--what-if #canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+}
+.carto--what-if .ctrl {
+  top: 70px;
+  right: 22px;
+  justify-content: flex-end;
+}
+
+/* ===== The Observatory cockpit's layout, shared by the four blocks: one header (crumb, title, subtitle, block pills),
+   one framed cell holding the figure, and the question card at the top of the cell (question, key figures, key). ===== */
+html:has(.carto--what-if) {
+  --bg: #061018;
+  --gut: 28px;
+  --cell-top: 128px;
+  --cell-bot: 22px;
+}
+html:has(.carto--what-if),
+body:has(.carto--what-if) {
+  background: #061018;
+}
+body:has(.carto--what-if) {
+  background: radial-gradient(1200px 800px at 50% 58%, rgba(20, 70, 92, 0.32), transparent 70%), #061018;
+}
+.carto--what-if .top {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 20px var(--gut) 0;
+  pointer-events: none;
+}
+.carto--what-if .top > * {
+  pointer-events: auto;
+}
+
+.carto--what-if .crumb2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 10px var(--mono);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #97e0e8;
+}
+.carto--what-if .crumb2 .tag {
+  padding: 2px 10px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 999px;
+}
+.carto--what-if .crumb2 .ed {
+  color: #7f9ea8;
+}
+.carto--what-if .top h1 {
+  margin: 8px 0 0;
+  font: 700 clamp(22px, 2vw, 28.8px)/1.12 var(--sans);
+  letter-spacing: -0.015em;
+  color: #f2fbfd;
+}
+.carto--what-if .top .sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #b9cdd3;
+}
+.carto--what-if .nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.carto--what-if .nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 999px;
+  background: rgba(8, 26, 38, 0.74);
+  font: 700 11px var(--mono);
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #eaf3f4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.carto--what-if .nav a b {
+  color: #6f8f99;
+}
+.carto--what-if .nav a:hover {
+  border-color: rgba(151, 224, 232, 0.55);
+  background: rgba(29, 80, 96, 0.5);
+}
+.carto--what-if .nav a[aria-current='page'] {
+  color: #f6d77a;
+  border-color: rgba(246, 215, 122, 0.6);
+  background: rgba(246, 215, 122, 0.12);
+}
+.carto--what-if .nav a[aria-current='page'] b {
+  color: #f6d77a;
+}
+.carto--what-if .cell {
+  position: fixed;
+  z-index: 0;
+  top: var(--cell-top);
+  left: var(--gut);
+  right: var(--gut);
+  bottom: var(--cell-bot);
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 18px;
+  background: rgba(8, 26, 38, 0.38);
+  pointer-events: none;
+}
+.carto--what-if .vis {
+  clip-path: inset(var(--cell-top) var(--gut) var(--cell-bot) var(--gut) round 18px);
+}
+/* the question card */
+.carto--what-if .hud.title {
+  top: calc(var(--cell-top) + 18px);
+  left: calc(var(--gut) + 22px);
+  max-width: min(640px, calc(100vw - 720px));
+  pointer-events: none;
+}
+.carto--what-if .title .ask {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 650 19px/1.3 var(--sans);
+  letter-spacing: -0.005em;
+  color: #f2fbfd;
+}
+.carto--what-if .qi {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #97e0e8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--what-if .title .facts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 14px 0 0;
+  pointer-events: auto;
+}
+.carto--what-if .title .fact {
+  min-width: 0;
+  padding: 0 18px;
+  border: 0;
+  border-left: 1px solid rgba(151, 224, 232, 0.14);
+  border-radius: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+.carto--what-if .title .fact:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.carto--what-if .title .fact b {
+  display: block;
+  font: 800 22px/1.15 var(--mono);
+  color: #e4f2f5;
+}
+.carto--what-if .title .fact span {
+  display: block;
+  margin-top: 2px;
+  font: 400 12px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #abc4cd;
+}
+.carto--what-if .title .fact.good b {
+  color: #7fe0b0;
+}
+.carto--what-if .title .fact.bad b {
+  color: #f07a68;
+}
+.carto--what-if .title .read {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font: 400 12.5px/1.45 var(--sans);
+  letter-spacing: 0;
+  color: #abc4cd;
+}
+.carto--what-if .title .read .qi {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+@media (min-width: 701px) {
+  .carto--what-if .ctrl,
+  .carto--what-if .controls {
+    top: calc(var(--cell-top) + 16px) !important;
+    right: calc(var(--gut) + 16px) !important;
+  }
+  .carto--what-if .panel {
+    top: calc(var(--ctrl-bot, var(--cell-top)) + 10px) !important;
+    right: var(--gut) !important;
+    bottom: var(--cell-bot) !important;
+    border-radius: 18px;
+  }
+  .carto--what-if .legend {
+    left: calc(var(--gut) + 14px);
+    bottom: calc(var(--cell-bot) + 14px);
+  }
+}
+@media (max-width: 1180px) and (min-width: 701px) {
+  .carto--what-if .hud.title {
+    max-width: calc(100vw - 560px);
+  }
+}
+/* phones: a compact header, the block pills on one scrolling row, a narrow gutter */
+@media (max-width: 700px) {
+  html:has(.carto--what-if) {
+    --gut: 10px;
+    --cell-bot: 10px;
+  }
+  .carto--what-if .top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px var(--gut) 0;
+  }
+  .carto--what-if .top h1 {
+    margin-top: 6px;
+    font-size: 18px;
+  }
+  .carto--what-if .top .sub {
+    display: none;
+  }
+  .carto--what-if .nav {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .carto--what-if .nav a {
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .carto--what-if .hud.title {
+    top: calc(var(--cell-top) + 12px);
+    left: calc(var(--gut) + 12px);
+    right: calc(var(--gut) + 12px);
+    max-width: none;
+  }
+  .carto--what-if .title .ask {
+    font-size: 16px;
+  }
+  .carto--what-if .title .read,
+  .carto--what-if .title .facts {
+    display: none;
+  }
+}
+/* the question card spans the cell: its question and figures are short, its key reads on one line */
+@media (min-width: 701px) {
+  .carto--what-if .hud.title {
+    right: calc(var(--gut) + 22px);
+    max-width: none;
+  }
+}
+@media (min-width: 701px) {
+  .carto--what-if .legend {
+    max-width: calc(100vw - 2 * var(--gut) - 28px);
+  }
+}
+
+/* the panel: the angles as tabs, one fact per line */
+.carto--what-if .wi-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0 6px;
+}
+.carto--what-if .wi-tabs button {
+  padding: 6px 12px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: #b9cdd3;
+  font: 600 12px var(--sans);
+  cursor: pointer;
+}
+.carto--what-if .wi-tabs button[aria-selected='true'] {
+  border-color: rgba(246, 215, 122, 0.6);
+  background: rgba(246, 215, 122, 0.12);
+  color: #f6d77a;
+}
+.carto--what-if .wi-row-li {
+  display: grid;
+  grid-template-columns: 18px auto 1fr;
+  gap: 8px;
+  align-items: start;
+  margin: 0 0 10px;
+}
+.carto--what-if .wi-rank {
+  font: 700 12px var(--mono);
+}
+.carto--what-if .wi-row-li span {
+  display: grid;
+  gap: 2px;
+}
+.carto--what-if .wi-row-li em {
+  font: normal 600 13px var(--sans);
+  color: #eaf3f4;
+}
+.carto--what-if .wi-row-li small {
+  font-size: 12px;
+  color: #9fbec6;
+}
+.carto--what-if .wi-chain {
+  margin: 0 0 12px;
+}
+.carto--what-if .wi-chain ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #9fbec6;
+  font-size: 12.5px;
+}
+.carto--what-if .wi-chain li.break {
+  color: #f07a68;
+  font-weight: 650;
+}
+.carto--what-if .wi-chain li.after {
+  color: #f2a65a;
+}
+.carto--what-if .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.carto--what-if .tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #97e0e8;
+}
+.carto--what-if .tag.fin {
+  color: #f6d77a;
+  border-color: rgba(246, 215, 122, 0.55);
+}
+/* ===== What if as a lineage (DEC-113, 26 Nov): the cartography from its source at the top to what Europe must keep
+   running at the bottom; a Cut bar that never leaves; a cut plays down the lineage row by row ===== */
+.carto--what-if .wi-stage {
+  position: fixed;
+  z-index: 2;
+  top: calc(var(--card-bot, calc(var(--cell-top) + 64px)) + 10px);
+  left: calc(var(--gut) + 1px);
+  right: calc(var(--gut) + 1px);
+  bottom: calc(var(--cell-bot) + 1px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(151, 224, 232, 0.25) transparent;
+  border-radius: 0 0 17px 17px;
+  opacity: 0;
+  transition:
+    right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.5s ease;
+}
+.carto--what-if.is-drawn .wi-stage {
+  opacity: 1;
+}
+
+/* the Cut bar: what you can do, the element picked, Cut, Replay, Restore, quick cuts; one line that tells the story */
+.carto--what-if .wi-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  gap: 10px;
+  padding: 12px 20px 10px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.12);
+  background: #07141c;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.carto--what-if .wi-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--what-if .wi-do li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.35s ease;
+}
+.carto--what-if .wi-do b {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(151, 224, 232, 0.3);
+  border-radius: 50%;
+  font-size: 10px;
+  color: var(--muted);
+  transition:
+    color 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+}
+.carto--what-if .wi-do li.is-done {
+  color: #9fbec6;
+}
+.carto--what-if .wi-do li.is-done b {
+  background: rgba(151, 224, 232, 0.16);
+  color: #eaf3f4;
+}
+.carto--what-if .wi-do li[aria-current] {
+  color: var(--fin);
+}
+.carto--what-if .wi-do li[aria-current] b {
+  border-color: var(--fin);
+  color: var(--fin);
+}
+.carto--what-if .wi-bar__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.carto--what-if .wi-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 240px;
+  min-height: 40px;
+  padding: 4px 14px 4px 10px;
+  border: 1px solid rgba(246, 215, 122, 0.55);
+  border-radius: 10px;
+  background: rgba(246, 215, 122, 0.07);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+.carto--what-if .wi-pick.is-empty {
+  border-style: dashed;
+  border-color: rgba(151, 224, 232, 0.3);
+  background: transparent;
+}
+.carto--what-if .wi-pick b {
+  display: block;
+  font: 600 13.5px/1.2 var(--sans);
+  color: #f2fbfd;
+}
+.carto--what-if .wi-pick small {
+  display: block;
+  font: 400 11.5px/1.3 var(--sans);
+  color: var(--muted);
+}
+.carto--what-if .wi-pick small.is-cut {
+  font-weight: 650;
+  color: #f07a68;
+}
+.carto--what-if .wi-pick__disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+  color: var(--ring);
+}
+.carto--what-if .wi-pick__disc .carto-flag {
+  width: 60%;
+  height: auto;
+  margin: 0;
+}
+.carto--what-if .wi-pick__disc svg {
+  width: 62%;
+  height: 62%;
+}
+.carto--what-if .wi-cuts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.carto--what-if .wi-cuts:empty {
+  display: none;
+}
+.carto--what-if .wi-cutag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  border: 1px solid rgba(240, 122, 104, 0.6);
+  border-radius: 999px;
+  background: rgba(240, 122, 104, 0.12);
+  font-size: 12.5px;
+  color: #f6c2b9;
+  animation: wi-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.carto--what-if .wi-cutag b {
+  font-weight: 600;
+}
+.carto--what-if .wi-cutag .wi-ico {
+  width: 14px;
+  height: 14px;
+}
+.carto--what-if .wi-cutag button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.carto--what-if .wi-cutag button:hover {
+  background: rgba(240, 122, 104, 0.25);
+}
+.carto--what-if .wi-fig {
+  font-weight: 700;
+  color: #eaf3f4;
+}
+.carto--what-if .wi-pick__hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.carto--what-if .wi-pick .carto-flag {
+  margin: 0;
+}
+.carto--what-if .wi-pick .carto-element--inline,
+.carto--what-if .wi-pick .carto-stage--inline {
+  margin: 0;
+}
+.carto--what-if .wi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid rgba(151, 224, 232, 0.3);
+  border-radius: 999px;
+  background: rgba(8, 26, 38, 0.8);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #eaf3f4;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.15s ease;
+}
+.carto--what-if .wi-btn[hidden] {
+  display: none;
+}
+.carto--what-if .wi-btn:hover {
+  border-color: rgba(151, 224, 232, 0.6);
+  background: rgba(29, 80, 96, 0.55);
+}
+.carto--what-if .wi-btn:active {
+  transform: scale(0.98);
+}
+.carto--what-if .wi-ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--what-if .wi-btn--cut {
+  border-color: rgba(240, 122, 104, 0.55);
+  color: #f6b3a8;
+}
+.carto--what-if .wi-btn--cut.is-ready {
+  border-color: #f07a68;
+  background: #f07a68;
+  color: #1a0b08;
+}
+.carto--what-if .wi-btn--cut.is-ready:hover {
+  background: #f48f7f;
+}
+.carto--what-if .wi-btn--angles {
+  border-color: rgba(246, 215, 122, 0.55);
+  color: var(--fin);
+}
+.carto--what-if .wi-try {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--what-if .wi-try__b {
+  padding: 6px 11px;
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  font: 500 12px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #cfe1e6;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+.carto--what-if .wi-try__b:hover {
+  border-color: rgba(240, 122, 104, 0.65);
+  color: #fff;
+}
+.carto--what-if .wi-try--out {
+  display: none;
+}
+.carto--what-if .wi-say {
+  min-height: 19px;
+  margin: 0;
+  font: 400 13px/1.45 var(--sans);
+  color: #e4eff1;
+  transition: opacity 0.3s ease;
+}
+.carto--what-if .wi-say:not(.is-on) {
+  color: var(--muted);
+}
+
+/* the lineage: a label column, then one lane per chain; the five sections from top to bottom */
+.carto--what-if .wi-lineage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 14px 20px 22px;
+}
+/* left to right: one column per step of the flow, its elements centred on the height of the longest */
+.carto--what-if .wi-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  align-self: stretch;
+  min-width: 0;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-sec {
+  display: grid;
+  align-self: end;
+  justify-self: stretch;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 10px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.16);
+  background: none;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-band {
+  margin: -6px 0 -6px -9px;
+  border-top: 0;
+  border-left: 1px solid rgba(151, 224, 232, 0.08);
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-band.is-first {
+  border-left: 0;
+}
+/* the stage is the container the laptop rules read: the lineage's own width follows it */
+.carto--what-if .wi-stage {
+  container-type: inline-size;
+}
+/* left to right, every element is a circle: its image in a ring of its chain's colour, its name under it, as wide as
+   its column and never wider */
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-col {
+  gap: 18px;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-n {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-n__disc {
+  width: 46px;
+  height: 46px;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-n__name {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.25;
+  /* the links pass under a name, never through its words */
+  text-shadow:
+    0 0 3px #08161f,
+    0 0 3px #08161f,
+    0 0 6px #08161f;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-n--chain .wi-n__name {
+  font-weight: 650;
+}
+/* the supplier states: three short columns of circles, with air between them */
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-n--state .wi-n__disc {
+  width: 38px;
+  height: 38px;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-n--state .wi-n__name {
+  font-size: 11.5px;
+}
+/* the sellers: the supplier states outside the EU, then the member states, in four short columns with air between
+   them; a share in gold for a supplier state (of Europe's imports), in blue for a member state (of Europe's exports) */
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-col--state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.carto--what-if .wi-col__k {
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--what-if .wi-col__k--member {
+  margin-top: 8px;
+  color: #8fb3f5;
+}
+.carto--what-if .wi-sellers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 3px;
+}
+.carto--what-if .wi-lineage:not([data-mode='flow']) .wi-sellers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.carto--what-if .wi-lineage:not([data-mode='flow']) .wi-col__k {
+  width: 100%;
+  text-align: center;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-sellers .wi-n__disc {
+  width: 32px;
+  height: 32px;
+}
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-sellers .wi-n__name {
+  font-size: 9.5px;
+  letter-spacing: -0.01em;
+  /* a country's name breaks between its words only */
+  hyphens: manual;
+}
+.carto--what-if .wi-n--member .wi-n__val {
+  color: #8fb3f5;
+}
+/* the blue arc around a raw material, a stage or a chain: what Europe sells of it against what it buys (its coverage
+   ratio), full from 1: an alternative inside the EU exists */
+.carto--what-if .wi-n.has-eu .wi-n__disc::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(#6f9cf2 calc(var(--eu) * 360deg), rgba(111, 156, 242, 0.14) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.carto--what-if .wi-key i.wi-key__eu {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: conic-gradient(#6f9cf2 250deg, rgba(111, 156, 242, 0.18) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.carto--what-if .wi-key i.wi-key__member {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #6f9cf2;
+  border-radius: 50%;
+}
+.carto--what-if .wi-col__k--mixed {
+  color: #f2fbfd;
+}
+/* while the sellers glide to their new ranks, the links wait */
+.carto--what-if .wi-links.is-moving {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.carto--what-if .wi-links {
+  transition: opacity 0.35s ease;
+}
+/* the sellers' tabs: all of them, the EU only, or the others only */
+.carto--what-if .wi-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  max-width: 100%;
+  gap: 2px;
+  margin-top: 4px;
+  padding: 3px;
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 999px;
+}
+.carto--what-if .wi-seg button {
+  padding: 4px 7px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.carto--what-if .wi-seg button[aria-pressed='true'] {
+  background: rgba(151, 224, 232, 0.16);
+  color: #fff;
+}
+/* blue is the EU's colour: only its own tab takes it */
+.carto--what-if .wi-seg button[data-sellers='eu'][aria-pressed='true'] {
+  background: rgba(111, 156, 242, 0.24);
+}
+.carto--what-if .wi-seg button:hover {
+  color: #fff;
+}
+/* a laptop's narrower sellers column: the three tabs still on one row */
+@container (max-width: 1320px) {
+  .carto--what-if .wi-seg button {
+    padding: 4px 5px;
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+  }
+}
+/* a laptop's narrower columns: smaller circles and names, every word still whole */
+@container (max-width: 1320px) {
+  .carto--what-if .wi-lineage[data-mode='flow'] {
+    column-gap: 12px;
+  }
+  .carto--what-if .wi-lineage[data-mode='flow'] .wi-sellers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .carto--what-if .wi-lineage[data-mode='flow'] .wi-n__disc {
+    width: 40px;
+    height: 40px;
+  }
+  .carto--what-if .wi-lineage[data-mode='flow'] .wi-n__name {
+    font-size: 11.5px;
+  }
+  .carto--what-if .wi-lineage[data-mode='flow'] .wi-n--state .wi-n__disc {
+    width: 34px;
+    height: 34px;
+  }
+  .carto--what-if .wi-lineage[data-mode='flow'] .wi-n--state .wi-n__name {
+    font-size: 11px;
+  }
+}
+.carto--what-if .wi-lineage[data-mode='phone'] {
+  padding: 12px;
+}
+.carto--what-if .wi-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.carto--what-if .wi-band {
+  z-index: 0;
+  align-self: stretch;
+  margin: -5px -20px;
+  border-top: 1px solid rgba(151, 224, 232, 0.1);
+}
+.carto--what-if .wi-band.is-first {
+  border-top: 0;
+}
+/* each section's name and how to read it, above it, as a dashboard chart's title and key */
+.carto--what-if .wi-sec {
+  z-index: 1;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  margin-top: 8px;
+  padding: 2px 12px 2px 0;
+  border-radius: 6px;
+  /* the links pass under the title, never through its words */
+  background: #08161f;
+}
+.carto--what-if .wi-sec b {
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #97e0e8;
+}
+.carto--what-if .wi-sec span {
+  font: 400 12px/1.4 var(--sans);
+  color: #9fbec6;
+}
+.carto--what-if .wi-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.carto--what-if .wi-row--state {
+  gap: 6px;
+}
+.carto--what-if .wi-row--system .wi-n,
+.carto--what-if .wi-row--function .wi-n {
+  flex: 1 1 0;
+  min-width: 168px;
+}
+
+/* one element: its image in a ring (the disc), its name; stacked columns show it as a chip, the disc at its left. The
+   bubble says what it is, or why the cut reaches it */
+.carto--what-if .wi-n {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid rgba(151, 224, 232, 0.2);
+  border-radius: 999px;
+  background-color: #0a1d29;
+  font: 500 12.5px/1.25 var(--sans);
+  text-align: left;
+  color: #eaf3f4;
+  cursor: pointer;
+  transition:
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    opacity 0.4s ease;
+}
+.carto--what-if .wi-n__disc {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+  background: #0a1d29;
+  color: var(--ring);
+  transition:
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.3s ease,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.carto--what-if .wi-n:hover .wi-n__disc {
+  transform: scale(1.07);
+}
+.carto--what-if .wi-n__name {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+/* what a seller sells of the element picked: under its name, gold outside the EU, blue inside */
+.carto--what-if .wi-n__val {
+  font: 700 10px/1.2 var(--mono);
+  white-space: nowrap;
+  color: var(--fin);
+}
+.carto--what-if .wi-n__val:empty {
+  display: none;
+}
+/* a seller always keeps the room of its amount, shown or not: pointing at an element never moves the lineage */
+.carto--what-if .wi-lineage[data-mode='flow'] .wi-sellers .wi-n__val {
+  display: block;
+  min-height: 12px;
+}
+.carto--what-if .wi-lineage:not([data-mode='flow']) .wi-sellers .wi-n__val {
+  display: inline-block;
+  min-width: 52px;
+}
+.carto--what-if .wi-n__cut {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  display: none;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #f07a68;
+  fill: none;
+  stroke: #1a0b08;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.carto--what-if .wi-n.is-cut .wi-n__cut {
+  display: block;
+}
+.carto--what-if .wi-n .carto-flag {
+  width: 60%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin: 0;
+}
+/* a square in a circle: at 54% its corners stay well inside the ring */
+.carto--what-if .wi-n .carto-element--inline {
+  width: 54%;
+  height: 54%;
+  margin: 0;
+}
+.carto--what-if .wi-n .carto-stage--inline,
+.carto--what-if .wi-n .wi-n__mark {
+  width: 56%;
+  height: 56%;
+  margin: 0;
+}
+.carto--what-if .wi-n__mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--what-if .wi-n:hover {
+  border-color: rgba(151, 224, 232, 0.5);
+}
+/* picked or pointed at: gold; its lineage: gold rings; the rest steps back */
+.carto--what-if .wi-n.is-picked .wi-n__disc,
+.carto--what-if .wi-n.is-focus .wi-n__disc {
+  border-color: var(--fin);
+  box-shadow: 0 0 0 3px rgba(246, 215, 122, 0.22);
+}
+.carto--what-if .wi-n.is-lin .wi-n__disc {
+  border-color: rgba(246, 215, 122, 0.75);
+}
+.carto--what-if .wi-n.is-far,
+.carto--what-if .wi-n.is-off {
+  opacity: 0.26;
+}
+/* reached by a cut: the ring and the disc in its impact colour, as the pulse reaches it */
+.carto--what-if .wi-n.is-hit .wi-n__disc {
+  border-color: var(--imp);
+  border-width: 3px;
+  background-color: color-mix(in srgb, var(--imp) 46%, #0a1d29);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--imp) 24%, transparent);
+  animation: wi-reach 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.carto--what-if .wi-n.is-hit .wi-n__name {
+  color: #fff;
+}
+/* its level written under its name, in its colour: the colour is never the only cue */
+.carto--what-if .wi-n .wi-n__val.is-imp {
+  color: var(--imp, #ff5a4a);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* cut: red, a slow pulse around it */
+.carto--what-if .wi-n.is-cut .wi-n__disc {
+  border-color: #f07a68;
+  background-color: color-mix(in srgb, #f07a68 34%, #0a1d29);
+}
+.carto--what-if .wi-n.is-cut .wi-n__disc::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 1.5px solid #f07a68;
+  border-radius: 50%;
+  animation: wi-pulse 1.9s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes wi-reach {
+  from {
+    transform: scale(0.82);
+  }
+}
+@keyframes wi-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+/* the first time, the circles come in column by column, then the links */
+.carto--what-if .wi-lineage.is-entering .wi-n {
+  animation: wi-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.carto--what-if .wi-lineage.is-entering .wi-links {
+  animation: wi-fade 0.8s ease 0.55s both;
+}
+@keyframes wi-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+@keyframes wi-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the links: thin at rest; the lineage of what is pointed at in gold, dots running down it; the cut's in its impact
+   colour; a supply that breaks, dotted red */
+.carto--what-if .wi-l {
+  transition: opacity 0.4s ease;
+}
+.carto--what-if .wi-l__base {
+  fill: none;
+  /* each chain's circuit in its colour; supplies and the never validated links in the cartography's cyan */
+  stroke: color-mix(in srgb, var(--lane, #97e0e8) 45%, transparent);
+  stroke-width: 1.3;
+  transition:
+    stroke 0.4s ease,
+    stroke-width 0.3s ease;
+}
+.carto--what-if .wi-l__flow {
+  fill: none;
+  /* the links always move, as on the cartography's map: small dots in the chain's colour run down the flow */
+  stroke: color-mix(in srgb, var(--lane, #97e0e8) 85%, white);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+  opacity: 0.6;
+  animation: wi-flow 1.1s linear infinite;
+  transition:
+    opacity 0.3s ease,
+    stroke 0.3s ease;
+}
+.carto--what-if .wi-l--supplies .wi-l__flow {
+  stroke: #c9dde2;
+  opacity: 0.4;
+}
+.carto--what-if .wi-l.is-broken .wi-l__flow {
+  opacity: 0;
+}
+.carto--what-if .wi-l.is-far,
+.carto--what-if .wi-l.is-off {
+  opacity: 0.12;
+}
+.carto--what-if .wi-l.wi-l--supplies:not(.is-shown),
+.carto--what-if .wi-l.wi-l--sells:not(.is-shown) {
+  opacity: 0;
+}
+.carto--what-if .wi-l--sells .wi-l__base {
+  stroke: rgba(111, 156, 242, 0.45);
+  stroke-width: 1;
+}
+.carto--what-if .wi-l--sells .wi-l__flow {
+  stroke: #8fb3f5;
+  opacity: 0.55;
+}
+/* each element's first supplier, at rest: a quiet line from its state */
+.carto--what-if .wi-l--supplies .wi-l__base {
+  stroke: rgba(201, 221, 226, 0.22);
+  stroke-width: 1;
+}
+.carto--what-if .wi-l.is-lin .wi-l__base {
+  stroke: rgba(246, 215, 122, 0.8);
+  stroke-width: 1.5;
+}
+.carto--what-if .wi-l.is-lin .wi-l__flow {
+  stroke: #f6d77a;
+  opacity: 0.95;
+}
+.carto--what-if .wi-l.is-hit .wi-l__base {
+  stroke: var(--imp);
+  stroke-width: 1.7;
+}
+.carto--what-if .wi-l.is-hit .wi-l__flow {
+  stroke: var(--imp);
+  opacity: 1;
+  animation-duration: 0.7s;
+}
+.carto--what-if .wi-l.is-broken .wi-l__base {
+  stroke: #f07a68;
+  stroke-dasharray: 2 6;
+}
+@keyframes wi-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+/* stacked columns (a tablet, a phone): only the links from one step to the next stay at rest, the others show for
+   what is pointed at or cut */
+.carto--what-if
+  .wi-lineage:not([data-mode='flow'])
+  .wi-l:not(.wi-l--next):not(.wi-l--in):not(.is-lin):not(.is-hit):not(.is-broken) {
+  opacity: 0;
+}
+
+/* the key under the lineage */
+.carto--what-if .wi-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  padding-top: 12px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--what-if .wi-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.carto--what-if .wi-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.carto--what-if .wi-key i.wi-key__line,
+.carto--what-if .wi-key i.wi-key__gold {
+  width: 22px;
+  height: 0;
+  border: 0;
+  border-top: 2px solid rgba(151, 224, 232, 0.55);
+  border-radius: 0;
+}
+.carto--what-if .wi-key i.wi-key__gold {
+  border-top-color: #f6d77a;
+}
+
+/* the angles, under the lineage: each angle's question and key, as a dashboard chart; the 27 lit by their exposure */
+.carto--what-if .wi-angles {
+  margin: 4px 20px 24px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: rgba(8, 26, 38, 0.6);
+  scroll-margin-top: 140px;
+  animation: wi-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.carto--what-if .wi-angles[hidden] {
+  display: none;
+}
+@keyframes wi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.carto--what-if .wi-angles__k {
+  margin: 0 0 6px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--n2);
+}
+.carto--what-if .wi-angles h2 {
+  margin: 0 0 8px;
+  font: 650 22px/1.2 var(--sans);
+  letter-spacing: -0.015em;
+  color: #f2fbfd;
+}
+.carto--what-if .wi-angles h3 {
+  margin: 16px 0 8px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--what-if .wi-angles p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cfe1e6;
+}
+.carto--what-if .wi-angles p.ref {
+  margin-bottom: 12px;
+  font: 600 10.5px/1.5 var(--mono);
+  color: var(--muted);
+}
+.carto--what-if .wi-angles p.note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.carto--what-if .wi-angles .carto-facts {
+  max-width: 720px;
+}
+.carto--what-if .wi-geo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 28px;
+  align-items: start;
+}
+.carto--what-if .wi-angles .wi-ask {
+  margin: 14px 0 2px;
+  font: 650 15px/1.35 var(--sans);
+  color: #f2fbfd;
+}
+.carto--what-if .wi-angles .wi-read {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 0 10px;
+  font: 400 12px/1.45 var(--sans);
+  color: #abc4cd;
+}
+.carto--what-if .wi-angles .wi-read .wi-ico {
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  stroke: #97e0e8;
+}
+.carto--what-if .wi-tabs {
+  flex-wrap: wrap;
+}
+.carto--what-if .wi-eu {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 380px;
+  margin: 4px 0 8px;
+}
+.carto--what-if .wi-eu__ctx {
+  fill: rgba(151, 224, 232, 0.04);
+  stroke: rgba(151, 224, 232, 0.12);
+  stroke-width: 0.6;
+}
+.carto--what-if .wi-eu__m {
+  fill: rgba(111, 156, 242, 0.14);
+  stroke: rgba(151, 224, 232, 0.35);
+  stroke-width: 0.6;
+  transition:
+    fill 0.5s ease,
+    stroke 0.25s ease;
+}
+.carto--what-if .wi-eu__m.is-lit {
+  stroke: rgba(6, 16, 24, 0.85);
+}
+.carto--what-if .wi-eu__m:hover {
+  stroke: #f6d77a;
+  stroke-width: 1.2;
+}
+
+@media (max-width: 1023px) {
+  .carto--what-if .wi-lineage {
+    padding: 14px 14px 20px;
+  }
+  .carto--what-if .wi-band {
+    margin: -5px -14px;
+  }
+  .carto--what-if .wi-row--system .wi-n,
+  .carto--what-if .wi-row--function .wi-n {
+    min-width: 168px;
+  }
+  .carto--what-if .wi-try {
+    margin-left: 0;
+  }
+}
+@media (max-width: 700px) {
+  .carto--what-if .wi-stage {
+    top: calc(var(--card-bot, calc(var(--cell-top) + 52px)) + 8px);
+    border-radius: 0 0 12px 12px;
+  }
+  /* the bar's parts flow with the lineage; only the element picked and Cut stay pinned, on one line */
+  .carto--what-if .wi-bar {
+    display: contents;
+  }
+  .carto--what-if .wi-do {
+    padding: 10px 12px 0;
+  }
+  .carto--what-if .wi-bar__main {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(151, 224, 232, 0.12);
+    background: #07141c;
+  }
+  .carto--what-if .wi-bar__main .wi-btn {
+    flex: none;
+    padding: 0 12px;
+  }
+  /* Replay and Restore by their icons; their names in the bubble */
+  .carto--what-if .wi-bar__main [data-act='replay'] .wi-btn__t,
+  .carto--what-if .wi-bar__main [data-act='restore'] .wi-btn__t {
+    display: none;
+  }
+  .carto--what-if .wi-try--in {
+    display: none;
+  }
+  .carto--what-if .wi-try--out {
+    display: inline-flex;
+    padding: 10px 12px 0;
+  }
+  .carto--what-if .wi-say {
+    padding: 8px 12px 0;
+  }
+  /* the steps: their numbers, and the words of the current one */
+  .carto--what-if .wi-do {
+    gap: 4px 10px;
+  }
+  .carto--what-if .wi-do li:not([aria-current]) {
+    gap: 0;
+    font-size: 0;
+  }
+  .carto--what-if .wi-do li:not([aria-current]) b {
+    font-size: 10px;
+  }
+  .carto--what-if .wi-pick {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+  .carto--what-if .wi-band {
+    margin: -5px -12px;
+  }
+  .carto--what-if .wi-n {
+    min-height: 42px;
+    font-size: 13px;
+  }
+  .carto--what-if .wi-row--system .wi-n,
+  .carto--what-if .wi-row--function .wi-n {
+    flex-basis: calc(50% - 4px);
+    min-width: 0;
+  }
+  .carto--what-if .wi-angles {
+    margin: 4px 12px 16px;
+    padding: 16px 14px;
+  }
+  .carto--what-if .wi-geo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--what-if .wi-l__flow {
+    animation: none !important;
+  }
+  .carto--what-if .wi-n.is-hit .wi-n__disc,
+  .carto--what-if .wi-n.is-cut .wi-n__disc::after,
+  .carto--what-if .wi-lineage.is-entering .wi-n,
+  .carto--what-if .wi-lineage.is-entering .wi-links {
+    animation: none;
+  }
+}
+
+/* ---- the impact key: three filled circles, as the reached elements; my own work: the gold diamond */
+.carto--what-if .wi-key i.wi-key__imp {
+  width: 12px;
+  height: 12px;
+  border: 2.5px solid var(--imp);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--imp) 46%, #0a1d29);
+}
+.carto--what-if .wi-key i.wi-key__own,
+.carto--what-if .wi-n__own {
+  color: #f6d77a;
+  font-style: normal;
+  line-height: 1;
+}
+.carto--what-if .wi-key i.wi-key__own {
+  font-size: 12px;
+}
+/* the ◆ of Stéphane's own elements: at the top right of the circle */
+.carto--what-if .wi-n__own {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #0a1d29;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+/* ---- the detail of a reached element: from the right, in the dashboard's look */
+.carto--what-if .wi-detail {
+  position: fixed;
+  z-index: 40;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: min(410px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(151, 224, 232, 0.2);
+  border-radius: 16px;
+  background: rgba(7, 19, 27, 0.985);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(100% + 24px));
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease,
+    visibility 0.4s;
+}
+.carto--what-if .wi-detail.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.carto--what-if .wi-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.12);
+}
+.carto--what-if .wi-detail__k {
+  margin: 0;
+  color: #f6d77a;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.carto--what-if .wi-detail__x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  border-radius: 8px;
+  background: none;
+  color: #cfe1e6;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.carto--what-if .wi-detail__x:hover {
+  border-color: #97e0e8;
+  background: rgba(151, 224, 232, 0.1);
+}
+.carto--what-if .wi-detail__body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px 16px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.carto--what-if .wi-detail__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #f2fbfd;
+  font: 650 20px/1.25 var(--sans);
+  letter-spacing: -0.01em;
+}
+.carto--what-if .wi-detail__disc {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ring);
+  border-radius: 50%;
+  background: #0a1d29;
+}
+.carto--what-if .wi-detail__disc > * {
+  max-width: 30px;
+  max-height: 30px;
+}
+.carto--what-if .wi-detail__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.carto--what-if .wi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--imp, #97e0e8) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--imp, #97e0e8) 12%, transparent);
+  color: #f2fbfd;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.carto--what-if .wi-pill .wi-ico {
+  width: 13px;
+  height: 13px;
+}
+.carto--what-if .wi-pill--own {
+  --imp: #f6d77a;
+  color: #f6d77a;
+}
+.carto--what-if .wi-pill--data {
+  --imp: #8fa9b2;
+  color: #b9cdd3;
+}
+.carto--what-if .wi-detail__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+.carto--what-if .wi-detail__facts .carto-fact {
+  flex: 1 1 100px;
+  min-width: 0;
+  padding: 9px 12px 11px;
+}
+.carto--what-if .wi-detail__facts .carto-fact b {
+  font-size: 18px;
+  white-space: nowrap;
+}
+/* the dashboard's boxes: a dashed hairline, a monospace label with its icon, then the content */
+.carto--what-if .wi-box {
+  margin: 0;
+  padding: 12px 14px 13px;
+  border: 1px dashed rgba(151, 224, 232, 0.35);
+  border-radius: 10px;
+  background: rgba(151, 224, 232, 0.035);
+}
+.carto--what-if .wi-box__k {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  color: #97e0e8;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.carto--what-if .wi-box__k .wi-ico {
+  width: 14px;
+  height: 14px;
+}
+.carto--what-if .wi-box p {
+  margin: 0;
+  color: #d4e6ea;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.carto--what-if .wi-box .wi-box__note {
+  margin-top: 8px;
+  color: #8fa9b2;
+  font-size: 12px;
+}
+/* the path of the shock: each step a dot in its impact colour, a line down to the next */
+.carto--what-if .wi-path {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.carto--what-if .wi-path li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 12px 22px;
+}
+.carto--what-if .wi-path li::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 3px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--imp);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--imp) 46%, #0a1d29);
+}
+.carto--what-if .wi-path li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  bottom: 0;
+  left: 8px;
+  border-left: 1.5px solid rgba(151, 224, 232, 0.25);
+}
+.carto--what-if .wi-path li:last-child {
+  padding-bottom: 0;
+}
+.carto--what-if .wi-path b {
+  color: #f2fbfd;
+  font-size: 13.5px;
+}
+.carto--what-if .wi-path small,
+.carto--what-if .wi-li small {
+  display: block;
+  color: #9fbec6;
+  font-size: 12px;
+  line-height: 1.4;
+}
+/* a row with its flag, its name, a bar and its figure */
+.carto--what-if .wi-brow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(56px, 34%) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: #d4e6ea;
+  font-size: 13px;
+}
+.carto--what-if .wi-brow:not(:has(.carto-flag)) {
+  grid-template-columns: minmax(0, 1fr) minmax(56px, 34%) auto;
+}
+.carto--what-if .wi-brow__n {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.carto--what-if .wi-brow__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(151, 224, 232, 0.1);
+  overflow: hidden;
+}
+.carto--what-if .wi-brow__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #97e0e8;
+}
+.carto--what-if .wi-brow b {
+  display: grid;
+  justify-items: end;
+  color: #f2fbfd;
+  font: 700 12px var(--mono);
+}
+.carto--what-if .wi-brow b small {
+  color: #8fa9b2;
+  font: 500 10.5px var(--mono);
+}
+.carto--what-if .wi-li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  padding: 4px 0;
+  color: #e4eff1;
+  font-size: 13.5px;
+}
+.carto--what-if .wi-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border: 2px solid var(--imp, rgba(151, 224, 232, 0.35));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--imp, transparent) 46%, #0a1d29);
+}
+.carto--what-if .wi-pill .wi-dot {
+  margin: 0;
+}
+.carto--what-if .wi-detail__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.carto--what-if .wi-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 999px;
+  color: #97e0e8;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+.carto--what-if .wi-go:hover,
+.carto--what-if .wi-go:focus-visible {
+  border-color: #97e0e8;
+  background: rgba(151, 224, 232, 0.1);
+}
+.carto--what-if .wi-go span {
+  transition: transform 0.25s ease;
+}
+.carto--what-if .wi-go:hover span {
+  transform: translateX(3px);
+}
+.carto--what-if .wi-detail__pw {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid #f2a65a;
+  border-radius: 4px;
+  background: rgba(242, 166, 90, 0.06);
+  color: #f2c99a;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.1em;
+}
+.carto--what-if .wi-detail__pw small {
+  color: #9fbec6;
+  font: 400 11.5px var(--sans);
+  letter-spacing: 0;
+}
+/* a phone: the panel rises from the bottom, over the lower part of the screen */
+@media (max-width: 700px) {
+  .carto--what-if .wi-detail {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 78vh;
+    border-radius: 18px 18px 0 0;
+    transform: translateY(105%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--what-if .wi-detail {
+    transition: none;
+  }
+}
+
+/* ===== 28 Nov: the Cut bar beside the question, the lineage fitted whole and zoomable (Stéphane: "on a 13 inch screen
+   we cannot see the map clearly as it is cropped") ===== */
+/* the Cut bar, the block's control box (frame.ts measures its bottom as --ctrl-bot) */
+.carto--what-if .wi-bar.hud.ctrl {
+  position: fixed;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid rgba(151, 224, 232, 0.18);
+  border-radius: 14px;
+  background: rgba(7, 20, 28, 0.94);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.carto--what-if.is-drawn .wi-bar.hud.ctrl {
+  opacity: 1;
+}
+/* a wide screen: at the right of the question, level with it; the card keeps the left */
+@media (min-width: 1150px) {
+  html:has(.carto--what-if) {
+    --wi-bar-w: clamp(480px, 48vw, 760px);
+  }
+  .carto--what-if .wi-bar.hud.ctrl {
+    top: calc(var(--cell-top) + 14px) !important;
+    right: calc(var(--gut) + 14px) !important;
+    left: auto;
+    width: var(--wi-bar-w);
+  }
+  .carto--what-if .hud.title {
+    right: calc(var(--gut) + 22px + var(--wi-bar-w) + 16px);
+  }
+  .carto--what-if .wi-stage {
+    top: calc(max(var(--card-bot, 0px), var(--ctrl-bot, 0px)) + 10px);
+  }
+}
+/* a narrower screen: above the lineage, the width of the cell */
+@media (max-width: 1149px) {
+  .carto--what-if .wi-bar.hud.ctrl {
+    top: calc(var(--card-bot, calc(var(--cell-top) + 64px)) + 8px) !important;
+    right: calc(var(--gut) + 1px) !important;
+    left: calc(var(--gut) + 1px);
+    width: auto;
+  }
+  .carto--what-if .wi-stage {
+    top: calc(var(--ctrl-bot, calc(var(--cell-top) + 200px)) + 6px);
+  }
+}
+@media (max-width: 700px) {
+  .carto--what-if .wi-bar.hud.ctrl {
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  .carto--what-if .wi-bar.hud.ctrl .wi-do,
+  .carto--what-if .wi-bar.hud.ctrl .wi-say,
+  .carto--what-if .wi-bar.hud.ctrl .wi-try--out {
+    padding: 0;
+  }
+  .carto--what-if .wi-bar.hud.ctrl .wi-bar__main {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  /* the story line in three lines at most on a phone */
+  .carto--what-if .wi-bar.hud.ctrl .wi-say {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+}
+.carto--what-if .wi-stage {
+  transition:
+    top 0.3s ease,
+    right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.5s ease;
+}
+
+/* the frame of the lineage: left to right, it fits the lineage whole; the zoom scales it from its top left corner */
+.carto--what-if .wi-view {
+  position: relative;
+}
+.carto--what-if .wi-view[data-zoom='on'] {
+  overflow: hidden;
+  touch-action: pan-x pan-y;
+}
+.carto--what-if .wi-view[data-zoom='on'] .wi-pan {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.carto--what-if .wi-view[data-zoom='on'] {
+  cursor: grab;
+}
+/* zoomed in, a finger drags the lineage too */
+.carto--what-if .wi-view.is-zoomed {
+  touch-action: none;
+}
+.carto--what-if .wi-view.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+/* the zoom buttons, Block 1's: bottom left of the frame */
+.carto--what-if .wi-zoom {
+  position: absolute;
+  z-index: 3;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 12px;
+  background: rgba(7, 20, 28, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+.carto--what-if .wi-view:not([data-zoom='on']) .wi-zoom {
+  display: none;
+}
+.carto--what-if .wi-zoom button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: #d8f0f4;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.carto--what-if .wi-zoom button + button {
+  border-left: 1px solid rgba(151, 224, 232, 0.15);
+}
+.carto--what-if .wi-zoom button:hover {
+  background: rgba(29, 80, 96, 0.6);
+}
+/* full screen: the whole block, on the page's own background */
+.carto--what-if:fullscreen {
+  overflow: auto;
+  background: #050f15;
+}
+
+/* in the frame, the sellers take as many columns as their width allows: laid out wider, the lineage is less tall */
+.carto--what-if .wi-view[data-zoom='on'] .wi-lineage[data-mode='flow'] .wi-sellers {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+}
+/* the bar beside the question: its four steps on one line, its row compact */
+@media (min-width: 1150px) {
+  .carto--what-if .wi-bar.hud.ctrl .wi-do {
+    gap: 4px 12px;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+  .carto--what-if .wi-bar.hud.ctrl .wi-pick {
+    min-width: 190px;
+  }
+}
+
+/* the Cut box folds as the question card: its arrow at its top right; folded, the element picked, Cut, the quick cuts
+   and the story line on one line stay */
+.carto--what-if .wi-bar.hud.ctrl {
+  gap: 0;
+  padding-right: 48px;
+}
+.carto--what-if .wi-bar.hud.ctrl .wi-bar__toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.carto--what-if .wi-bar__fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--carto-fold, 0.38s) var(--carto-ease, ease),
+    opacity 0.22s ease,
+    visibility 0s linear var(--carto-fold, 0.38s);
+}
+.carto--what-if .wi-bar__fold > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+/* under the four steps: the element picked, Cut, the quick cuts and the story line */
+.carto--what-if .wi-bar__body {
+  padding-top: 10px;
+}
+.carto--what-if .wi-bar.is-open .wi-bar__fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--carto-fold, 0.38s) var(--carto-ease, ease),
+    opacity 0.3s ease 0.06s,
+    visibility 0s;
+}
+.carto--what-if .wi-bar.hud.ctrl .wi-say {
+  margin-top: 8px;
+}
+.carto--what-if .wi-bar.hud.ctrl .wi-try--out:not(:empty) {
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .carto--what-if .wi-bar.hud.ctrl {
+    padding-right: 44px;
+  }
+  .carto--what-if .wi-bar.hud.ctrl .wi-bar__toggle {
+    top: 8px;
+    right: 8px;
+  }
+  .carto--what-if .wi-bar.hud.ctrl.is-open .wi-say {
+    display: -webkit-box;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--what-if .wi-bar__fold,
+  .carto--what-if .wi-bar.is-open .wi-bar__fold {
+    transition: none;
+  }
+}
+/* a phone: folded, the box is one line (the element picked and Cut) and the story line; the quick cuts come with the
+   arrow */
+@media (max-width: 700px) {
+  .carto--what-if .wi-bar.hud.ctrl .wi-bar__main {
+    flex-wrap: nowrap;
+  }
+  .carto--what-if .wi-bar.hud.ctrl .wi-pick {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .carto--what-if .wi-bar.hud.ctrl .wi-pick span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .carto--what-if .wi-bar.hud.ctrl:not(.is-open) .wi-try--out {
+    display: none;
+  }
+  .carto--what-if .wi-bar.hud.ctrl.is-open .wi-bar__main,
+  .carto--what-if .wi-bar.hud.ctrl.is-cutting .wi-bar__main {
+    flex-wrap: wrap;
+  }
+}
+/* a phone: the Cut bar at the bottom of the screen, within the thumb's reach; the lineage takes the height under the
+   card and scrolls above the bar */
+@media (max-width: 700px) {
+  .carto--what-if .wi-bar.hud.ctrl {
+    top: auto !important;
+    bottom: calc(var(--cell-bot, 10px) + 4px);
+    left: calc(var(--gut) + 4px);
+    right: calc(var(--gut) + 4px) !important;
+    box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .carto--what-if .wi-stage {
+    top: calc(var(--card-bot, calc(var(--cell-top) + 52px)) + 8px);
+    padding-bottom: calc(var(--wi-bar-h, 90px) + 14px);
+  }
+}
+
+/* a cut circle: its share in the cut's red */
+.carto--what-if .wi-n.is-cut .wi-n__val.is-imp {
+  color: #ff5a4a;
+}
+
+/* the element tile in the panel's circle: its corners well inside the ring */
+.carto--what-if .wi-detail__disc .carto-element--inline {
+  width: 24px;
+  max-width: 24px;
+  height: 24px;
+  max-height: 24px;
+}
+
+/* the circle clicked: a thicker gold ring, a soft gold halo, a little larger, its name in gold */
+.carto--what-if .wi-n__disc {
+  transition:
+    transform 0.25s var(--carto-ease, ease),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.carto--what-if .wi-n.is-picked .wi-n__disc {
+  border-width: 3px;
+  border-color: #f6d77a;
+  box-shadow:
+    0 0 0 5px rgba(246, 215, 122, 0.3),
+    0 0 18px rgba(246, 215, 122, 0.45);
+  transform: scale(1.12);
+}
+.carto--what-if .wi-n.is-picked .wi-n__name {
+  color: #f6d77a;
+}
+
+/* reached by the cut, nothing measured: a neutral ring, a light fill, no halo; the colour scale stays for what is
+   measured */
+
+/* a member state without surplus: its label in the muted grey */
+.carto--what-if .wi-n--member .wi-n__val.is-none {
+  color: var(--muted);
+  font-weight: 600;
+}

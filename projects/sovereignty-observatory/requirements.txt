@@ -1,0 +1,14 @@
+# Python 3.11. Exact versions with which edition 2026 was built and checked (22 Nov 2026).
+
+# Pipeline: fetch_data.py (standard library only), analyse.py, export_texts.py
+pandas==3.1.1
+numpy==2.4.6
+openpyxl==3.1.5
+
+# Review notebook: build_notebook.py (not delivered, DEC-025)
+plotly==7.1.0
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0
+ipython==9.18.1
+jinja2==3.1.6

@@ -1,0 +1,1690 @@
+/* Block 3 of the cartography, Independence test, phase 1 port (22 Nov 2026): the standalone page's styles, unchanged, scoped to .carto--independence-test.
+   :root and html become html:has(.carto--independence-test), body becomes body:has(.carto--independence-test); a class the page set on <body> is set on the
+   page root instead; animations are prefixed carto-. Source: evaluation/project/cartography/BLOCK3.html. */
+
+/* Shared look of the cartography blocks (Block 1 keeps its own copy in GRAPH.html). */
+html:has(.carto--independence-test) {
+  --bg: #040c13;
+  --text: #eaf3f4;
+  --muted: #9fbec6;
+  --dim: #6f8f99;
+  --n1: #bdb4f0;
+  --n2: #97e0e8;
+  --n3: #e8b77e;
+  --fin: #f6d77a;
+  --eu: #6f9cf2;
+  --dv: #f07a68;
+  --ok: #7fe0b0;
+  --glass: rgba(8, 26, 38, 0.72);
+  --glass-line: rgba(151, 224, 232, 0.22);
+  --sans: Inter, 'Avenir Next', Avenir, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+/* Dark in both themes, like the portfolio it belongs to. */
+@media (prefers-color-scheme: light) {
+  html:has(.carto--independence-test):not([data-theme='dark']) {
+    color-scheme: dark;
+  }
+}
+html:has(.carto--independence-test)[data-theme='light'],
+html:has(.carto--independence-test)[data-theme='dark'] {
+  color-scheme: dark;
+}
+.carto--independence-test,
+.carto--independence-test * {
+  box-sizing: border-box;
+}
+html:has(.carto--independence-test),
+body:has(.carto--independence-test) {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+}
+body:has(.carto--independence-test) {
+  background:
+    radial-gradient(1200px 800px at 50% 50%, rgba(20, 70, 92, 0.5), transparent 70%),
+    radial-gradient(circle at 18% 82%, rgba(111, 156, 242, 0.08), transparent 40%), var(--bg);
+}
+body:has(.carto--independence-test)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(151, 224, 232, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(151, 224, 232, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+}
+.carto--independence-test button {
+  font: inherit;
+  color: inherit;
+}
+.carto--independence-test :focus-visible {
+  outline: 2px solid var(--fin);
+  outline-offset: 2px;
+}
+.carto--independence-test .hud {
+  position: fixed;
+  z-index: 5;
+}
+.carto--independence-test .title {
+  top: 18px;
+  left: 22px;
+  max-width: min(520px, calc(100vw - 44px));
+  pointer-events: none;
+}
+.carto--independence-test .crumb {
+  font: 800 10px var(--mono);
+  letter-spacing: 0.18em;
+  color: var(--n2);
+  text-transform: uppercase;
+}
+.carto--independence-test .title h1 {
+  margin: 8px 0 4px;
+  font: 650 clamp(20px, 2.3vw, 30px)/1.1 var(--sans);
+  letter-spacing: -0.02em;
+}
+.carto--independence-test .title p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.carto--independence-test .title .st {
+  margin-top: 6px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.carto--independence-test .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.carto--independence-test .seg button {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.carto--independence-test .seg button[aria-pressed='true'] {
+  background: rgba(151, 224, 232, 0.16);
+  color: #fff;
+  border-color: rgba(151, 224, 232, 0.55);
+}
+.carto--independence-test .seg button:hover {
+  background: rgba(29, 80, 96, 0.6);
+}
+.carto--independence-test .panel {
+  position: fixed;
+  z-index: 6;
+  top: 150px;
+  right: 22px;
+  bottom: 20px;
+  width: 370px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.carto--independence-test .panel.closed {
+  transform: translateX(calc(100% + 30px));
+  opacity: 0;
+  pointer-events: none;
+}
+.carto--independence-test .panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.12);
+}
+.carto--independence-test .panel header .k {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--n2);
+}
+.carto--independence-test .panel header button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+.carto--independence-test .panel .body {
+  padding: 14px 16px 20px;
+  overflow-y: auto;
+}
+.carto--independence-test .panel h2 {
+  margin: 0 0 6px;
+  font: 650 22px/1.2 var(--sans);
+  letter-spacing: -0.015em;
+}
+.carto--independence-test .panel p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cfe1e6;
+}
+.carto--independence-test .panel h3 {
+  margin: 16px 0 8px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--independence-test .q {
+  margin: 0 0 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--eu);
+  font-size: 13px;
+  line-height: 1.5;
+  font-style: italic;
+  color: #e4eff1;
+}
+.carto--independence-test .ref {
+  font: 600 10.5px var(--mono);
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.carto--independence-test .ref a {
+  color: #b9cdfb;
+}
+.carto--independence-test .box {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px dashed currentColor;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.carto--independence-test .box b {
+  display: block;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+.carto--independence-test .box.dv {
+  color: var(--dv);
+}
+.carto--independence-test .box.dv span {
+  color: #f3c9c1;
+}
+.carto--independence-test .box.ok {
+  color: #7fe0b0;
+}
+.carto--independence-test .box.ok span {
+  color: #d4f5e6;
+}
+/* personal-work alert: any content that is not official EU text */
+.carto--independence-test .pw {
+  position: relative;
+  margin: 12px 0;
+  padding: 10px 12px 10px 40px;
+  border: 1px solid rgba(240, 179, 90, 0.65);
+  border-radius: 10px;
+  background: rgba(240, 179, 90, 0.08);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #f3dcb8;
+}
+.carto--independence-test .pw::before {
+  content: '!';
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f0b35a;
+  color: #1a1206;
+  font: 800 11px/18px var(--mono);
+  text-align: center;
+}
+.carto--independence-test .pw b {
+  display: block;
+  margin-bottom: 3px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  color: #f0b35a;
+}
+.carto--independence-test .pw small {
+  display: block;
+  margin-top: 6px;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c99a52;
+}
+.carto--independence-test .orig {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.carto--independence-test .orig.mine {
+  color: var(--fin);
+}
+.carto--independence-test .orig.eu {
+  color: #b9cdfb;
+}
+.carto--independence-test .bar {
+  display: grid;
+  grid-template-columns: 120px 1fr 44px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  color: #cfe1e6;
+  margin-bottom: 5px;
+}
+.carto--independence-test .bar i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #2f5e70;
+}
+.carto--independence-test .bar b {
+  font: 700 11px var(--mono);
+  text-align: right;
+}
+.carto--independence-test .legend {
+  bottom: 20px;
+  left: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  max-width: min(760px, calc(100vw - 440px));
+}
+.carto--independence-test .legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.carto--independence-test .legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.carto--independence-test .note {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--independence-test,
+  .carto--independence-test * {
+    animation: none !important;
+  }
+}
+@media (max-width: 900px) {
+  .carto--independence-test .legend {
+    max-width: calc(100vw - 44px);
+  }
+}
+@media (max-width: 700px) {
+  .carto--independence-test .title {
+    top: 12px;
+    left: 16px;
+    right: 16px;
+  }
+  .carto--independence-test .title p,
+  .carto--independence-test .title .st {
+    display: none;
+  }
+
+  .carto--independence-test .panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 58vh;
+    border-radius: 18px 18px 0 0;
+  }
+  .carto--independence-test .panel.closed {
+    transform: translateY(105%);
+  }
+  .carto--independence-test .legend {
+    display: none;
+  }
+}
+.carto--independence-test .title .read {
+  margin: 6px 0 0;
+  font: 600 11px/1.5 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.carto--independence-test .facts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+.carto--independence-test .fact {
+  padding: 5px 9px;
+  border: 1px solid var(--glass-line);
+  border-radius: 9px;
+  background: var(--glass);
+  white-space: nowrap;
+}
+.carto--independence-test .fact b {
+  display: block;
+  font: 800 15px/1.1 var(--mono);
+  color: #e4f2f5;
+}
+.carto--independence-test .fact span {
+  font: 700 9px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.carto--independence-test .fact.good b {
+  color: #7fe0b0;
+}
+.carto--independence-test .fact.bad b {
+  color: #f07a68;
+}
+@media (max-width: 700px) {
+  .carto--independence-test .facts {
+    display: none;
+  }
+}
+/* Block 3 · two suppliers, one weak point, on a world map centred on Europe */
+.carto--independence-test #stage {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.carto--independence-test #stage:active {
+  cursor: grabbing;
+}
+.carto--independence-test #stage canvas,
+.carto--independence-test #stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.carto--independence-test #map {
+  pointer-events: none;
+  overflow: visible;
+}
+.carto--independence-test #map .site {
+  pointer-events: auto;
+}
+.carto--independence-test .ctrl {
+  top: 66px;
+  right: 22px;
+  justify-content: flex-end;
+  max-width: min(900px, calc(100vw - 2 * var(--gut) - 470px));
+}
+.carto--independence-test .card {
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.carto--independence-test .verdict {
+  top: 150px;
+  right: 22px;
+  width: min(440px, calc(100vw - 640px));
+  padding: 12px 16px;
+}
+.carto--independence-test .verdict .k {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--n2);
+}
+.carto--independence-test .verdict .v {
+  margin-top: 6px;
+  display: grid;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #e4f2f5;
+}
+.carto--independence-test .verdict .v b {
+  font: 800 11px var(--mono);
+  letter-spacing: 0.06em;
+  margin-right: 6px;
+}
+.carto--independence-test .verdict .yes {
+  color: #7fe0b0;
+}
+.carto--independence-test .verdict .no {
+  color: #f07a68;
+}
+.carto--independence-test .verdict .hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.carto--independence-test .layers {
+  left: 22px;
+  right: 22px;
+  padding: 10px 14px 12px;
+}
+.carto--independence-test.panel-open .layers,
+.carto--independence-test.panel-open .data {
+  right: 410px;
+}
+.carto--independence-test .layers .hd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.carto--independence-test .layers .hd span {
+  color: var(--dim);
+  letter-spacing: 0.06em;
+}
+.carto--independence-test .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.carto--independence-test .chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  background: rgba(4, 16, 24, 0.6);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  color: #e4f2f5;
+  cursor: pointer;
+}
+.carto--independence-test .chips button:hover,
+.carto--independence-test .chips button[aria-pressed='true'] {
+  border-color: rgba(151, 224, 232, 0.8);
+  background: rgba(29, 80, 96, 0.6);
+}
+.carto--independence-test .st {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 800 9px var(--mono);
+  letter-spacing: 0.08em;
+}
+.carto--independence-test .st.meet {
+  background: rgba(240, 122, 104, 0.22);
+  color: #f3a99c;
+}
+.carto--independence-test .st.apart {
+  background: rgba(127, 224, 176, 0.16);
+  color: #a9efcc;
+}
+.carto--independence-test .st.unknown {
+  border: 1px dashed rgba(159, 190, 198, 0.5);
+  color: var(--dim);
+}
+.carto--independence-test .chips .own {
+  color: var(--fin);
+}
+.carto--independence-test .data {
+  left: 22px;
+  right: 22px;
+  bottom: 16px;
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  align-items: center;
+  cursor: pointer;
+}
+.carto--independence-test .data .k {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fin);
+}
+.carto--independence-test .data .rows {
+  font-size: 12.5px;
+  color: #cfe1e6;
+}
+.carto--independence-test .data .rows b {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #fff;
+}
+.carto--independence-test .data .msg {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--muted);
+}
+.carto--independence-test .zoom {
+  left: 22px;
+  display: flex;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.carto--independence-test .zoom button {
+  width: 38px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: #d8f0f4;
+  cursor: pointer;
+  font-size: 15px;
+}
+.carto--independence-test .zoom button + button {
+  border-left: 1px solid rgba(151, 224, 232, 0.15);
+}
+/* map */
+
+.carto--independence-test .land {
+  fill: #10303d;
+  stroke: #1f4a59;
+  stroke-width: 0.5;
+}
+.carto--independence-test .land.eu {
+  fill: #17345e;
+  stroke: #3d63a8;
+}
+.carto--independence-test .land.on {
+  fill: #2a3f4a;
+  stroke: #6f8f99;
+}
+.carto--independence-test .land.zone {
+  fill: rgba(240, 122, 104, 0.18);
+  stroke: #f07a68;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+
+.carto--independence-test .ring {
+  fill: none;
+  stroke: rgba(246, 215, 122, 0.22);
+  stroke-dasharray: 2 6;
+}
+.carto--independence-test .ring-l {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.1em;
+  fill: rgba(246, 215, 122, 0.6);
+  paint-order: stroke;
+  stroke: #061722;
+  stroke-width: 4px;
+}
+.carto--independence-test .route {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.carto--independence-test .flow {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+  animation: carto-flow 1.1s linear infinite;
+}
+@keyframes carto-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.carto--independence-test .site {
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+.carto--independence-test .site .core {
+  fill: #06141d;
+  stroke-width: 2.2;
+}
+.carto--independence-test .site .ic {
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--independence-test .site text {
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.03em;
+  fill: #e4f2f5;
+  paint-order: stroke;
+  stroke: #040c13;
+  stroke-width: 4px;
+  pointer-events: none;
+}
+.carto--independence-test .site text.sub {
+  font: 500 11px var(--sans);
+  letter-spacing: 0;
+  fill: #9fbec6;
+}
+.carto--independence-test .site text.ill {
+  fill: #c99a52;
+}
+.carto--independence-test svg.dim .site:not(.hl) {
+  opacity: 0.25;
+}
+.carto--independence-test .site.hl .core {
+  stroke-width: 3;
+}
+.carto--independence-test .meet-ring {
+  fill: none;
+  stroke: #f07a68;
+  stroke-width: 2.5;
+}
+.carto--independence-test .ping {
+  fill: none;
+  stroke: #f07a68;
+  stroke-width: 2;
+  animation: carto-ping 1.8s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes carto-ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.carto--independence-test .call {
+  font: 800 11px var(--mono);
+  letter-spacing: 0.1em;
+  fill: #f3a99c;
+  paint-order: stroke;
+  stroke: #040c13;
+  stroke-width: 5px;
+  pointer-events: none;
+}
+.carto--independence-test .offline {
+  font: 600 12px var(--sans);
+  fill: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--independence-test .flow,
+  .carto--independence-test .ping {
+    animation: none;
+  }
+}
+.carto--independence-test .box.nd {
+  color: #9fbec6;
+}
+.carto--independence-test .box.nd span {
+  color: #cfe1e6;
+}
+@media (min-width: 701px) {
+  .carto--independence-test .panel {
+    top: 214px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1180px) {
+  .carto--independence-test .title {
+    max-width: calc(100vw - 520px);
+  }
+  .carto--independence-test .verdict {
+    width: min(440px, calc(100vw - 520px));
+  }
+}
+@media (max-width: 700px) {
+  html:has(.carto--independence-test),
+  body:has(.carto--independence-test) {
+    overflow-y: auto;
+    height: auto;
+  }
+  .carto--independence-test .hud.title,
+  .carto--independence-test .hud.ctrl,
+  .carto--independence-test .hud.verdict,
+  .carto--independence-test .hud.layers,
+  .carto--independence-test .hud.data {
+    position: static;
+    margin: 10px 12px;
+    max-width: none;
+    width: auto;
+  }
+  .carto--independence-test .title p {
+    display: block;
+  }
+  .carto--independence-test .title h1 {
+    font-size: 20px;
+  }
+
+  .carto--independence-test .hud.ctrl {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+  .carto--independence-test .ctrl button {
+    flex: none;
+  }
+  .carto--independence-test #stage {
+    position: relative;
+    width: 100%;
+    height: 520px;
+  }
+  .carto--independence-test .site text {
+    font-size: 8.5px;
+  }
+  .carto--independence-test .site text.sub {
+    font-size: 8.5px;
+  }
+  .carto--independence-test .call {
+    font-size: 8.5px;
+  }
+  .carto--independence-test .ring-l {
+    display: none;
+  }
+  .carto--independence-test .zoom {
+    display: none;
+  }
+  .carto--independence-test .data {
+    grid-template-columns: 1fr;
+  }
+  .carto--independence-test .data .msg {
+    grid-column: 1;
+  }
+  .carto--independence-test .hud.data {
+    margin-bottom: 24px;
+  }
+}
+/* ===== The Observatory cockpit's layout, shared by the four blocks: one header (crumb, title, subtitle, block pills),
+   one framed cell holding the figure, and the question card at the top of the cell (question, key figures, key). ===== */
+html:has(.carto--independence-test) {
+  --bg: #061018;
+  --gut: 28px;
+  --cell-top: 128px;
+  --cell-bot: 22px;
+}
+html:has(.carto--independence-test),
+body:has(.carto--independence-test) {
+  background: #061018;
+}
+body:has(.carto--independence-test) {
+  background: radial-gradient(1200px 800px at 50% 58%, rgba(20, 70, 92, 0.32), transparent 70%), #061018;
+}
+.carto--independence-test .top {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 20px var(--gut) 0;
+  pointer-events: none;
+}
+.carto--independence-test .top > * {
+  pointer-events: auto;
+}
+
+.carto--independence-test .crumb2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 10px var(--mono);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #97e0e8;
+}
+.carto--independence-test .crumb2 .tag {
+  padding: 2px 10px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 999px;
+}
+.carto--independence-test .crumb2 .ed {
+  color: #7f9ea8;
+}
+.carto--independence-test .top h1 {
+  margin: 8px 0 0;
+  font: 700 clamp(22px, 2vw, 28.8px)/1.12 var(--sans);
+  letter-spacing: -0.015em;
+  color: #f2fbfd;
+}
+.carto--independence-test .top .sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #b9cdd3;
+}
+.carto--independence-test .nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.carto--independence-test .nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 999px;
+  background: rgba(8, 26, 38, 0.74);
+  font: 700 11px var(--mono);
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #eaf3f4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.carto--independence-test .nav a b {
+  color: #6f8f99;
+}
+.carto--independence-test .nav a:hover {
+  border-color: rgba(151, 224, 232, 0.55);
+  background: rgba(29, 80, 96, 0.5);
+}
+.carto--independence-test .nav a[aria-current='page'] {
+  color: #f6d77a;
+  border-color: rgba(246, 215, 122, 0.6);
+  background: rgba(246, 215, 122, 0.12);
+}
+.carto--independence-test .nav a[aria-current='page'] b {
+  color: #f6d77a;
+}
+.carto--independence-test .cell {
+  position: fixed;
+  z-index: 0;
+  top: var(--cell-top);
+  left: var(--gut);
+  right: var(--gut);
+  bottom: var(--cell-bot);
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 18px;
+  background: rgba(8, 26, 38, 0.38);
+  pointer-events: none;
+}
+.carto--independence-test .vis {
+  clip-path: inset(var(--cell-top) var(--gut) var(--cell-bot) var(--gut) round 18px);
+}
+/* the question card */
+.carto--independence-test .hud.title {
+  top: calc(var(--cell-top) + 18px);
+  left: calc(var(--gut) + 22px);
+  max-width: min(640px, calc(100vw - 720px));
+  pointer-events: none;
+}
+.carto--independence-test .title .ask {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 650 19px/1.3 var(--sans);
+  letter-spacing: -0.005em;
+  color: #f2fbfd;
+}
+.carto--independence-test .qi {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #97e0e8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--independence-test .title .facts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 14px 0 0;
+  pointer-events: auto;
+}
+.carto--independence-test .title .fact {
+  min-width: 0;
+  padding: 0 18px;
+  border: 0;
+  border-left: 1px solid rgba(151, 224, 232, 0.14);
+  border-radius: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+.carto--independence-test .title .fact:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.carto--independence-test .title .fact b {
+  display: block;
+  font: 800 22px/1.15 var(--mono);
+  color: #e4f2f5;
+}
+.carto--independence-test .title .fact span {
+  display: block;
+  margin-top: 2px;
+  font: 400 12px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #abc4cd;
+}
+.carto--independence-test .title .fact.good b {
+  color: #7fe0b0;
+}
+.carto--independence-test .title .fact.bad b {
+  color: #f07a68;
+}
+.carto--independence-test .title .read {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font: 400 12.5px/1.45 var(--sans);
+  letter-spacing: 0;
+  color: #abc4cd;
+}
+.carto--independence-test .title .read .qi {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+@media (min-width: 701px) {
+  .carto--independence-test .ctrl,
+  .carto--independence-test .controls {
+    top: calc(var(--cell-top) + 16px) !important;
+    right: calc(var(--gut) + 16px) !important;
+  }
+  .carto--independence-test .panel {
+    top: calc(var(--ctrl-bot, var(--cell-top)) + 10px) !important;
+    right: var(--gut) !important;
+    bottom: var(--cell-bot) !important;
+    border-radius: 18px;
+  }
+  .carto--independence-test .legend {
+    left: calc(var(--gut) + 14px);
+    bottom: calc(var(--cell-bot) + 14px);
+  }
+}
+@media (max-width: 1180px) and (min-width: 701px) {
+  .carto--independence-test .hud.title {
+    max-width: calc(100vw - 560px);
+  }
+}
+/* phones: a compact header, the block pills on one scrolling row, a narrow gutter */
+@media (max-width: 700px) {
+  html:has(.carto--independence-test) {
+    --gut: 10px;
+    --cell-bot: 10px;
+  }
+  .carto--independence-test .top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px var(--gut) 0;
+  }
+  .carto--independence-test .top h1 {
+    margin-top: 6px;
+    font-size: 18px;
+  }
+  .carto--independence-test .top .sub {
+    display: none;
+  }
+  .carto--independence-test .nav {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .carto--independence-test .nav a {
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .carto--independence-test .hud.title {
+    top: calc(var(--cell-top) + 12px);
+    left: calc(var(--gut) + 12px);
+    right: calc(var(--gut) + 12px);
+    max-width: none;
+  }
+  .carto--independence-test .title .ask {
+    font-size: 16px;
+  }
+  .carto--independence-test .title .read,
+  .carto--independence-test .title .facts {
+    display: none;
+  }
+}
+@media (min-width: 701px) {
+  .carto--independence-test .hud.title {
+    right: calc(var(--gut) + 22px + min(440px, calc(100vw - 640px)) + 24px);
+    max-width: none;
+  }
+  .carto--independence-test .verdict {
+    top: calc(var(--cell-top) + 68px);
+    right: calc(var(--gut) + 16px);
+  }
+  .carto--independence-test .layers,
+  .carto--independence-test .data {
+    left: calc(var(--gut) + 16px);
+    right: calc(var(--gut) + 16px);
+  }
+  .carto--independence-test .data {
+    bottom: calc(var(--cell-bot) + 14px);
+  }
+  .carto--independence-test.panel-open .layers,
+  .carto--independence-test.panel-open .data {
+    right: 412px;
+  }
+  .carto--independence-test .zoom {
+    left: calc(var(--gut) + 16px);
+  }
+}
+@media (max-width: 700px) {
+  .carto--independence-test .hud.top {
+    position: static;
+  }
+  .carto--independence-test .cell {
+    display: none;
+  }
+  .carto--independence-test .vis {
+    clip-path: none;
+  }
+}
+/* the site panel */
+.carto--independence-test .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.carto--independence-test .tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #97e0e8;
+}
+.carto--independence-test .tag.fin {
+  color: #f6d77a;
+  border-color: rgba(246, 215, 122, 0.55);
+}
+.carto--independence-test .tag.red {
+  color: #f3a99c;
+  border-color: rgba(240, 122, 104, 0.6);
+}
+.carto--independence-test .tag.ill {
+  color: #c99a52;
+  border-color: rgba(201, 154, 82, 0.6);
+}
+.carto--independence-test .route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: #9fbec6;
+}
+.carto--independence-test .route b {
+  font: 800 11px var(--mono);
+  margin-right: 2px;
+}
+.carto--independence-test .route i {
+  font-style: normal;
+  color: #6f8f99;
+}
+.carto--independence-test .route .here {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(240, 122, 104, 0.16);
+  color: #fff;
+  font-weight: 650;
+}
+.carto--independence-test .spark {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2px 0 6px;
+}
+.carto--independence-test .spark polyline {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.carto--independence-test .spark .ref {
+  stroke: #f6d77a;
+  stroke-dasharray: 4 3;
+}
+.carto--independence-test .spark .refl {
+  font: 700 9px var(--mono);
+  fill: #f6d77a;
+}
+.carto--independence-test .spark .yl {
+  font: 600 9.5px var(--mono);
+  fill: #9fbec6;
+}
+.carto--independence-test .lay {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: baseline;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(151, 224, 232, 0.18);
+  border-radius: 10px;
+  background: rgba(4, 16, 24, 0.5);
+  text-align: left;
+  cursor: pointer;
+  color: #cfe1e6;
+}
+.carto--independence-test .lay:hover {
+  border-color: rgba(151, 224, 232, 0.6);
+  background: rgba(29, 80, 96, 0.4);
+}
+.carto--independence-test .lay em {
+  font: normal 650 13px var(--sans);
+  color: #eaf3f4;
+}
+.carto--independence-test .lay span {
+  grid-column: 2;
+  font-size: 12px;
+  color: #9fbec6;
+}
+.carto--independence-test .lay.case {
+  grid-template-columns: 1fr;
+  border-color: rgba(240, 122, 104, 0.5);
+}
+.carto--independence-test .lay.case span {
+  grid-column: 1;
+}
+.carto--independence-test .panel strong.bad {
+  color: #f07a68;
+}
+@media (min-width: 701px) {
+  .carto--independence-test.panel-open .verdict {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .carto--independence-test .verdict {
+    transition: opacity 0.25s;
+  }
+}
+
+/* ---- Added in the site, 22 Nov 2026: smaller windows ----
+   Below about 1360 px, or with the side panel open, the layer chips wrapped to three to five rows: the card grew,
+   the globe shrank between the cards, and the card climbed towards the question. The chips now keep one row that
+   scrolls sideways, so the layers card keeps its height and the globe its room. */
+@media (min-width: 701px) and (max-width: 1360px) {
+  .carto--independence-test .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 4px;
+  }
+  .carto--independence-test .chips button {
+    flex: none;
+  }
+}
+@media (min-width: 701px) {
+  .carto--independence-test.panel-open .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 4px;
+  }
+  .carto--independence-test.panel-open .chips button {
+    flex: none;
+  }
+}
+/* From 701 to 1180 px the verdict card is wider (min(440px, 100vw − 520px)) than the room the question card leaves
+   it, so the key ran under the verdict: the question card now stops a step before the verdict card. */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .carto--independence-test .hud.title {
+    right: calc(var(--gut) + 16px + min(440px, calc(100vw - 520px)) + 24px);
+  }
+}
+/* The single row of chips fades at its right edge, so the reader sees it continues. */
+@media (min-width: 701px) and (max-width: 1360px) {
+  .carto--independence-test .chips {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+    padding-right: 48px;
+  }
+}
+@media (min-width: 701px) {
+  .carto--independence-test.panel-open .chips {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+    padding-right: 48px;
+  }
+}
+/* Up to 1180 px with the side panel open, the data card wraps to five lines beside the panel and leaves the globe a
+   thumbnail. It steps aside while the panel is open, as the verdict card already does, and returns when it closes. */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .carto--independence-test.panel-open .hud.data {
+    display: none;
+  }
+}
+/* ---- Added in the site, 22 Nov 2026: one fact per line on the globe's labels (DEC-070), a flag before the country
+   (DEC-071); the path's letter stays beside the site's role. */
+.carto--independence-test .site .path-tag {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.carto--independence-test .site text.place {
+  fill: #cfe1e6;
+  font-weight: 400;
+}
+.carto--independence-test .site .site-flag {
+  pointer-events: none;
+}
+
+/* ---- the game: a scenario played on the globe and told in the panel, beat by beat (25 Nov 2026) */
+/* the button of the case card */
+.carto--independence-test .verdict .play-btn {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(246, 215, 122, 0.55);
+  border-radius: 12px;
+  background: rgba(246, 215, 122, 0.1);
+  color: #f6d77a;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.carto--independence-test .verdict .play-btn:hover {
+  border-color: #f6d77a;
+  background: rgba(246, 215, 122, 0.18);
+}
+.carto--independence-test .verdict .play-btn .carto-ico {
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+}
+.carto--independence-test .verdict .play-btn span {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.carto--independence-test .verdict .play-btn em {
+  font: normal 500 13px/1.35 var(--sans);
+  color: #eaf3f4;
+}
+/* each beat of the panel appears when the globe shows it */
+.carto--independence-test .play-step {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  margin: 14px 0 0;
+  animation: carto-beat 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--at, 0ms);
+}
+@keyframes carto-beat {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.carto--independence-test .play-step > p,
+.carto--independence-test .play-step > h3,
+.carto--independence-test .play-step > button {
+  grid-column: 1 / -1;
+}
+.carto--independence-test .play-step .n {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(240, 122, 104, 0.6);
+  border-radius: 50%;
+  color: #f3a99c;
+  font: 700 11px var(--mono);
+}
+.carto--independence-test .play-step h4 {
+  margin: 3px 0 4px;
+  color: #f6d77a;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.carto--independence-test .play-step p {
+  margin: 0 0 6px;
+}
+.carto--independence-test .play-step .paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.carto--independence-test .play-step .paths span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+.carto--independence-test .play-step .paths .off {
+  border-color: rgba(240, 122, 104, 0.6);
+  color: #f3a99c;
+}
+.carto--independence-test .play-step .paths .on {
+  border-color: rgba(127, 224, 176, 0.6);
+  color: #b9efd3;
+}
+.carto--independence-test .play-step .paths b {
+  font: 800 11px var(--mono);
+}
+.carto--independence-test .play-actions {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+.carto--independence-test .lay.play {
+  grid-template-columns: 1fr;
+}
+.carto--independence-test .lay.play span {
+  grid-column: 1;
+}
+.carto--independence-test .lay.play em {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.carto--independence-test .lay.play.next {
+  border-color: rgba(246, 215, 122, 0.55);
+}
+/* on the globe: a reached route turns red and dashed, its flow stops; a struck site rings red; Europe's outcome */
+.carto--independence-test .route.cut {
+  stroke-dasharray: 6 6;
+  opacity: 0.9;
+  transition: stroke 0.4s ease;
+}
+.carto--independence-test .site.hit .core {
+  stroke: #f07a68;
+  stroke-width: 3;
+}
+.carto--independence-test .site.hit .ic {
+  stroke: #f07a68;
+}
+.carto--independence-test .shock {
+  fill: none;
+  stroke: #f07a68;
+  stroke-width: 2.5;
+  animation: carto-shock 1.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes carto-shock {
+  0% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+.carto--independence-test .call.ok {
+  fill: #9eeac4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--independence-test .play-step,
+  .carto--independence-test .shock {
+    animation: none;
+  }
+}
+
+/* ---- Lightness (DEC-108): names in sentence case, mono capitals for micro-labels only, a layer's status as a
+   coloured dot, the case card and the data card on fewer lines; the layer chips wrap instead of scrolling sideways */
+.carto--independence-test .seg button {
+  font: 600 12px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.carto--independence-test .verdict .v {
+  gap: 6px;
+  margin-top: 0;
+}
+.carto--independence-test .verdict .vt {
+  font: 650 15px/1.3 var(--sans);
+  color: #f2fbfd;
+  cursor: help;
+}
+.carto--independence-test .verdict .vk {
+  margin-right: 6px;
+  font: 600 13px var(--sans);
+}
+.carto--independence-test .verdict .vk.yes {
+  color: #7fe0b0;
+}
+.carto--independence-test .verdict .vk.no {
+  color: #f07a68;
+}
+.carto--independence-test .layers .hd {
+  align-items: center;
+  font: 500 12px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #b9cdd3;
+}
+.carto--independence-test .layers .dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: #8fa9b1;
+  letter-spacing: 0;
+}
+.carto--independence-test .layers .dots > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.carto--independence-test .layers .dots .own {
+  color: #f6d77a;
+}
+.carto--independence-test .dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.carto--independence-test .dot.meet {
+  background: #f07a68;
+}
+.carto--independence-test .dot.apart {
+  background: #7fe0b0;
+}
+.carto--independence-test .dot.unknown {
+  border: 1.5px solid rgba(159, 190, 198, 0.7);
+}
+.carto--independence-test .chips {
+  margin-top: 10px;
+}
+.carto--independence-test .chips button {
+  gap: 8px;
+  padding: 6px 12px;
+  font: 500 12.5px var(--sans);
+  letter-spacing: 0;
+  color: #d9eef1;
+}
+@media (min-width: 701px) {
+  .carto--independence-test .chips,
+  .carto--independence-test.panel-open .chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+  .carto--independence-test .chips button,
+  .carto--independence-test.panel-open .chips button {
+    flex: 0 1 auto;
+  }
+}
+.carto--independence-test .data {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 16px;
+}
+.carto--independence-test .data .k {
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.1em;
+}
+.carto--independence-test .data .rows {
+  font-size: 13px;
+  cursor: help;
+}
+.carto--independence-test .data .more {
+  color: #97e0e8;
+  font: 600 12px var(--sans);
+  white-space: nowrap;
+}
+.carto--independence-test .site text {
+  font: 600 11.5px var(--sans);
+  letter-spacing: 0;
+}
+@media (max-width: 700px) {
+  .carto--independence-test .data {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* on a phone the four cases wrap onto two lines instead of scrolling sideways (DEC-108) */
+@media (max-width: 700px) {
+  .carto--independence-test #examples {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .carto--independence-test #examples button {
+    flex: 0 1 auto;
+  }
+}
+
+/* ---- each beat of a scenario is a button: a tap turns the globe to its place and rings it in gold (25 Nov) */
+.carto--independence-test .play-step[data-beat] {
+  margin-left: -8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.carto--independence-test .play-step[data-beat]:hover,
+.carto--independence-test .play-step[data-beat]:focus-visible {
+  border-color: rgba(151, 224, 232, 0.35);
+  background: rgba(29, 80, 96, 0.25);
+  outline: none;
+}
+.carto--independence-test .play-step.is-focus {
+  border-color: rgba(246, 215, 122, 0.55);
+  background: rgba(246, 215, 122, 0.06);
+}
+.carto--independence-test .play-step.is-focus .n {
+  border-color: #f6d77a;
+  color: #f6d77a;
+}
+.carto--independence-test .focus-ring {
+  fill: none;
+  stroke: #f6d77a;
+  stroke-width: 2;
+}
+/* the limit of an independent path, said on the card itself (the Lynas case: up to the separated rare earths) */
+.carto--independence-test .verdict .vsmall {
+  color: #f1d36b;
+  font-size: 12.5px;
+}
+
+/* ---- the layers fold as the question card (Stéphane, 28 Nov): folded at first, the arrow at the right of the head */
+.carto--independence-test .layers .layers__toggle {
+  flex: none;
+}
+.carto--independence-test .layers__fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--carto-fold, 0.38s) var(--carto-ease, ease),
+    opacity 0.22s ease,
+    visibility 0s linear var(--carto-fold, 0.38s);
+}
+.carto--independence-test .layers.is-open .layers__fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--carto-fold, 0.38s) var(--carto-ease, ease),
+    opacity 0.3s ease 0.06s,
+    visibility 0s;
+}
+.carto--independence-test .layers__fold > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--independence-test .layers__fold,
+  .carto--independence-test .layers.is-open .layers__fold {
+    transition: none;
+  }
+}
+
+/* the path that goes on, on its own beat: drawn wider, still in its own colour (28 Nov) */
+.carto--independence-test .route.lead {
+  stroke-width: 4.4;
+  opacity: 0.95;
+  transition:
+    stroke-width 0.4s ease,
+    opacity 0.4s ease;
+}

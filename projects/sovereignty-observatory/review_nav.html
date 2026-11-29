@@ -1,0 +1,258 @@
+<style>
+/* HTML export only. A formula that MathJax breaks over two lines inside a table cell is given a huge width,
+   which squeezes the other columns. These rules keep such a formula at its natural size, on one line. */
+.jp-RenderedHTMLCommon td .mjx-full-width, .rendered_html td .mjx-full-width { width: auto !important; display: inline-block !important; }
+.jp-RenderedHTMLCommon td .mjx-block, .rendered_html td .mjx-block { display: inline !important; }
+/* HTML export only. Navigation band on the left edge of the page.
+   At rest: a thin band, one small mark per section. With the cursor on it: the list of parts and sections opens,
+   and the subsections of the section under the cursor appear below its title, over the lines that follow. */
+#section-nav { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 1001; padding: 8px 4px;
+  border: 1px solid #d0d7de; border-left: none; border-radius: 0 10px 10px 0; background-color: white; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+#section-nav a { display: flex; align-items: center; margin: 3px 0; padding: 0; text-decoration: none; color: #24292f; font-size: 13px; line-height: normal; white-space: nowrap; }
+#section-nav .nav-number { flex: none; width: 8px; height: 5px; border-radius: 3px; font-size: 0; background-color: rgba(31, 119, 180, 0.3); color: #1f77b4; text-align: center; font-weight: 700; }
+#section-nav a.nav-part .nav-number { background-color: #1a7f64; color: white; }
+#section-nav a.current .nav-number { background-color: #1f77b4; color: white; width: 14px; }
+#section-nav .nav-label { display: none; margin: 0 8px; }
+#section-nav a.nav-part .nav-label { color: #1a7f64; font-weight: 700; }
+#section-nav a.current .nav-label { font-weight: 700; }
+#section-nav.open { padding: 6px; max-height: calc(100vh - 16px); }
+#section-nav.open a { margin: 0; padding: 2px 4px; border-radius: 8px; }
+#section-nav.open a:hover, #section-nav.open a.active { background-color: rgba(31, 119, 180, 0.12); }
+#section-nav.open .nav-number { width: 24px; height: 24px; line-height: 24px; border-radius: 12px; font-size: 12px; background-color: rgba(31, 119, 180, 0.12); }
+#section-nav.open a.nav-part .nav-number { border-radius: 6px; font-size: 11px; background-color: #1a7f64; }
+#section-nav.open a.current .nav-number { width: 24px; background-color: #1f77b4; }
+#section-nav.open .nav-label { display: inline; }
+#section-nav.open .nav-more { margin-left: auto; padding-left: 10px; color: #8c959f; }
+#section-nav .nav-more { display: none; }
+#section-nav.open .nav-more { display: inline; }
+#section-nav.open a.nav-part, #section-nav.open a.nav-last { margin-top: 6px; border-top: 1px solid #d0d7de; border-radius: 0; padding-top: 6px; }
+#section-nav .nav-subs { display: none; }
+#section-nav .nav-group { position: relative; }
+#section-nav.open .nav-subs.shown { display: block; position: absolute; left: 30px; top: 100%; z-index: 5; min-width: calc(100% - 36px); padding: 4px;
+  border: 1px solid #d0d7de; border-left: 3px solid #1f77b4; border-radius: 8px; background-color: white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+#section-nav.open .nav-subs.shown.up { top: auto; bottom: 100%; }
+#section-nav.open .nav-subs a { padding: 3px 8px; font-size: 12.5px; }
+/* HTML export only. The export packs list items tightly: these rules put space between the bullets and between the lines. */
+.jp-RenderedHTMLCommon li, .rendered_html li { margin-top: 8px; margin-bottom: 8px; line-height: 1.65; }
+.jp-RenderedHTMLCommon li > ul, .jp-RenderedHTMLCommon li > ol, .rendered_html li > ul, .rendered_html li > ol { margin-top: 6px; margin-bottom: 10px; }
+.jp-RenderedHTMLCommon li li, .rendered_html li li { margin-top: 4px; margin-bottom: 4px; }
+.jp-RenderedHTMLCommon p, .rendered_html p { line-height: 1.65; margin-top: 12px; margin-bottom: 12px; }
+</style>
+
+<button id="toggle-code" style="display: none; position: fixed; top: 12px; right: 16px; z-index: 1000; padding: 6px 14px; border: none; border-radius: 6px; background-color: #8250df; color: white; font-weight: 600; cursor: pointer;">🙈 Hide the code</button>
+<script>
+// HTML export only: a button that hides or shows every code block, leaving the text, tables and figures.
+// It stays invisible inside the notebook editor, where scripts do not run.
+(function () {
+  var button = document.getElementById("toggle-code");
+  if (!button) { return; }
+  var hidden = false;
+  button.style.display = "inline-block";
+  button.onclick = function () {
+    hidden = !hidden;
+    document.querySelectorAll(".jp-CodeCell .jp-Cell-inputWrapper, div.code_cell div.input").forEach(function (block) {
+      block.style.display = hidden ? "none" : "";
+    });
+    button.textContent = hidden ? "👁️ Show the code" : "🙈 Hide the code";
+  };
+})();
+</script>
+
+<button id="toggle-sections" style="display: none; position: fixed; top: 48px; right: 16px; z-index: 1000; padding: 6px 14px; border: none; border-radius: 6px; background-color: #1f77b4; color: white; font-weight: 600; cursor: pointer;">📕 Collapse all sections</button>
+<script>
+// HTML export only: each section can be collapsed or expanded by clicking its title band.
+// A button collapses or expands all the sections at once. A link to a collapsed section opens it first.
+function setUpSections() {
+  var cells = Array.prototype.slice.call(document.querySelectorAll(".jp-Cell, div.cell"));
+  var sections = [];
+  cells.forEach(function (cell, index) {
+    var anchor = cell.querySelector('a[id^="section-"]');
+    var title = cell.querySelector("h2");
+    if (anchor && title) { sections.push({ start: index, cell: cell, title: title, open: true }); }
+  });
+  if (!sections.length) { return; }
+
+  function setOpen(section, open) {
+    section.open = open;
+    section.inside.forEach(function (block) { block.style.display = open ? "" : "none"; });
+    for (var i = section.start + 1; i < section.end; i++) { cells[i].style.display = open ? "" : "none"; }
+    section.arrow.textContent = open ? "▾ " : "▸ ";
+    if (open) { window.dispatchEvent(new Event("resize")); }      // lets the figures redraw at the right size
+  }
+
+  sections.forEach(function (section, k) {
+    section.end = k + 1 < sections.length ? sections[k + 1].start : cells.length;
+    var band = section.title.parentElement;
+    // blocks of the introduction that follow the title band, inside the same cell
+    section.inside = [];
+    var next = band.nextElementSibling;
+    while (next) { section.inside.push(next); next = next.nextElementSibling; }
+    section.arrow = document.createElement("span");
+    section.arrow.textContent = "▾ ";
+    section.title.insertBefore(section.arrow, section.title.firstChild);
+    band.style.cursor = "pointer";
+    band.title = "Click to collapse or expand this section";
+    band.addEventListener("click", function () { setOpen(section, !section.open); });
+  });
+
+  // a link that points inside a collapsed section opens that section first
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link) { return; }
+    var target = document.getElementById(link.getAttribute("href").slice(1));
+    var cell = target ? target.closest(".jp-Cell, div.cell") : null;
+    var index = cells.indexOf(cell);
+    sections.forEach(function (section) {
+      if (index >= section.start && index < section.end && !section.open) { setOpen(section, true); }
+    });
+  }, true);
+
+  var button = document.getElementById("toggle-sections");
+  if (button) {
+    var allOpen = true;
+    button.style.display = "inline-block";
+    button.onclick = function () {
+      allOpen = !allOpen;
+      sections.forEach(function (section) { setOpen(section, allOpen); });
+      button.textContent = allOpen ? "📕 Collapse all sections" : "📖 Expand all sections";
+    };
+  }
+}
+// this script sits at the top of the page: wait until the whole page is loaded before looking for the sections
+if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", setUpSections); } else { setUpSections(); }
+</script>
+
+<nav id="section-nav" style="display: none;"></nav>
+<script>
+// HTML export only: a navigation band that stays on the left edge of the page.
+// At rest it is a thin band with one mark per section (the section being read is the longer, darker mark).
+// With the cursor on it, it opens: parts and sections are listed, and the subsections of the section under the cursor
+// appear below its title.
+function setUpNavigation() {
+  var rail = document.getElementById("section-nav");
+  var links = document.querySelectorAll('a[href^="#section-"]');
+  var entries = [{ id: "", number: "⬆", label: "Top of the page", subs: [] }];
+  var seen = {};
+  Array.prototype.forEach.call(links, function (link) {
+    var id = link.getAttribute("href").slice(1);
+    var text = link.textContent.trim();
+    var match = text.match(/^(\S+)\s+(\d+)\.\s+(.*)$/);            // "emoji N. Title"
+    if (seen[id] || !document.getElementById(id)) { return; }
+    if (!match && id !== "section-next") { return; }                  // keeps only the lines of the table of contents
+    seen[id] = true;
+    var entry = match ? { id: id, number: match[2], label: match[1] + " " + match[3] } : { id: id, number: "➜", label: text };
+    // subsections of this section: the anchors "sub-N-M" and "conclusion-N", with the title found in the same cell
+    entry.subs = [];
+    if (match) {
+      var anchors = document.querySelectorAll('a[id^="sub-' + match[2] + '-"], a[id="conclusion-' + match[2] + '"]');
+      Array.prototype.forEach.call(anchors, function (anchor) {
+        var cell = anchor.closest(".jp-Cell, div.cell");
+        var title = cell ? cell.querySelector("h3") : null;
+        if (title) { entry.subs.push({ id: anchor.id, label: title.textContent.replace("¶", "").trim() }); }
+      });
+    }
+    entries.push(entry);
+  });
+  if (!rail || entries.length < 2) { return; }
+  function row(number, label, href) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.innerHTML = '<span class="nav-number"></span><span class="nav-label"></span>';
+    a.firstChild.textContent = number;
+    a.lastChild.textContent = label;
+    rail.appendChild(a);
+    return a;
+  }
+  var part = "";
+  var closing = null;
+  var waiting = null;
+  var shown = null;
+  // The subsections of a section are listed just below its title, only while the cursor is on that section.
+  // The list is drawn over the lines that follow, so nothing moves in the panel and it stays centred.
+  function showSubs(entry) {
+    if (shown === entry) { return; }
+    hideSubs();
+    shown = entry;
+    entry.link.classList.add("active");
+    entry.list.classList.remove("up");
+    entry.list.classList.add("shown");
+    // not enough room below (bottom of the window): the list is drawn above the title instead
+    if (entry.list.getBoundingClientRect().bottom > window.innerHeight - 8) { entry.list.classList.add("up"); }
+  }
+  function hideSubs() {
+    if (!shown) { return; }
+    shown.list.classList.remove("shown");
+    shown.link.classList.remove("active");
+    shown = null;
+  }
+  function open() {
+    clearTimeout(closing);
+    rail.classList.add("open");
+    // a window too small for the whole panel: the panel scrolls
+    rail.style.overflowY = rail.offsetHeight > window.innerHeight - 16 ? "auto" : "";
+  }
+  function shut() {
+    clearTimeout(waiting);
+    hideSubs();
+    rail.classList.remove("open");
+    rail.style.overflowY = "";
+  }
+  function close() { closing = setTimeout(shut, 250); }
+  entries.forEach(function (entry) {
+    // first section of a part: a header line is added above it (read from the green Part block of the section)
+    var anchor = entry.id ? document.getElementById(entry.id) : null;
+    var cell = anchor ? anchor.closest(".jp-Cell, div.cell") : null;
+    var block = cell ? cell.querySelector(".part-block") : null;
+    var found = block ? [null, block.dataset.part, block.dataset.title] : null;
+    if (found && found[1] !== part) {
+      part = found[1];
+      var header = row("P" + part, "Part " + part + " · " + found[2], "#" + entry.id);
+      header.className = "nav-part";
+    }
+    entry.link = row(entry.number, entry.label, "#" + entry.id);
+    if (entry.id === "section-next") { entry.link.className = "nav-last"; }
+    if (!entry.id) { entry.link.addEventListener("click", function (event) { event.preventDefault(); window.scrollTo(0, 0); }); }
+    if (entry.subs.length) {
+      var more = document.createElement("span");
+      more.className = "nav-more";
+      more.textContent = "▾";
+      entry.link.appendChild(more);
+      // the list of subsections, placed just below the title of the section and hidden until the cursor is on it
+      entry.list = document.createElement("div");
+      entry.list.className = "nav-subs";
+      entry.subs.forEach(function (sub) {
+        var a = document.createElement("a");
+        a.href = "#" + sub.id;
+        a.textContent = sub.label;
+        a.addEventListener("click", shut);
+        entry.list.appendChild(a);
+      });
+      // the title and its list are put in one block: the list is shown while the cursor is inside this block
+      var group = document.createElement("div");
+      rail.appendChild(group);
+      group.appendChild(entry.link);
+      group.appendChild(entry.list);
+      // the cursor must stay a short moment on the title: sweeping over the list does not open every section
+      entry.link.addEventListener("mouseenter", function () { clearTimeout(waiting); waiting = setTimeout(function () { showSubs(entry); }, 150); });
+      entry.link.addEventListener("mouseleave", function () { clearTimeout(waiting); });
+      group.className = "nav-group";
+      group.addEventListener("mouseleave", function () { if (shown === entry) { hideSubs(); } });
+    }
+  });
+  rail.style.display = "block";
+  rail.addEventListener("mouseenter", open);
+  rail.addEventListener("mouseleave", close);
+  // highlight the section currently at the top of the window
+  function highlight() {
+    var current = entries[0];
+    entries.forEach(function (entry) {
+      var target = entry.id ? document.getElementById(entry.id) : null;
+      if (target && target.getBoundingClientRect().top <= 100) { current = entry; }
+    });
+    entries.forEach(function (entry) { entry.link.classList.toggle("current", entry === current); });
+  }
+  window.addEventListener("scroll", highlight, true);
+  highlight();
+}
+if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", setUpNavigation); } else { setUpNavigation(); }
+</script>

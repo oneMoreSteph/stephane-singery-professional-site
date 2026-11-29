@@ -19,3 +19,9 @@ projects/nyc-taxi/DataViz_SINGERY_2026_BDML2.ipynb
 **/.venv/
 **/__pycache__/
 **/.cache/
+# Sovereignty Observatory: data, reports and the notebook's export snippet are written by the Python pipeline
+projects/sovereignty-observatory/data/
+projects/sovereignty-observatory/reports/
+projects/sovereignty-observatory/review_nav.html
+# What if's member-state data, written by scripts/build-what-if-data.mjs
+app/sections/courses/cartography/what-if/members.json

@@ -22,3 +22,6 @@ lighthouse-report/
 **/__pycache__/
 **/.cache/
 projects/nyc-taxi/reports/verification.log
+
+# Sovereignty Observatory raw downloads: rebuilt by fetch_data.py (DEC-023)
+projects/sovereignty-observatory/data/raw/

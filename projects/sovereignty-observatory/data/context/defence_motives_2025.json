@@ -1,0 +1,195 @@
+{
+  "status": "DRAFT · to validate by Stéphane",
+  "retrieved": "2026-11-22",
+  "about": "Why each member state invests its 2025 defence investment share: context from the news, not data (DEC-073).",
+  "member_states": {
+    "AT": {
+      "why": "Citing growing geopolitical challenges and decades of underfunding, neutral Austria raised its 2025 military budget to €4.39 billion under the Aufbauplan 2032+, buying Leonardo helicopters and Pandur Evolution vehicles and staying in Sky Shield.",
+      "sources": [
+        { "title": "Doppelbudget 2025/26: Nationalrat berät steigende Verteidigungsausgaben", "publisher": "Parlament Österreich (Parlamentskorrespondenz Nr. 564)", "date": "2025-06-18", "url": "https://www.parlament.gv.at/aktuelles/pk/jahr_2025/pk0564" },
+        { "title": "Austria sticks to Euro Sky Shield under moderate coalition government", "publisher": "Defense News", "date": "2025-02-28", "url": "https://www.defensenews.com/global/europe/2025/02/28/austria-sticks-to-euro-sky-shield-under-moderate-coalition-government/" }
+      ]
+    },
+    "BE": {
+      "why": "Long among NATO’s lowest spenders, Belgium reached 2% of GDP in 2025 under US pressure and the Russian threat; its Strategic Vision 2025 plans more F-35s, NASAMS air defence and 29,000 military personnel by 2029.",
+      "sources": [
+        { "title": "Belgium to add F-35s, spend billions on anti-air in defense catch-up", "publisher": "Defense News", "date": "2025-07-21", "url": "https://www.defensenews.com/global/europe/2025/07/21/belgium-to-add-f-35s-spend-billions-on-anti-air-in-defense-catch-up/" },
+        { "title": "Belgium meets 2% NATO target for defence spending this year", "publisher": "The Brussels Times", "date": "2025-08-28", "url": "https://www.brusselstimes.com/1721072/belgium-meets-2-nato-target-for-defence-spending-this-year" }
+      ]
+    },
+    "BG": {
+      "why": "After about 30 years of chronic underfunding, Bulgaria’s main 2025 programmes were US-made: the first eight F-16 Block 70 jets, delivered in 2025, and 183 Stryker combat vehicles due mostly in 2026–27.",
+      "sources": [
+        { "title": "From F-16s to Legislative Reforms: Bulgaria’s Armed Forces in 2025", "publisher": "Novinite (Sofia News Agency), from BTA", "date": "2025-12-30", "url": "https://m.novinite.com/view_news.php?id=236165" },
+        { "title": "Chronic Underfunding of Armed Forces Won’t Be Eliminated even with 2.5% Defence Spending - Report", "publisher": "BTA (Bulgarian News Agency)", "date": "2025-04-11", "url": "https://www.bta.bg/en/news/870078-chronic-underfunding-of-armed-forces-won-t-be-eliminated-even-with-2-5-defence-" }
+      ]
+    },
+    "CY": {
+      "why": "Cyprus funds a deterrent against growing threats, particularly from Turkey, turning from Russian to Western and Israeli arms: Barak MX air defence, H145M helicopters replacing Mi-35Ps, and EU SAFE loans.",
+      "sources": [
+        { "title": "What are Cyprus’ defence funds being spent on?", "publisher": "Cyprus Mail", "date": "2025-10-12", "url": "https://cyprus-mail.com/2025/10/12/what-are-cyprus-defence-funds-being-spent-on" },
+        { "title": "Cyprus Boosts Defence Spending, Seeks Closer Ties with US and EU Allies", "publisher": "Politis", "date": "2025-10-06", "url": "https://en.politis.com.cy/economy/960759/cyprus-boosts-defence-spending-seeks-closer-ties-with-us-and-eu-allies" }
+      ]
+    },
+    "CZ": {
+      "why": "Czechia met NATO’s 2% of GDP in 2024 for the first time in 20 years, now a legal minimum, and is replacing equipment sent to Ukraine: 44 Leopard 2A8 tanks, 24 F-35s, 246 CV90s.",
+      "sources": [
+        { "title": "Czech Republic approves €1.4bn purchase of 44 Leopard tanks from Germany", "publisher": "Euronews (AP)", "date": "2025-09-03", "url": "https://www.euronews.com/2025/09/03/czech-republic-approves-14bn-purchase-of-44-leopard-tanks-from-germany" },
+        { "title": "In the Czech Republic, defense spending reached 2% of GDP", "publisher": "Militarnyi", "date": "2025-01-08", "url": "https://militarnyi.com/en/news/in-the-czech-republic-defense-spending-reached-2-of-gdp/" }
+      ]
+    },
+    "DE": {
+      "why": "Citing Russian aggression and the US turning away from Ukraine, Germany exempted defence above 1% of GDP from its debt brake in 2025; its €100bn special fund, set up in 2022, finances modernisation until about 2027.",
+      "sources": [
+        { "title": "Germany parties agree plan for spending boost, debt brake overhaul", "publisher": "Al Jazeera", "date": "2025-03-14", "url": "https://www.aljazeera.com/news/2025/3/14/germany-parties-agree-plan-for-spending-boost-debt-brake-overhaul" },
+        { "title": "Agency on credit: Germany releases the debt brake", "publisher": "OSW Centre for Eastern Studies", "date": "2025-04-11", "url": "https://www.osw.waw.pl/en/publikacje/osw-commentary/2025-04-11/agency-credit-germany-releases-debt-brake" }
+      ]
+    },
+    "DK": {
+      "why": "Warned by its intelligence service that Russia could be ready to wage war on NATO countries within two years, Denmark added a 50 billion DKK Acceleration Fund for 2025–26 to buy critical capabilities fast.",
+      "sources": [
+        { "title": "Agreement putting Denmark at more than 3 pct. of GDP allocated for defence in 2025 and 2026", "publisher": "Danish Ministry of Defence", "date": "2025-02-22", "url": "https://www.fmn.dk/en/news/2025/agreement-putting-denmark-at-more-than-3-pct.-of-gdp-allocated-for-defence-in-2025-and-2026" },
+        { "title": "Government proposes 50 billion DKK package to accelerate the build-up of the Danish Defence", "publisher": "Danish Ministry of Defence", "date": "2025-02-19", "url": "https://www.fmn.dk/en/news/2025/government-proposes-50-billion-dkk-package-to-accelerate-the-build-up-of-the-danish-defence/" }
+      ]
+    },
+    "EE": {
+      "why": "Citing Russia’s war on Ukraine and its military build-up, Estonia plans 5.4% of GDP on average to 2029 to meet NATO capability targets, with ammunition, air defence and HIMARS among its priorities.",
+      "sources": [
+        { "title": "Estonian government approves additional funding to raise defence spending to 5.4% of GDP", "publisher": "Euronews", "date": "2025-04-26", "url": "https://www.euronews.com/2025/04/26/estonian-government-approves-additional-funding-to-raise-defence-spending-to-54-of-gdp" },
+        { "title": "Estonia approves $3.2B defense spending spike, locks in 5.4 percent GDP target", "publisher": "Breaking Defense", "date": "2025-04-25", "url": "https://breakingdefense.com/2025/04/estonia-approves-3-2b-defense-spending-spike-locks-in-5-4-percent-gdp-target/" }
+      ]
+    },
+    "ES": {
+      "why": "To reach NATO’s 2% of GDP in 2025 instead of 2029, citing Russia and hybrid threats, Spain added €10.471 billion; under a fifth buys traditional arms, the rest pay, telecoms, cyber and dual-use equipment.",
+      "sources": [
+        { "title": "Press conference by the President of the Government of Spain after the Council of Ministers", "publisher": "La Moncloa (Government of Spain)", "date": "2025-04-22", "url": "https://www.lamoncloa.gob.es/lang/en/presidente/intervenciones/Paginas/2025/20250422-council-press-conference-speech.aspx" },
+        { "title": "Sánchez announces another 10.471 billion to meet the 2% defense goal this year", "publisher": "Ara", "date": "2025-04-22", "url": "https://en.ara.cat/politics/sanchez-approves-the-investment-plan-to-meet-this-year-s-2-defense-goal_1_5354479.html" }
+      ]
+    },
+    "FI": {
+      "why": "Finland’s 2025 budget, about 2.5% of GDP, builds capabilities as a new NATO member: €1.9 billion goes to the F-35A fighters ordered in 2021, plus €1.5 billion for other defence materiel.",
+      "sources": [
+        { "title": "Defence budget emphasises defence capabilities and NATO membership", "publisher": "Finnish Government (Ministry of Defence)", "date": "2024-12-19", "url": "https://valtioneuvosto.fi/en/-/236553176/defence-budget-emphasises-defence-capabilities-and-nato-membership" },
+        { "title": "Finland allocates EUR 1.9 billion for F-35A fighters in 2025 defence budget", "publisher": "Defence Industry Europe", "date": "2024-12-27", "url": "https://defence-industry.eu/finland-allocates-eur-1-9-billion-for-f-35a-fighters-in-2025-defence-budget/" }
+      ]
+    },
+    "FR": {
+      "why": "In year two of its 2024–2030 programming law, France raised its 2025 defence budget to €50.5 billion to repair decades of cuts as high-intensity war returns to Europe, with €20.2 billion of orders.",
+      "sources": [
+        { "title": "Projet de loi de finances 2025 : le budget des armées conforme à la loi de programmation militaire 2024-2030", "publisher": "Ministère des Armées et des Anciens combattants", "date": "2024-10-15", "url": "https://www.defense.gouv.fr/sites/default/files/ministere-armees/Communiqu%C3%A9_Projet%20de%20loi%20de%20finance%202025%20le%20budget%20des%20arm%C3%A9es%20conforme%20%C3%A0%20la%20loi%20de%20programmation%20militaire%202024-2030.pdf" },
+        { "title": "Projet de loi de finances des Armées 2025 – LPM année 2", "publisher": "Ministère des Armées et des Anciens combattants", "date": null, "url": "https://www.defense.gouv.fr/ministere/politique-defense/loi-programmation-militaire-2024-2030/projet-loi-finances-armees-2025-lpm-annee-2" }
+      ]
+    },
+    "GR": {
+      "why": "Facing rival Turkey, Russia’s war and doubts over US commitment to NATO, Greece spends about 3% of GDP and launched a €25 billion, 12-year plan built around the Achilles Shield air defence and F-35s.",
+      "sources": [
+        { "title": "Greece launches ‘drastic’ rearmament programme to the tune of $27bn", "publisher": "Al Jazeera", "date": "2025-04-03", "url": "https://www.aljazeera.com/news/2025/4/3/greece-launches-drastic-rearmament-programme-to-the-tune-of-27bn" },
+        { "title": "Greece to spend more than €25bn in arms procurements by 2036", "publisher": "Cyprus Mail (Reuters)", "date": "2025-03-12", "url": "https://cyprus-mail.com/2025/03/12/greece-to-spend-more-than-e25bn-in-arms-procurements-by-2036" }
+      ]
+    },
+    "HR": {
+      "why": "Croatia received its last Rafale jets and first Bradley vehicles in 2025, reinstated military service and, citing its NATO Hague goals, approved €1.9 billion, mostly EU SAFE loans, for Leopard 2A8 tanks and Caesar howitzers.",
+      "sources": [
+        { "title": "Defense in 2025 - introduction of military service, new weapons and a ceremonial parade", "publisher": "HRT (Croatian Radiotelevision), Glas Hrvatske", "date": "2025-12-30", "url": "https://glashrvatske.hrt.hr/en/domestic/defense-in-2025-introduction-of-military-service-new-weapons-and-a-ceremonial-parade-12498573" },
+        { "title": "Government greenlights the procurement of 1.9 billion euros of military hardware", "publisher": "HRT (Croatian Radiotelevision), Glas Hrvatske", "date": "2025-12-04", "url": "https://glashrvatske.hrt.hr/en/politics/government-greenlights-the-procurement-of-19-billion-euros-of-military-hardware-12458993" }
+      ]
+    },
+    "HU": {
+      "why": "Under the Zrínyi Defence and Military Development Program, Hungary keeps defence at 2% of GDP to build forces ‘decisive in Central Europe’, buying Leopard 2A7HU tanks, Lynx KF41 vehicles and H225M helicopters.",
+      "sources": [
+        { "title": "The Defence Budget Still Guarantees Hungary’s Security and Armed Forces Development", "publisher": "Hungarian Ministry of Defence (defence.hu)", "date": "2024-11-19", "url": "https://defence.hu/news/the-defence-budget-still-guarantees-hungary-s-security-and-armed-forces-development.html" },
+        { "title": "Results of the Armed Forces Development Were Visible in 2025", "publisher": "Hungarian Ministry of Defence (defence.hu)", "date": "2026-01-08", "url": "https://defence.hu/news/results-of-the-armed-forces-development-were-visible-in-2025.html" }
+      ]
+    },
+    "IE": {
+      "why": "Neutral Ireland spends about 0.2% of GDP, the EU’s lowest; with war in Europe and undersea infrastructure to protect, the government pledged to invest more in personnel and capabilities, from armoured vehicles to a larger navy.",
+      "sources": [
+        { "title": "Minister for Defence admits Ireland is ‘lagging behind’ in terms of military spending", "publisher": "The Irish Times", "date": "2025-03-28", "url": "https://www.irishtimes.com/politics/2025/03/28/minister-for-defence-admits-ireland-is-a-laggard-in-terms-of-military-spending" },
+        { "title": "Ireland ‘languishing’ at bottom of EU defence spending table as budget stuck at 0.2% of GDP", "publisher": "Irish Examiner", "date": "2026-04-27", "url": "https://www.irishexaminer.com/news/arid-41834261.html" }
+      ]
+    },
+    "IT": {
+      "why": "Italy reached NATO’s 2% of GDP in 2025 mainly through accounting changes, counting items such as military pensions; the government says it seeks the capabilities NATO asks for, the opposition calls it accounting.",
+      "sources": [
+        { "title": "Italy says to meet NATO spending goal this year by accounting changes", "publisher": "Dunya News (Reuters)", "date": "2025-04-17", "url": "https://dunyanews.tv/en/World/879166-italy-says-to-meet-nato-spending-goal-this-year-by-accounting-changes" },
+        { "title": "Crosetto-Tajani: Italy hits 2% of GDP for Nato. The opposition: “Did we get there overnight?”", "publisher": "Il Sole 24 Ore", "date": "2025-05-15", "url": "https://en.ilsole24ore.com/art/crosetto-tajani-italy-centres-2-per-cent-born-doubts-of-the-opposition-we-got-there-one-night-AHqk1Cm" }
+      ]
+    },
+    "LT": {
+      "why": "After Russia’s invasion of Ukraine, Lithuania raised defence to about 4% of GDP in 2025 to build a division able to deter aggression, buying 44 Leopard 2A8 tanks, CV90 vehicles and NASAMS air defence.",
+      "sources": [
+        { "title": "Lithuania buys more weapons, beckons their makers to invest locally", "publisher": "Defense News", "date": "2025-03-31", "url": "https://www.defensenews.com/global/europe/2025/03/31/lithuania-buys-more-weapons-beckons-their-makers-to-invest-locally/" },
+        { "title": "Lithuanian govt allocates €461m for advance payment on German tanks", "publisher": "LRT (Lithuanian National Radio and Television)", "date": "2025-08-13", "url": "https://www.lrt.lt/en/news-in-english/19/2642601/lithuanian-govt-allocates-eur461m-for-advance-payment-on-german-tanks" }
+      ]
+    },
+    "LU": {
+      "why": "Citing a real Russian threat and its NATO commitments, Luxembourg brought its 2% of GNI target forward from 2030 to 2025; new projects include the GovSat-2 military satellite (€105 million) and €46 million of R&D.",
+      "sources": [
+        { "title": "Effort de défense: 2% à partir de 2025 (conférence de presse du 16.05.2025)", "publisher": "Government of Luxembourg", "date": "2025-05-16", "url": "https://gouvernement.lu/dam-assets/images-documents/actualites/2025/05/16-backes-plan-defense/20250516-presse-effort-de-dfense-2025.pdf" },
+        { "title": "Luxembourg Presents 2% Defence Effort Plan for 2025", "publisher": "Chronicle.lu", "date": "2025-05-19", "url": "https://chronicle.lu/category/at-home/54909-luxembourg-presents-2-defence-effort-plan-for-2025" }
+      ]
+    },
+    "LV": {
+      "why": "Citing the region’s geopolitical realities and Russia’s aggression against Ukraine, Latvia raised defence to 3.78% of GDP in 2025 and 4.91% in 2026, when fighting vehicles and air defence are its largest equipment lines.",
+      "sources": [
+        { "title": "Latvian Defence Ministry details its 2026 spending plans", "publisher": "LSM (Latvian Public Broadcasting)", "date": "2025-12-09", "url": "https://eng.lsm.lv/article/society/defence/09.12.2025-latvian-defence-ministry-details-its-2026-spending-plans.a625508/" }
+      ]
+    },
+    "MT": {
+      "why": "Malta’s defence spending is among the EU’s lowest and mostly wages, says the party Momentum; Prime Minister Abela says Malta underspends on defence and wants a national debate on its constitutional neutrality.",
+      "sources": [
+        { "title": "[WATCH] Abela questions whether neutrality is posing limitations on Malta’s defence", "publisher": "MaltaToday", "date": "2025-02-03", "url": "https://www.maltatoday.com.mt/news/national/133465/watch_abela_questions_whether_neutrality_is_posing_limitations_on_maltas_defence_" },
+        { "title": "Momentum: Neutrality without military investment not enough", "publisher": "MaltaToday", "date": "2026-03-31", "url": "https://www.maltatoday.com.mt/news/national/140674/momentum_neutrality_without_military_investment_not_enough_" }
+      ]
+    },
+    "NL": {
+      "why": "Facing Russia’s aggression, hybrid threats and a worsening security situation, the Netherlands funded its 2025 budget to meet NATO’s 2%, adding tanks, F-35s, anti-submarine frigates, Patriot and NASAMS launchers and munitions stocks.",
+      "sources": [
+        { "title": "Extra miljoenen voor Defensie vanwege verder verslechterende veiligheidssituatie", "publisher": "Rijksoverheid (Government of the Netherlands)", "date": "2024-11-11", "url": "https://www.rijksoverheid.nl/actueel/nieuws/2024/11/11/extra-miljoenen-voor-defensie-vanwege-verder-verslechterende-veiligheidssituatie" },
+        { "title": "The Netherlands ramps up its defence budget in response to Russian threat", "publisher": "The Brussels Times (Belga)", "date": "2024-09-05", "url": "https://www.brusselstimes.com/1213230/the-netherlands-ramps-up-its-defence-budget-in-response-to-russian-threat" }
+      ]
+    },
+    "PL": {
+      "why": "Driven mainly by the war in neighbouring Ukraine and the Belarus border crisis, Poland spends 4.7% of GDP, NATO’s highest share, on a build-up of K2 and Abrams tanks, Apache helicopters, HIMARS and Patriot.",
+      "sources": [
+        { "title": "By 2030, Poland will have more tanks than the UK, Germany, France and Italy combined", "publisher": "Euronews", "date": "2025-08-02", "url": "https://www.euronews.com/my-europe/2025/08/02/by-2030-poland-will-have-more-tanks-than-the-uk-germany-france-and-italy-combined" },
+        { "title": "Poland to spend 4.7% of GDP on defense in 2025: deputy PM", "publisher": "Polskie Radio (PAP)", "date": "2024-10-04", "url": "https://polskieradio.pl/395/7784/Artykul/3432045,poland-to-spend-47-of-gdp-on-defense-in-2025-deputy-pm" }
+      ]
+    },
+    "PT": {
+      "why": "Portugal brought NATO’s 2% of GDP target forward to 2025, adding €1.3 billion to speed up equipment orders and aid to Ukraine; in NATO’s breakdown, personnel took 45.2% of 2025 spending and equipment 21.2%.",
+      "sources": [
+        { "title": "Portugal invests 1.3 billion in defence this year", "publisher": "Government of Portugal", "date": "2025-07-14", "url": "https://portugal.gov.pt/en/gc25/communication/news/portugal-invests-13-billion-in-defence-this-year" },
+        { "title": "Portugal atingiu 2% do PIB em Defesa mas está entre países da NATO que menos gasta", "publisher": "RTP (Lusa)", "date": null, "url": "https://www.rtp.pt/noticias/mundo/portugal-atingiu-2-do-pib-em-defesa-mas-esta-entre-paises-da-nato-que-menos-gasta_n1729438" }
+      ]
+    },
+    "RO": {
+      "why": "Hit by drone incursions blamed on Russia, Romania prioritises eastern-flank air defence and is replacing Soviet-era armour: 216 M1A2 SEPv3 Abrams tanks for nearly €6.5 billion, and plans over €2.5 billion for an air base.",
+      "sources": [
+        { "title": "Romania shoulders Europe aside for more US tanks", "publisher": "Army Technology", "date": "2025-10-02", "url": "https://www.army-technology.com/news/romania-shoulders-europe-aside-for-more-us-tanks/" },
+        { "title": "Romania plans defensive drone production with Ukraine to protect NATO’s east", "publisher": "The Star (Reuters)", "date": "2025-10-01", "url": "https://www.thestar.com.my/news/world/2025/10/01/romania-plans-defensive-drone-production-with-ukraine-to-protect-nato039s-east" }
+      ]
+    },
+    "SE": {
+      "why": "Citing Russia’s war on Ukraine and its new NATO membership, Sweden raised 2025 defence spending to 2.4% of GDP and plans 3.5% by 2030, the biggest rearmament since the Cold War, partly loan-financed.",
+      "sources": [
+        { "title": "Sweden moves to ramp up defense spending by $1.3 billion in 2025", "publisher": "Breaking Defense", "date": "2024-09-17", "url": "https://breakingdefense.com/2024/09/sweden-moves-to-ramp-up-defense-spending-by-1-3-billion-in-2025/" },
+        { "title": "Sweden to Boost Defense Spending $30B Over a Decade", "publisher": "The Defense Post (AFP)", "date": "2025-03-27", "url": "https://thedefensepost.com/2025/03/27/sweden-boost-defense-spending/" }
+      ]
+    },
+    "SI": {
+      "why": "Citing its commitment to NATO’s common defence, Slovenia’s government declared 2% of GDP for 2025, above the 1.53% of earlier budget estimates, to modernise its armed forces and buy dual-use equipment.",
+      "sources": [
+        { "title": "Statement by the Prime Minister, Robert Golob, on the increase of defence spending", "publisher": "Government of the Republic of Slovenia", "date": "2025-06-23", "url": "https://www.gov.si/en/news/2025-06-23-statement-by-the-prime-minister-robert-golob-on-the-increase-of-defence-spending/" },
+        { "title": "Accelerating modernisation of the Slovenian Armed Forces in line with the adopted plans, we are gradually increasing defence spending towards 2% of GDP", "publisher": "Ministry of Defence of Slovenia", "date": "2024-12-23", "url": "https://gov.si/en/news/2024-12-23-accelerating-modernisation-of-the-slovenian-armed-forces-in-line-with-the-adopted-plans-we-are-gradually-increasing-defence-spending-towards-2-of-gdp" }
+      ]
+    },
+    "SK": {
+      "why": "Slovakia budgets 2% of GDP, almost €2.8 billion, to meet its NATO commitment, its largest projects being F-16 jets and tracked and 8x8 combat vehicles; Prime Minister Fico says 2% is enough.",
+      "sources": [
+        { "title": "Budget25: Almost €2.8 billion to Be spent on Defence in 2025", "publisher": "TASR (News Agency of the Slovak Republic)", "date": "2024-10-15", "url": "https://tasr.sk/tasr-clanok/TASR:2024101500000273" },
+        { "title": "Premier: Slovakia Has Right to Decide its Own Pace of Defence Spending (2)", "publisher": "TASR (News Agency of the Slovak Republic)", "date": "2025-06-24", "url": "https://www.tasr.sk/tasr-clanok/TASR:2025062400000367" }
+      ]
+    }
+  }
+}

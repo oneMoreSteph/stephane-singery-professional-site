@@ -1,0 +1,1558 @@
+/* Block 1 of the cartography, The map, phase 1 port (22 Nov 2026): the standalone page's styles, unchanged, scoped to .carto--map.
+   :root and html become html:has(.carto--map), body becomes body:has(.carto--map); a class the page set on <body> is set on the
+   page root instead; animations are prefixed carto-. Source: evaluation/project/cartography/GRAPH.html. */
+
+html:has(.carto--map) {
+  --bg: #040c13;
+  --text: #eaf3f4;
+  --muted: #9fbec6;
+  --dim: #6f8f99;
+  --n1: #bdb4f0;
+  --n2: #97e0e8;
+  --n3: #e8b77e;
+  --fin: #f6d77a;
+  --eu: #6f9cf2;
+  --dv: #f07a68;
+  --ok: #7fe0b0;
+  --glass: rgba(8, 26, 38, 0.72);
+  --glass-line: rgba(151, 224, 232, 0.22);
+  --sans: Inter, 'Avenir Next', Avenir, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+/* Dark in both themes, like the portfolio it belongs to. */
+@media (prefers-color-scheme: light) {
+  html:has(.carto--map):not([data-theme='dark']) {
+    color-scheme: dark;
+  }
+}
+html:has(.carto--map)[data-theme='light'],
+html:has(.carto--map)[data-theme='dark'] {
+  color-scheme: dark;
+}
+.carto--map,
+.carto--map * {
+  box-sizing: border-box;
+}
+html:has(.carto--map),
+body:has(.carto--map) {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+}
+body:has(.carto--map) {
+  background:
+    radial-gradient(1200px 800px at 50% 45%, rgba(20, 70, 92, 0.55), transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(111, 156, 242, 0.08), transparent 40%), var(--bg);
+}
+body:has(.carto--map)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(151, 224, 232, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(151, 224, 232, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+}
+body:has(.carto--map)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #cfeff5, transparent),
+    radial-gradient(1px 1px at 72% 12%, #cfeff5, transparent),
+    radial-gradient(1px 1px at 88% 64%, #cfeff5, transparent),
+    radial-gradient(1px 1px at 34% 86%, #cfeff5, transparent),
+    radial-gradient(1px 1px at 52% 40%, #cfeff5, transparent),
+    radial-gradient(1.5px 1.5px at 8% 52%, #cfeff5, transparent),
+    radial-gradient(1px 1px at 63% 77%, #cfeff5, transparent),
+    radial-gradient(1px 1px at 92% 30%, #cfeff5, transparent);
+}
+.carto--map button {
+  font: inherit;
+  color: inherit;
+}
+.carto--map #graph {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.carto--map #graph:active {
+  cursor: grabbing;
+}
+/* HUD */
+.carto--map .hud {
+  position: fixed;
+  z-index: 5;
+}
+.carto--map .title {
+  top: 18px;
+  left: 22px;
+  max-width: min(560px, calc(50vw - 250px));
+  pointer-events: none;
+}
+.carto--map .crumb {
+  font: 800 10px var(--mono);
+  letter-spacing: 0.18em;
+  color: var(--n2);
+  text-transform: uppercase;
+}
+.carto--map .title h1 {
+  margin: 8px 0 4px;
+  font: 650 clamp(20px, 2.3vw, 30px)/1.1 var(--sans);
+  letter-spacing: -0.02em;
+}
+.carto--map .title p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.carto--map .title .st {
+  margin-top: 6px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.carto--map .controls {
+  top: 18px;
+  right: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.carto--map .seg {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 999px;
+}
+.carto--map .seg button {
+  border: 0;
+  background: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.carto--map .seg button[aria-pressed='true'] {
+  background: rgba(151, 224, 232, 0.16);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(151, 224, 232, 0.45);
+}
+.carto--map .hbtns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.carto--map .fbtn {
+  align-self: flex-end;
+  padding: 8px 14px;
+  color: #d8f0f4;
+}
+.carto--map .fbtn svg {
+  width: 14px;
+  height: 14px;
+}
+.carto--map .fbtn b {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fin);
+  color: #071923;
+  font: 800 10px var(--mono);
+}
+.carto--map .fbtn b:empty {
+  display: none;
+}
+.carto--map .filters {
+  position: fixed;
+  z-index: 7;
+  top: 150px;
+  left: 22px;
+  bottom: 80px;
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: rgba(6, 20, 30, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.carto--map .filters.closed {
+  transform: translateX(calc(-100% - 30px));
+  opacity: 0;
+  pointer-events: none;
+}
+.carto--map .filters header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.12);
+}
+.carto--map .filters header .k {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--n2);
+}
+.carto--map .filters header button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+.carto--map .filters .body {
+  padding: 12px 14px 18px;
+  overflow-y: auto;
+}
+.carto--map .filters h3 {
+  margin: 14px 0 6px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.carto--map .presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.carto--map .fhint {
+  margin: 2px 0 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.carto--map .fhint b {
+  display: block;
+  color: #e4f2f5;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.carto--map .clear {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 215, 122, 0.5);
+  background: none;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fin);
+  cursor: pointer;
+}
+.carto--map .presets button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(151, 224, 232, 0.3);
+  background: rgba(4, 16, 24, 0.5);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d8f0f4;
+  cursor: pointer;
+}
+.carto--map .presets button:hover {
+  background: rgba(29, 80, 96, 0.6);
+}
+.carto--map .frow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+.carto--map .frow:hover {
+  background: rgba(20, 60, 78, 0.35);
+}
+.carto--map .frow label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #e4f2f5;
+}
+.carto--map .frow label em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--dim);
+  font-weight: 600;
+}
+.carto--map .frow .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  flex: none;
+}
+.carto--map .frow .ln {
+  width: 22px;
+  height: 0;
+  border-top: 2px solid currentColor;
+  flex: none;
+}
+.carto--map .frow .ln.d {
+  border-top-style: dashed;
+}
+.carto--map .frow .ln.p {
+  border-top-style: dotted;
+}
+.carto--map .frow .more {
+  width: 28px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.carto--map .frow .more[aria-expanded='true'] {
+  transform: rotate(90deg);
+}
+.carto--map .mem {
+  display: none;
+  padding: 2px 0 8px 36px;
+}
+.carto--map .mem.open {
+  display: grid;
+  gap: 2px;
+}
+.carto--map .mem label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #cfe1e6;
+  cursor: pointer;
+}
+.carto--map .mem label:hover {
+  background: rgba(20, 60, 78, 0.35);
+}
+.carto--map .filters input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  border: 1.5px solid rgba(151, 224, 232, 0.55);
+  border-radius: 4px;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+.carto--map .filters input[type='checkbox']::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--n2);
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+.carto--map .filters input[type='checkbox']:checked::after {
+  transform: scale(1);
+}
+.carto--map .filters input[type='checkbox']:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.carto--map .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+.carto--map .chip i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.carto--map .chip[aria-pressed='false'] {
+  opacity: 0.45;
+}
+.carto--map .chip[aria-pressed='false'] i {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+@media (max-width: 1180px) {
+  .carto--map .title {
+    max-width: min(560px, calc(100vw - 320px));
+  }
+}
+
+.carto--map .zoom {
+  bottom: 20px;
+  left: 22px;
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.carto--map .zoom button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: none;
+  font-size: 17px;
+  cursor: pointer;
+  color: #d8f0f4;
+}
+.carto--map .zoom button + button {
+  border-left: 1px solid rgba(151, 224, 232, 0.15);
+}
+.carto--map .zoom button:hover,
+.carto--map .seg button:hover,
+.carto--map .chip:hover {
+  background: rgba(29, 80, 96, 0.6);
+}
+.carto--map .legend {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  max-width: calc(100vw - 520px);
+}
+.carto--map .legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.carto--map .legend b {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: inline-block;
+}
+.carto--map .legend .ln {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid currentColor;
+  display: inline-block;
+}
+.carto--map .legend .ln.d {
+  border-top-style: dashed;
+}
+.carto--map :focus-visible {
+  outline: 2px solid var(--fin);
+  outline-offset: 2px;
+}
+.carto--map .title .read {
+  margin: 6px 0 0;
+  font: 600 11px/1.5 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.carto--map .facts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+.carto--map .fact {
+  padding: 5px 9px;
+  border: 1px solid var(--glass-line);
+  border-radius: 9px;
+  background: var(--glass);
+  white-space: nowrap;
+}
+.carto--map .fact b {
+  display: block;
+  font: 800 15px/1.1 var(--mono);
+  color: #e4f2f5;
+}
+.carto--map .fact span {
+  font: 700 9px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.carto--map .fact.good b {
+  color: #7fe0b0;
+}
+.carto--map .fact.bad b {
+  color: #f07a68;
+}
+@media (max-width: 700px) {
+  .carto--map .facts {
+    display: none;
+  }
+}
+/* panel */
+.carto--map .panel {
+  position: fixed;
+  z-index: 6;
+  top: 150px;
+  right: 22px;
+  bottom: 20px;
+  width: 370px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.carto--map .panel.closed {
+  transform: translateX(calc(100% + 30px));
+  opacity: 0;
+  pointer-events: none;
+}
+.carto--map .panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.12);
+}
+.carto--map .panel header .k {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.carto--map .panel header button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+.carto--map .panel .body {
+  padding: 14px 16px 20px;
+  overflow-y: auto;
+}
+.carto--map .panel h2 {
+  margin: 0 0 2px;
+  font: 650 22px/1.2 var(--sans);
+  letter-spacing: -0.015em;
+}
+.carto--map .panel .fr {
+  font-style: italic;
+  color: var(--muted);
+  font-size: 13.5px;
+  margin: 0 0 10px;
+}
+.carto--map .panel p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cfe1e6;
+}
+.carto--map .panel h3 {
+  margin: 16px 0 8px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+}
+.carto--map .item {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: 2px 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  border: 1px solid rgba(151, 224, 232, 0.1);
+  border-radius: 10px;
+  background: rgba(4, 16, 24, 0.45);
+  cursor: pointer;
+}
+.carto--map .item:hover {
+  border-color: rgba(151, 224, 232, 0.4);
+  background: rgba(20, 60, 78, 0.45);
+}
+.carto--map .item .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+  border: 2px solid currentColor;
+}
+.carto--map .item .nm {
+  font: 700 11.5px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e4f2f5;
+}
+.carto--map .item .ds {
+  grid-column: 2;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.carto--map .item .ds i {
+  color: #d6e6ea;
+}
+.carto--map .tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 700 9px var(--mono);
+  letter-spacing: 0.08em;
+  vertical-align: 1px;
+  border: 1px solid currentColor;
+}
+.carto--map .q {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--eu);
+  font-size: 13px;
+  line-height: 1.5;
+  font-style: italic;
+  color: #e4eff1;
+}
+.carto--map .ref {
+  font: 600 10.5px var(--mono);
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.carto--map .ref a {
+  color: #b9cdfb;
+}
+.carto--map .dvbox {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--dv);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f3c9c1;
+}
+.carto--map .dvbox b {
+  color: var(--dv);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  display: block;
+  margin-bottom: 4px;
+}
+.carto--map .note {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+  margin-top: 14px;
+}
+/* personal-work alert: any content that is not official EU text */
+.carto--map .pw {
+  position: relative;
+  margin: 12px 0;
+  padding: 10px 12px 10px 40px;
+  border: 1px solid rgba(240, 179, 90, 0.65);
+  border-radius: 10px;
+  background: rgba(240, 179, 90, 0.08);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #f3dcb8;
+}
+.carto--map .pw::before {
+  content: '!';
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f0b35a;
+  color: #1a1206;
+  font: 800 11px/18px var(--mono);
+  text-align: center;
+}
+.carto--map .pw b {
+  display: block;
+  margin-bottom: 3px;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.12em;
+  color: #f0b35a;
+}
+.carto--map .orig {
+  display: inline-block;
+  margin: 4px 0 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.carto--map .orig.mine {
+  color: var(--fin);
+}
+.carto--map .orig.eu {
+  color: #b9cdfb;
+}
+.carto--map .tag.mine {
+  color: var(--fin);
+  border-color: transparent;
+  padding: 0 2px;
+  margin-left: 4px;
+}
+.carto--map .stat {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.carto--map .stat div {
+  padding: 10px;
+  border: 1px solid rgba(151, 224, 232, 0.14);
+  border-radius: 10px;
+  background: rgba(4, 16, 24, 0.4);
+}
+.carto--map .stat b {
+  display: block;
+  font: 700 22px var(--mono);
+}
+.carto--map .stat span {
+  font: 600 9.5px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.carto--map .hint {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: #cfe1e6;
+  margin: 8px 0;
+}
+.carto--map .hint kbd {
+  flex: none;
+  font: 700 10px var(--mono);
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(151, 224, 232, 0.35);
+  color: var(--n2);
+}
+/* tables view */
+.carto--map .tables {
+  position: fixed;
+  z-index: 4;
+  inset: 150px 22px 80px 22px;
+  overflow: auto;
+  padding: 18px 20px 26px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: rgba(5, 16, 24, 0.97);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: opacity 0.3s;
+}
+.carto--map .tables.closed {
+  opacity: 0;
+  pointer-events: none;
+}
+.carto--map.panel-open .tables {
+  right: 410px;
+}
+.carto--map .tables h2 {
+  margin: 6px 0 4px;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--n2);
+}
+.carto--map .tables .sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.carto--map table.m {
+  border-collapse: separate;
+  border-spacing: 4px;
+  width: 100%;
+  min-width: 860px;
+  margin-bottom: 26px;
+}
+.carto--map table.m th {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e4f2f5;
+  text-align: left;
+  padding: 6px 8px;
+  vertical-align: bottom;
+}
+.carto--map table.m thead th {
+  color: var(--n2);
+}
+.carto--map table.m thead th.n3c {
+  color: var(--n3);
+}
+.carto--map table.m tbody th {
+  color: var(--n1);
+  width: 150px;
+}
+.carto--map table.m tbody th.n2r {
+  color: var(--n2);
+}
+.carto--map table.m td {
+  padding: 0;
+  vertical-align: top;
+}
+.carto--map table.m td button {
+  width: 100%;
+  height: 100%;
+  min-height: 54px;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(151, 224, 232, 0.12);
+  background: rgba(4, 16, 24, 0.5);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #cfe1e6;
+  cursor: pointer;
+  font-style: italic;
+}
+.carto--map table.m td button:hover {
+  border-color: rgba(151, 224, 232, 0.5);
+  background: rgba(20, 60, 78, 0.55);
+}
+.carto--map table.m td button.d {
+  font-style: normal;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--n3);
+  border-color: rgba(232, 183, 126, 0.45);
+  background: rgba(232, 183, 126, 0.08);
+}
+.carto--map table.m td button.o {
+  font-style: normal;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  color: #c9a77f;
+  border-style: dashed;
+}
+.carto--map table.m td button.x {
+  font-style: normal;
+  color: #4c6a74;
+  cursor: default;
+}
+.carto--map table.m td button .mk {
+  color: var(--fin);
+  margin-left: 6px;
+}
+.carto--map table.m td button small {
+  display: block;
+  font: 500 11px var(--sans);
+  font-style: italic;
+  color: var(--muted);
+  letter-spacing: 0;
+  margin-top: 3px;
+}
+/* graph */
+.carto--map .ring {
+  fill: none;
+  stroke: rgba(151, 224, 232, 0.09);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.carto--map .ring-l {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.14em;
+  fill: rgba(159, 190, 198, 0.55);
+  text-anchor: middle;
+}
+.carto--map .band {
+  fill: rgba(151, 224, 232, 0.025);
+  stroke: rgba(151, 224, 232, 0.14);
+  stroke-dasharray: 4 6;
+}
+.carto--map .col-l {
+  font: 800 12px var(--mono);
+  letter-spacing: 0.14em;
+  text-anchor: middle;
+}
+.carto--map .link {
+  fill: none;
+  stroke-width: 1.4;
+  transition:
+    opacity 0.35s,
+    stroke-width 0.35s;
+}
+.carto--map .link.n12 {
+  stroke: var(--n1);
+  opacity: 0.16;
+}
+.carto--map .link.n22 {
+  stroke: var(--n2);
+  opacity: 0.5;
+}
+.carto--map .link.n22.c {
+  stroke-dasharray: 5 5;
+}
+.carto--map .link.n23 {
+  stroke: var(--n3);
+  opacity: 0.75;
+  stroke-width: 2;
+}
+.carto--map .link.n23.o {
+  stroke-dasharray: 5 5;
+  opacity: 0.5;
+  stroke-width: 1.5;
+}
+.carto--map .link.fin {
+  stroke: var(--fin);
+  opacity: 0.55;
+  stroke-width: 1.6;
+}
+.carto--map .link.eu {
+  stroke: var(--eu);
+  opacity: 0.35;
+  stroke-dasharray: 2 4;
+}
+.carto--map .link.dv {
+  stroke: var(--dv);
+  opacity: 0.6;
+  stroke-dasharray: 3 4;
+}
+.carto--map .link.rel {
+  stroke: #9fbec6;
+  opacity: 0.45;
+  stroke-width: 1.4;
+  stroke-dasharray: 1.5 5;
+  stroke-linecap: round;
+}
+.carto--map .node .own {
+  fill: var(--fin);
+  stroke: #040c13;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.carto--map .flow {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+  opacity: 0;
+  pointer-events: none;
+  animation: carto-flow 1.1s linear infinite;
+}
+.carto--map .flow.live {
+  opacity: 0.95;
+}
+.carto--map .flow.rel {
+  stroke: #e4f2f5;
+}
+.carto--map .flow.n12 {
+  stroke: #e3deff;
+}
+.carto--map .flow.n22 {
+  stroke: #d6f6fa;
+}
+.carto--map .flow.n23 {
+  stroke: #ffe2bd;
+}
+.carto--map .flow.fin {
+  stroke: #fff0b8;
+}
+.carto--map .flow.eu {
+  stroke: #c9d9ff;
+}
+.carto--map .flow.dv {
+  stroke: #ffc3b8;
+}
+@keyframes carto-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.carto--map .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  cursor: pointer;
+}
+.carto--map .node {
+  cursor: pointer;
+  transition: opacity 0.35s;
+}
+.carto--map .node .halo {
+  opacity: 0.12;
+  transition:
+    opacity 0.35s,
+    r 0.35s;
+}
+.carto--map .node .core {
+  fill: #06141d;
+  stroke-width: 2;
+}
+.carto--map .node .ic path,
+.carto--map .node .ic circle,
+.carto--map .node .ic rect,
+.carto--map .node .ic ellipse {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--map .node .lab {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  fill: #e4f2f5;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #040c13;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.carto--map .node .lab.sm {
+  font-size: 9.5px;
+  fill: #b9cdfb;
+}
+.carto--map .node .code {
+  font: 800 10px var(--mono);
+  text-anchor: middle;
+  fill: #dbe6ff;
+  pointer-events: none;
+}
+.carto--map .node.focus .halo,
+.carto--map .node:hover .halo {
+  opacity: 0.35;
+}
+.carto--map .node.focus .core {
+  stroke-width: 3;
+}
+.carto--map svg.has-focus .node.dim,
+.carto--map svg.has-focus .link.dim {
+  opacity: 0.07;
+}
+.carto--map svg.has-focus .node.dim .lab {
+  opacity: 0.3;
+}
+.carto--map svg.has-focus .link.hl {
+  opacity: 0.95;
+  stroke-width: 2.4;
+}
+.carto--map .pulse {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.carto--map .node.focus .pulse {
+  animation: carto-pulse 1.8s ease-out infinite;
+}
+@keyframes carto-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+.carto--map .hidden {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--map .flow,
+  .carto--map .node.focus .pulse {
+    animation: none;
+  }
+}
+/* small screens: controls under the title, panel as a bottom sheet */
+@media (max-width: 900px) {
+  .carto--map .legend {
+    display: none;
+  }
+  .carto--map .tables {
+    inset: 170px 12px 76px 12px;
+  }
+}
+@media (max-width: 700px) {
+  .carto--map .title {
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+  .carto--map .title p,
+  .carto--map .title .st {
+    display: none;
+  }
+  .carto--map .controls {
+    top: 84px;
+    left: 16px;
+    right: 16px;
+    align-items: stretch;
+  }
+  .carto--map .seg {
+    justify-content: space-between;
+  }
+  .carto--map .seg button {
+    flex: 1;
+    padding: 8px 6px;
+  }
+  .carto--map .hbtns .fbtn {
+    flex: 1;
+    justify-content: center;
+  }
+  .carto--map .filters {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 64vh;
+    border-radius: 18px 18px 0 0;
+  }
+  .carto--map .filters.closed {
+    transform: translateY(105%);
+  }
+  .carto--map .chip {
+    flex: none;
+  }
+  .carto--map .zoom {
+    left: 16px;
+    bottom: 14px;
+  }
+  .carto--map .panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 58vh;
+    border-radius: 18px 18px 0 0;
+  }
+  .carto--map .panel.closed {
+    transform: translateY(105%);
+  }
+  .carto--map .tables {
+    inset: 172px 8px 70px 8px;
+    padding: 14px 12px;
+  }
+}
+/* ===== The Observatory cockpit's layout, shared by the four blocks: one header (crumb, title, subtitle, block pills),
+   one framed cell holding the figure, and the question card at the top of the cell (question, key figures, key). ===== */
+html:has(.carto--map) {
+  --bg: #061018;
+  --gut: 28px;
+  --cell-top: 128px;
+  --cell-bot: 22px;
+}
+html:has(.carto--map),
+body:has(.carto--map) {
+  background: #061018;
+}
+body:has(.carto--map) {
+  background: radial-gradient(1200px 800px at 50% 58%, rgba(20, 70, 92, 0.32), transparent 70%), #061018;
+}
+.carto--map .top {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 20px var(--gut) 0;
+  pointer-events: none;
+}
+.carto--map .top > * {
+  pointer-events: auto;
+}
+
+.carto--map .crumb2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 10px var(--mono);
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #97e0e8;
+}
+.carto--map .crumb2 .tag {
+  padding: 2px 10px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 999px;
+}
+.carto--map .crumb2 .ed {
+  color: #7f9ea8;
+}
+.carto--map .top h1 {
+  margin: 8px 0 0;
+  font: 700 clamp(22px, 2vw, 28.8px)/1.12 var(--sans);
+  letter-spacing: -0.015em;
+  color: #f2fbfd;
+}
+.carto--map .top .sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #b9cdd3;
+}
+.carto--map .nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.carto--map .nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 999px;
+  background: rgba(8, 26, 38, 0.74);
+  font: 700 11px var(--mono);
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #eaf3f4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.carto--map .nav a b {
+  color: #6f8f99;
+}
+.carto--map .nav a:hover {
+  border-color: rgba(151, 224, 232, 0.55);
+  background: rgba(29, 80, 96, 0.5);
+}
+.carto--map .nav a[aria-current='page'] {
+  color: #f6d77a;
+  border-color: rgba(246, 215, 122, 0.6);
+  background: rgba(246, 215, 122, 0.12);
+}
+.carto--map .nav a[aria-current='page'] b {
+  color: #f6d77a;
+}
+.carto--map .cell {
+  position: fixed;
+  z-index: 0;
+  top: var(--cell-top);
+  left: var(--gut);
+  right: var(--gut);
+  bottom: var(--cell-bot);
+  border: 1px solid rgba(151, 224, 232, 0.22);
+  border-radius: 18px;
+  background: rgba(8, 26, 38, 0.38);
+  pointer-events: none;
+}
+.carto--map .vis {
+  clip-path: inset(var(--cell-top) var(--gut) var(--cell-bot) var(--gut) round 18px);
+}
+/* the question card */
+.carto--map .hud.title {
+  top: calc(var(--cell-top) + 18px);
+  left: calc(var(--gut) + 22px);
+  max-width: min(640px, calc(100vw - 720px));
+  pointer-events: none;
+}
+.carto--map .title .ask {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 650 19px/1.3 var(--sans);
+  letter-spacing: -0.005em;
+  color: #f2fbfd;
+}
+.carto--map .qi {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #97e0e8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--map .title .facts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 14px 0 0;
+  pointer-events: auto;
+}
+.carto--map .title .fact {
+  min-width: 0;
+  padding: 0 18px;
+  border: 0;
+  border-left: 1px solid rgba(151, 224, 232, 0.14);
+  border-radius: 0;
+  background: transparent;
+  white-space: nowrap;
+}
+.carto--map .title .fact:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.carto--map .title .fact b {
+  display: block;
+  font: 800 22px/1.15 var(--mono);
+  color: #e4f2f5;
+}
+.carto--map .title .fact span {
+  display: block;
+  margin-top: 2px;
+  font: 400 12px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #abc4cd;
+}
+.carto--map .title .fact.good b {
+  color: #7fe0b0;
+}
+.carto--map .title .fact.bad b {
+  color: #f07a68;
+}
+.carto--map .title .read {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font: 400 12.5px/1.45 var(--sans);
+  letter-spacing: 0;
+  color: #abc4cd;
+}
+.carto--map .title .read .qi {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+@media (min-width: 701px) {
+  .carto--map .ctrl,
+  .carto--map .controls {
+    top: calc(var(--cell-top) + 16px) !important;
+    right: calc(var(--gut) + 16px) !important;
+  }
+  .carto--map .panel {
+    top: calc(var(--ctrl-bot, var(--cell-top)) + 10px) !important;
+    right: var(--gut) !important;
+    bottom: var(--cell-bot) !important;
+    border-radius: 18px;
+  }
+  .carto--map .legend {
+    left: calc(var(--gut) + 14px);
+    bottom: calc(var(--cell-bot) + 14px);
+  }
+}
+@media (max-width: 1180px) and (min-width: 701px) {
+  .carto--map .hud.title {
+    max-width: calc(100vw - 560px);
+  }
+}
+/* phones: a compact header, the block pills on one scrolling row, a narrow gutter */
+@media (max-width: 700px) {
+  html:has(.carto--map) {
+    --gut: 10px;
+    --cell-bot: 10px;
+  }
+  .carto--map .top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px var(--gut) 0;
+  }
+  .carto--map .top h1 {
+    margin-top: 6px;
+    font-size: 18px;
+  }
+  .carto--map .top .sub {
+    display: none;
+  }
+  .carto--map .nav {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .carto--map .nav a {
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .carto--map .hud.title {
+    top: calc(var(--cell-top) + 12px);
+    left: calc(var(--gut) + 12px);
+    right: calc(var(--gut) + 12px);
+    max-width: none;
+  }
+  .carto--map .title .ask {
+    font-size: 16px;
+  }
+  .carto--map .title .read,
+  .carto--map .title .facts {
+    display: none;
+  }
+}
+@media (min-width: 701px) {
+  .carto--map .hud.title {
+    right: calc(var(--gut) + 22px);
+    max-width: none;
+  }
+  .carto--map .filters {
+    top: var(--cell-top);
+    left: var(--gut);
+    bottom: var(--cell-bot);
+    border-radius: 18px;
+  }
+  .carto--map .zoom {
+    left: calc(var(--gut) + 14px);
+    bottom: calc(var(--cell-bot) + 14px);
+  }
+  .carto--map .legend {
+    left: 50%;
+    bottom: calc(var(--cell-bot) + 14px);
+    max-width: calc(100vw - 2 * var(--gut) - 520px);
+  }
+  /* the tables start under the question card and the view controls, never under them (28 Nov: the card's What it
+     shows and Why it matters made it taller) */
+  .carto--map .tables {
+    inset: calc(max(var(--card-bot, var(--cell-top)), var(--ctrl-bot, var(--cell-top))) + 10px) var(--gut)
+      var(--cell-bot) var(--gut);
+    border-radius: 18px;
+  }
+  .carto--map.panel-open .tables {
+    right: 412px;
+  }
+}
+@media (max-width: 700px) {
+  .carto--map .controls {
+    top: calc(var(--card-bot) + 8px);
+  }
+  .carto--map .tables {
+    inset: calc(max(var(--card-bot, 0px), var(--ctrl-bot, 0px)) + 10px) 8px 70px 8px;
+  }
+}
+
+/* ---- Added in the site, 22 Nov 2026: smaller windows ----
+   Up to 1180 px the legend, centred over the bottom of the cell, took three to five rows and the round graph shrank
+   with the height it reserved. It now stacks in a column at the left, above the zoom bar, beside the graph. */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .carto--map .legend {
+    left: calc(var(--gut) + 14px);
+    bottom: calc(var(--cell-bot) + 14px + 44px + 10px);
+    transform: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 7px;
+    max-width: none;
+  }
+}
+
+/* ---- Added in the site, 22 Nov 2026: the filter rows open with a drawn chevron (DEC-055) */
+.carto--map .more .more-ico {
+  width: 12px;
+  height: 12px;
+  transform: rotate(-90deg);
+  transition: transform 0.2s;
+}
+.carto--map .more[aria-expanded='true'] .more-ico {
+  transform: none;
+}
+
+/* ---- Lightness (DEC-108): names in sentence case and calm sans, the outer ring's names a step dimmer than the inner
+   rings', the rings' own labels as quiet micro-labels; a legend of the four rings only */
+.carto--map .node .lab {
+  font: 600 11.5px var(--sans);
+  letter-spacing: 0;
+}
+.carto--map .node .lab.lv-n1 {
+  fill: #a9c0c8;
+  font-weight: 500;
+}
+.carto--map .node .lab.sm {
+  font: 500 10.5px var(--sans);
+}
+.carto--map .ring-l,
+.carto--map .col-l {
+  opacity: 0.7;
+}
+.carto--map .legend {
+  font: 500 12px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}

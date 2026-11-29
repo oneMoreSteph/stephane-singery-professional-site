@@ -1,0 +1,4987 @@
+/* The priority cockpit (DEC-051), full window (DEC-053): top bar, watch strip, the stage beside the side panel.
+   Same language as the cartography: deep field, faint grid, glass panels, monospace micro-labels, one gold accent.
+   Scene styles shared with every view live in observatory.css; this file holds the cockpit and its new scenes. */
+
+/* ---------------------------------------------------------------- frame */
+.obs-cockpit {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 600px;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 800px at 40% 55%, rgba(20, 70, 92, 0.5), transparent 70%),
+    radial-gradient(circle at 85% 10%, rgba(246, 215, 122, 0.05), transparent 35%), var(--color-bg);
+}
+.obs-cockpit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(151, 224, 232, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(151, 224, 232, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+}
+.obs-cockpit > * {
+  position: relative;
+}
+
+/* ---------------------------------------------------------------- top bar */
+.obs-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 14px 20px 10px;
+}
+.obs-top__title {
+  min-width: 0;
+}
+.obs-top h1 {
+  margin: 4px 0 2px;
+  color: #f2fbfd;
+  font-size: clamp(18px, 1.9vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.obs-crumb {
+  margin: 0;
+  color: #97e0e8;
+}
+.obs-crumb a {
+  color: inherit;
+  text-decoration: none;
+}
+.obs-crumb a:hover,
+.obs-crumb a:focus-visible {
+  text-decoration: underline;
+}
+
+.obs-top__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.obs-pill--gold {
+  border-color: rgba(246, 215, 122, 0.55);
+  color: #f6d77a;
+}
+.obs-pill--gold.is-on,
+.obs-pill--gold:hover {
+  background: rgba(246, 215, 122, 0.14);
+}
+.obs-pill--small {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.obs-seg--small button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.obs-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 8px;
+  background: transparent;
+  color: #cfeff3;
+  cursor: pointer;
+}
+.obs-icon-btn:hover {
+  background: rgba(29, 80, 96, 0.6);
+}
+
+/* ---------------------------------------------------------------- watch strip */
+.obs-watches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 20px 12px;
+}
+.obs-watch {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  min-width: 0;
+  padding: 10px 14px 8px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 14px;
+  background: var(--obs-glass);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+  animation: obs-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.obs-watch:hover {
+  transform: translateY(-2px);
+  border-color: rgba(151, 224, 232, 0.5);
+}
+.obs-watch.is-on {
+  border-color: rgba(246, 215, 122, 0.7);
+  box-shadow:
+    0 0 0 1px rgba(246, 215, 122, 0.25),
+    0 0 28px rgba(246, 215, 122, 0.14);
+}
+.obs-watch__value {
+  color: #f2fbfd;
+  font: 800 24px/1.1 var(--obs-mono);
+}
+.obs-watch__label {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.obs-watch__trend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font: 700 12px var(--obs-mono);
+}
+.obs-watch__trend small {
+  color: var(--obs-dim);
+  font-weight: 600;
+}
+.obs-watch__chains {
+  gap: 10px;
+  font-size: 14px;
+}
+.is-good {
+  color: #7fe0b0;
+}
+.is-bad {
+  color: #f07a68;
+}
+.is-flat {
+  color: #9aaeb6;
+}
+.obs-spark {
+  flex: none;
+  width: 84px;
+  height: 26px;
+  overflow: visible;
+}
+.obs-spark__line {
+  fill: none;
+  stroke: #97e0e8;
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: obs-draw 1.4s 0.3s ease forwards;
+}
+
+/* ---------------------------------------------------------------- stage and side panel */
+.obs-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 30vw);
+  gap: 12px;
+  min-height: 0;
+  padding: 0 20px 16px;
+}
+.obs-stage-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 18px;
+  background: radial-gradient(900px 600px at 50% 50%, rgba(18, 60, 80, 0.45), rgba(5, 16, 24, 0.55));
+}
+.obs-cockpit .obs-zoom {
+  bottom: 14px;
+  left: 14px;
+}
+.obs-cockpit .obs-legend {
+  bottom: 14px;
+  left: 168px;
+  right: 14px;
+  max-width: calc(100% - 190px);
+  margin: 0;
+}
+.obs-stage-cell:has(.obs-yearbar) .obs-zoom,
+.obs-stage-cell:has(.obs-yearbar) .obs-legend {
+  bottom: 80px;
+}
+.obs-scene-enter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: obs-enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.obs-stage-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.obs-viewbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 0;
+}
+.obs-viewbar__lens {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(246, 215, 122, 0.12);
+  color: #f6d77a;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.obs-viewbar__chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.obs-viewbar__chips button {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 999px;
+  background: var(--obs-glass);
+  color: #cfe6ea;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+.obs-viewbar__chips button[aria-pressed='true'] {
+  border-color: #97e0e8;
+  background: rgba(151, 224, 232, 0.18);
+  color: #f2fbfd;
+}
+
+.obs-yearbar {
+  position: absolute;
+  z-index: 3;
+  bottom: 14px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(760px, calc(100% - 28px));
+  padding: 8px 14px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 16px;
+  background: var(--obs-glass);
+  transform: translateX(-50%);
+  backdrop-filter: blur(8px);
+}
+.obs-yearbar__play {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(246, 215, 122, 0.6);
+  border-radius: 50%;
+  background: rgba(246, 215, 122, 0.12);
+  color: #f6d77a;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(246, 215, 122, 0.2);
+}
+.obs-yearbar__track {
+  flex: 1;
+  min-width: 0;
+}
+.obs-yearbar input[type='range'] {
+  width: 100%;
+  accent-color: #f6d77a;
+  cursor: pointer;
+}
+.obs-yearbar__ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--obs-dim);
+  font: 600 11px var(--obs-mono);
+}
+.obs-yearbar__ticks .is-on {
+  color: #f6d77a;
+}
+.obs-yearbar__year {
+  flex: none;
+  min-width: 52px;
+  color: #f2fbfd;
+  font: 800 22px var(--obs-mono);
+  text-align: right;
+}
+
+.obs-tour {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  left: 14px;
+  width: min(400px, calc(100% - 28px));
+  max-height: calc(100% - 150px);
+  overflow: auto;
+  padding: 14px 16px 10px;
+  border: 1px solid rgba(246, 215, 122, 0.55);
+  border-radius: 16px;
+  background: rgba(8, 24, 34, 0.9);
+  box-shadow: 0 0 40px rgba(246, 215, 122, 0.12);
+  backdrop-filter: blur(10px);
+  animation: obs-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.obs-tour header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.obs-tour .obs-micro {
+  color: #f6d77a;
+}
+.obs-tour h2 {
+  margin: 6px 0;
+  color: #f2fbfd;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.obs-tour__look {
+  margin: 0 0 8px;
+  color: #cfe6ea;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.obs-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 18px;
+  background: var(--obs-glass);
+  backdrop-filter: blur(10px);
+}
+.obs-side__handle {
+  display: none;
+}
+.obs-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 8px 0;
+  border-bottom: 1px solid var(--obs-glass-line);
+}
+.obs-tabs button {
+  flex: 1;
+  padding: 9px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.obs-tabs button[aria-selected='true'] {
+  border-bottom-color: #f6d77a;
+  color: #f2fbfd;
+}
+.obs-side__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px 20px;
+  overscroll-behavior: contain;
+}
+
+/* ---------------------------------------------------------------- priority list */
+.obs-plist__head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.obs-plist__foot {
+  margin: 0;
+  color: var(--obs-dim);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.obs-plist__foot {
+  margin-top: 10px;
+}
+.obs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.obs-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 999px;
+  background: transparent;
+  color: #cfe6ea;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.obs-chip-btn[aria-pressed='true'] {
+  border-color: var(--chip, #97e0e8);
+  background: rgba(151, 224, 232, 0.12);
+  color: #f2fbfd;
+}
+.obs-plist__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.obs-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.obs-dot--ring {
+  width: 12px;
+  height: 12px;
+  border: 2.5px solid;
+  background: currentColor;
+  background-clip: content-box;
+  padding: 1.5px;
+  box-shadow: 0 0 10px currentColor;
+}
+.obs-plist__rows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-prow {
+  display: grid;
+  grid-template-columns: 18px 14px minmax(0, 1fr) 64px 58px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.obs-prow:hover,
+.obs-prow.is-hover {
+  border-color: rgba(151, 224, 232, 0.35);
+  background: rgba(151, 224, 232, 0.07);
+  transform: translateX(2px);
+}
+.obs-prow.is-selected {
+  border-color: rgba(246, 215, 122, 0.7);
+  background: rgba(246, 215, 122, 0.1);
+}
+.obs-prow__rank {
+  color: var(--obs-dim);
+  font: 700 12px var(--obs-mono);
+  text-align: right;
+}
+.obs-prow__name {
+  display: grid;
+  min-width: 0;
+}
+.obs-prow__name strong {
+  overflow: hidden;
+  color: #eef9fb;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.obs-prow__name small {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.obs-prow__bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(151, 224, 232, 0.1);
+}
+.obs-prow__bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  animation: obs-grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: left;
+}
+.obs-prow__bar b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: rgba(232, 183, 126, 0.8);
+}
+.obs-prow__bar b.is-cap {
+  background: #f07a68;
+}
+.obs-prow__change {
+  color: var(--obs-dim);
+  font: 700 12px var(--obs-mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- detail */
+.obs-detail {
+  display: grid;
+  gap: 14px;
+  animation: obs-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.obs-detail__head h3 {
+  margin: 4px 0 8px;
+  color: #f2fbfd;
+  font-size: 21px;
+}
+.obs-detail__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.obs-sit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--sit, var(--obs-glass-line));
+  border-radius: 999px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.obs-sit.is-current {
+  background: rgba(255, 255, 255, 0.05);
+  opacity: 1;
+}
+.obs-sit small {
+  color: var(--obs-dim);
+  font-size: 12px;
+}
+.obs-detail h4,
+.obs-block h4 {
+  margin: 0 0 4px;
+  color: #97e0e8;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.obs-lever {
+  padding: 12px 14px;
+  border: 1px solid rgba(246, 215, 122, 0.55);
+  border-radius: 12px;
+  background: rgba(246, 215, 122, 0.08);
+}
+.obs-lever .obs-micro {
+  color: #f6d77a;
+}
+.obs-lever__text {
+  margin: 4px 0 0;
+  color: #fff4cf;
+  font-size: 15px;
+  font-weight: 600;
+}
+.obs-bench table,
+.obs-block__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.obs-bench caption {
+  margin-bottom: 6px;
+  color: var(--obs-dim);
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.obs-bench th,
+.obs-bench td,
+.obs-block__table th,
+.obs-block__table td {
+  padding: 6px 6px;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.1);
+  text-align: left;
+  vertical-align: top;
+}
+.obs-bench thead th,
+.obs-block__table thead th {
+  color: var(--obs-dim);
+  font: 700 11px var(--obs-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.obs-bench tbody th {
+  color: #e6f6f8;
+  font-weight: 600;
+}
+.obs-block {
+  padding: 12px 12px 10px;
+  border: 1px solid rgba(151, 224, 232, 0.14);
+  border-radius: 14px;
+  background: rgba(4, 14, 20, 0.35);
+}
+.obs-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.obs-block__tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.obs-block__hint {
+  margin: 4px 0 8px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.obs-block__table {
+  max-height: 260px;
+  overflow: auto;
+}
+.obs-mini {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 4px;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.obs-mini__title,
+.obs-mini__ref,
+.obs-mini__axis {
+  font: 700 8px var(--obs-mono);
+  letter-spacing: 0.06em;
+}
+.obs-mini__title {
+  fill: var(--obs-dim);
+}
+.obs-mini__axis {
+  fill: var(--obs-dim);
+}
+.obs-mini__line {
+  fill: none;
+  stroke: rgba(151, 224, 232, 0.7);
+  stroke-width: 1.5;
+}
+.obs-mini__dot {
+  stroke: #061018;
+  stroke-width: 1;
+  transition: r 0.2s ease;
+}
+.obs-mini__cursor {
+  stroke: rgba(246, 215, 122, 0.6);
+  stroke-dasharray: 2 2;
+}
+.obs-mini__value {
+  fill: #f6d77a;
+  font: 800 12px var(--obs-mono);
+}
+.obs-mini__layer {
+  opacity: 0.72;
+  stroke: #061018;
+  stroke-width: 0.5;
+  transition: opacity 0.2s ease;
+}
+.obs-mini__layer.is-top {
+  opacity: 0.95;
+}
+.obs-mini__tag {
+  fill: #fff;
+  font: 700 8.5px var(--obs-mono);
+  paint-order: stroke;
+  stroke: rgba(4, 14, 20, 0.85);
+  stroke-width: 3px;
+}
+.obs-mbars,
+.obs-mlist {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-mbars button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 72px 96px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.obs-mbars button:hover {
+  background: rgba(151, 224, 232, 0.08);
+}
+.obs-mbars__code {
+  font: 700 12px var(--obs-mono);
+}
+.obs-mbars__bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(151, 224, 232, 0.08);
+}
+.obs-mbars__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #97e0e8;
+  animation: obs-grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: left;
+}
+.obs-mbars__value,
+.obs-mbars__top {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.obs-mlist li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(151, 224, 232, 0.08);
+  font-size: 12.5px;
+}
+.obs-mlist small {
+  grid-column: 1 / -1;
+  color: var(--obs-dim);
+  font-size: 12px;
+}
+
+.obs-reading {
+  display: grid;
+  gap: 10px;
+  animation: obs-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.obs-reading h3 {
+  margin: 0;
+  color: #f2fbfd;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- the played matrix */
+.obs-watermark {
+  fill: rgba(151, 224, 232, 0.07);
+  font: 800 190px var(--obs-mono);
+  letter-spacing: -0.04em;
+  pointer-events: none;
+}
+.obs-trail {
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.28;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.obs-trail.is-on {
+  stroke-width: 2.6;
+  opacity: 0.95;
+}
+.obs-trail-year {
+  fill: #cfe6ea;
+  font: 700 calc(10px * var(--obs-inv)) var(--obs-mono);
+  pointer-events: none;
+}
+.obs-bubble__shape {
+  fill-opacity: 0.82;
+  stroke-width: 2.5;
+}
+.obs-bubble__pulse {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.obs-matrix:not(.is-playing) .obs-bubble.is-dependency .obs-bubble__pulse {
+  animation: obs-pulse 2.4s ease-out infinite;
+}
+.obs-bubble.is-selected .obs-bubble__shape {
+  stroke: #f6d77a;
+  stroke-width: 3.5;
+}
+.obs-bubble.is-filtered,
+.is-filtered {
+  opacity: 0.1;
+}
+.obs-bubble.is-filtered {
+  pointer-events: none;
+}
+.obs-bubble__figures {
+  fill: #f6d77a;
+  font: 800 calc(12px * var(--obs-inv)) var(--obs-mono);
+  paint-order: stroke;
+  stroke: rgba(4, 14, 20, 0.9);
+  stroke-width: 4px;
+}
+.obs-matrix .obs-point-label {
+  paint-order: stroke;
+  stroke: rgba(4, 14, 20, 0.85);
+  stroke-width: 4px;
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes obs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes obs-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes obs-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes obs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes obs-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes obs-pulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* ---------------------------------------------------------------- icons: drawn line icons, never emoji */
+.obs-ico {
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.22em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+g.obs-ico {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.obs-ico circle[r='.4'],
+.obs-ico circle[r='1.05'] {
+  fill: currentColor;
+}
+.obs-ico--sit .obs-ico__ring {
+  stroke-width: 2;
+  opacity: 0.55;
+}
+.obs-ico--sit .obs-ico__fill,
+.obs-ico--mark .obs-ico__fill {
+  fill: currentColor;
+  stroke: none;
+}
+.obs-ico--mark .obs-ico__frame {
+  stroke-width: 1.4;
+}
+.obs-ico--mark .obs-ico__empty {
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.obs-ico--chain {
+  margin-right: 2px;
+  color: #97e0e8;
+}
+.obs-ico.is-good {
+  color: #7fe0b0;
+}
+.obs-ico.is-bad {
+  color: #f07a68;
+}
+
+/* ---------------------------------------------------------------- boxes in the cartography's language */
+.obs-tone--cyan {
+  --tone: #97e0e8;
+}
+.obs-tone--gold {
+  --tone: #f6d77a;
+}
+.obs-tone--green {
+  --tone: #7fe0b0;
+}
+.obs-tone--red {
+  --tone: #f07a68;
+}
+.obs-tone--dim {
+  --tone: #8fa9b2;
+}
+.obs-hud-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tone, #97e0e8);
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.obs-hud-label .obs-ico {
+  width: 15px;
+  height: 15px;
+  vertical-align: 0;
+}
+.obs-hud-box {
+  margin: 0;
+  padding: 10px 12px 11px;
+  border: 1px dashed color-mix(in srgb, var(--tone) 70%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 5%, transparent);
+}
+.obs-hud-box__body {
+  margin-top: 6px;
+  color: #d4e6ea;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.obs-hud-box__body p {
+  margin: 0 0 6px;
+}
+.obs-hud-box__body p:last-child {
+  margin-bottom: 0;
+}
+.obs-hud-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.obs-hud-details > summary::-webkit-details-marker {
+  display: none;
+}
+/* A formula typeset as mathematics, as in a paper: one ivory ink, centred, room to breathe; a symbol lights up in
+   gold only under the pointer, with its bubble. */
+.obs-math {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 6px 0 0;
+  padding: 18px 4px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  color: #e9f1f3;
+  scrollbar-width: thin;
+}
+.obs-math .katex-display {
+  margin: 0;
+}
+.obs-math .katex {
+  font-size: 1.04em;
+}
+/* KaTeX stacks rows (fractions, cases, sub- and superscripts) in layers that overlap the rows above them: the pointer
+   passes through the layout and only the symbols catch it, so every symbol shows its bubble (DEC-090). */
+.obs-math .katex,
+.obs-math-inline .katex {
+  pointer-events: none;
+}
+.obs-math .katex [data-sym],
+.obs-math-inline .katex [data-sym] {
+  pointer-events: auto;
+}
+.obs-math [data-sym],
+.obs-math-inline [data-sym] {
+  border-radius: 3px;
+  cursor: help;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.obs-math [data-sym]:hover,
+.obs-math-inline [data-sym]:hover {
+  background: rgba(246, 215, 122, 0.16);
+  color: #f6d77a;
+}
+.obs-formula-box__hint {
+  margin: 10px 0 0;
+  color: #8fa6ad;
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.obs-formula-box__example {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(151, 224, 232, 0.12);
+  color: #cfe6ea;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* The formulas drawn inside a figure, in the same typeface as the typeset ones. */
+.obs-formula {
+  fill: #f2fbfd;
+  font:
+    400 calc(26px * var(--obs-inv, 1)) KaTeX_Main,
+    'Times New Roman',
+    serif;
+}
+.obs-formula .obs-sym {
+  fill: #f3dc96;
+  font-family: KaTeX_Math, 'Times New Roman', serif;
+  font-style: italic;
+  cursor: help;
+}
+.obs-formula .obs-sym:hover {
+  fill: #ffe9a8;
+}
+.obs-formula .obs-sym--up,
+.obs-formula .obs-sub,
+.obs-formula .obs-sup {
+  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-style: normal;
+}
+
+/* ---------------------------------------------------------------- the view's caption, the way home */
+.obs-plist__title {
+  margin: 0;
+}
+
+.obs-yearbar__trails {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 999px;
+  background: transparent;
+  color: #cfe6ea;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.obs-yearbar__trails.is-on {
+  border-color: rgba(246, 215, 122, 0.6);
+  color: #f6d77a;
+}
+.obs-yearbar__play .obs-ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+}
+
+/* ---------------------------------------------------------------- threshold lines instead of shaded boxes */
+.obs-band__line,
+.obs-zone-lines line {
+  stroke-width: 1.4;
+  stroke-dasharray: 6 5;
+}
+.obs-zone-lines line {
+  stroke: rgba(154, 174, 182, 0.55);
+}
+.obs-bubble__halo {
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.obs-back {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 10px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 999px;
+  text-decoration: none !important;
+}
+.obs-back:hover,
+.obs-back:focus-visible {
+  background: rgba(151, 224, 232, 0.14);
+}
+.obs-pill--home.is-on {
+  border-color: rgba(246, 215, 122, 0.6);
+  color: #f6d77a;
+}
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width: 1180px) {
+  .obs-watches {
+    grid-template-columns: repeat(5, minmax(170px, 1fr));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .obs-watch {
+    scroll-snap-align: start;
+  }
+  .obs-main {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+/* ---------------------------------------------------------------- phone: the side panel is a bottom sheet */
+@media (max-width: 767px) {
+  .obs-cockpit {
+    min-height: 0;
+  }
+  .obs-top {
+    padding: 10px 12px 6px;
+    gap: 6px;
+  }
+  .obs-top__title {
+    width: 100%;
+  }
+  .obs-top h1 {
+    overflow: hidden;
+    font-size: 16px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .obs-status {
+    display: none;
+  }
+  .obs-top__controls {
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .obs-top__controls > * {
+    flex: none;
+  }
+  .obs-watches {
+    grid-template-columns: repeat(5, 72%);
+    gap: 8px;
+    padding: 0 12px 8px;
+  }
+  .obs-watch {
+    padding: 8px 12px 6px;
+  }
+  .obs-watch__value {
+    font-size: 20px;
+  }
+  .obs-main {
+    display: block;
+    position: relative;
+    padding: 0;
+  }
+  .obs-stage-cell {
+    position: absolute;
+    inset: 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  .obs-side {
+    position: absolute;
+    z-index: 6;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28vh;
+    height: 28dvh;
+    border-radius: 18px 18px 0 0;
+    background: rgba(8, 24, 34, 0.94);
+    transition: height 0.3s ease;
+  }
+  .obs-side.is-open {
+    height: 86%;
+  }
+  .obs-side__handle {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-height: 24px;
+    padding: 8px 0 2px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .obs-side__handle span {
+    width: 44px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(151, 224, 232, 0.45);
+  }
+  .obs-tabs {
+    padding-top: 0;
+  }
+  .obs-cockpit .obs-zoom,
+  .obs-stage-cell:has(.obs-yearbar) .obs-zoom {
+    top: 52px;
+    bottom: auto;
+    left: auto;
+    right: 10px;
+    flex-direction: column;
+  }
+  .obs-cockpit .obs-zoom button + button {
+    border-left: 0;
+    border-top: 1px solid rgba(151, 224, 232, 0.15);
+  }
+  .obs-cockpit .obs-legend {
+    display: none;
+  }
+  .obs-yearbar,
+  .obs-stage-cell:has(.obs-yearbar) .obs-yearbar {
+    bottom: calc(28dvh + 8px);
+    padding: 6px 10px;
+  }
+  .obs-yearbar__ticks span:nth-child(even) {
+    visibility: hidden;
+  }
+  .obs-yearbar__year {
+    font-size: 18px;
+  }
+  .obs-tour {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(66% - 120px);
+  }
+  .obs-viewbar {
+    padding: 8px 8px 0;
+  }
+  .obs-viewbar__lens {
+    display: none;
+  }
+  .obs-prow {
+    grid-template-columns: 16px 14px minmax(0, 1fr) 56px;
+  }
+  .obs-prow__bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-watch,
+  .obs-scene-enter,
+  .obs-tour,
+  .obs-detail,
+  .obs-reading,
+  .obs-prow__bar i,
+  .obs-mbars__bar i {
+    animation: none;
+  }
+  .obs-spark__line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .obs-matrix .obs-bubble__pulse {
+    animation: none !important;
+  }
+  .obs-side,
+  .obs-prow,
+  .obs-watch {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- welcome, first visit */
+/* Centred on the screen, above the whole cockpit, at every size: no panel clips it (DEC-102). */
+.obs-cockpit .obs-welcome {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  width: min(560px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  overflow: auto;
+  padding: 18px 20px 16px;
+  border: 1px solid rgba(246, 215, 122, 0.55);
+  border-radius: 18px;
+  background: rgba(6, 20, 30, 0.9);
+  box-shadow:
+    0 0 60px rgba(246, 215, 122, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  animation: obs-rise 0.6s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.obs-welcome h2 {
+  margin: 8px 0 10px;
+  color: #f2fbfd;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.obs-welcome p {
+  margin: 0 0 10px;
+  color: #cfe1e6;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.obs-welcome p .obs-ico {
+  color: #97e0e8;
+}
+.obs-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-welcome {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the view's card: question, figures, key */
+.obs-vcard {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 14px;
+  background: rgba(6, 20, 30, 0.72);
+  backdrop-filter: blur(8px);
+}
+.obs-vcard__ask {
+  margin: 0;
+  color: #f2fbfd;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.obs-vcard__ask .obs-ico {
+  color: #97e0e8;
+}
+
+.obs-vcard__chains {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 12px 4px 0;
+  border-right: 1px dashed rgba(151, 224, 232, 0.25);
+  list-style: none;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.04em;
+}
+.obs-vcard__read {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 600 11.5px var(--obs-mono);
+  letter-spacing: 0.03em;
+}
+.obs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.obs-fact {
+  display: grid;
+  min-width: 120px;
+  padding: 6px 12px 7px;
+  border: 1px dashed rgba(151, 224, 232, 0.35);
+  border-radius: 10px;
+  --fact: #e6f6f8;
+}
+.obs-fact strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fact);
+  font: 800 20px/1.15 var(--obs-mono);
+  white-space: nowrap;
+}
+.obs-fact span {
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.obs-fact.is-good {
+  --fact: #7fe0b0;
+  border-color: rgba(127, 224, 176, 0.5);
+}
+.obs-fact.is-bad {
+  --fact: #f07a68;
+  border-color: rgba(240, 122, 104, 0.5);
+}
+.obs-fact.is-flat {
+  --fact: #c9d6dc;
+}
+.obs-tour .obs-facts,
+.obs-detail .obs-facts,
+.obs-reading .obs-facts {
+  margin: 0 0 10px;
+}
+.obs-welcome__lines {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  color: #d9eef1;
+  font-size: 14.5px;
+}
+.obs-welcome__lines .obs-ico {
+  color: #97e0e8;
+}
+.obs-tour__look {
+  margin: 0 0 10px;
+  color: #cfe6ea;
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  .obs-vcard {
+    margin: 6px 8px 0;
+    padding: 8px 10px;
+  }
+  .obs-vcard__ask {
+    font-size: 14px;
+  }
+  .obs-vcard__chains,
+  .obs-vcard__read {
+    display: none;
+  }
+  .obs-fact {
+    min-width: 0;
+    padding: 4px 8px;
+  }
+  .obs-fact strong {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- decision board */
+.obs-board {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: auto;
+  padding: 14px 16px 18px;
+  background: rgba(5, 16, 24, 0.96);
+  animation: obs-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.obs-board__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.obs-board__head h2 {
+  margin: 6px 0 0;
+  color: #f2fbfd;
+  font-size: 20px;
+}
+.obs-board__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.obs-board__group {
+  display: grid;
+  gap: 8px;
+}
+.obs-board__group--limits {
+  grid-column: 1 / -1;
+}
+.obs-board__card {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px dashed rgba(151, 224, 232, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+.obs-board__card:hover {
+  transform: translateY(-2px);
+  background: rgba(151, 224, 232, 0.06);
+}
+.obs-board__card.is-bad {
+  --tone: #f07a68;
+  border-color: rgba(240, 122, 104, 0.5);
+}
+.obs-board__card.is-good {
+  --tone: #7fe0b0;
+  border-color: rgba(127, 224, 176, 0.5);
+}
+.obs-board__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: #eef9fb;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.obs-board__name .obs-ico {
+  color: #97e0e8;
+}
+.obs-board__figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.obs-board__figures b {
+  color: var(--tone, #e6f6f8);
+  font: 800 19px var(--obs-mono);
+}
+.obs-board__figures small {
+  margin-right: 6px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.obs-board__spark {
+  width: 80px;
+  height: 24px;
+  margin-left: auto;
+  align-self: center;
+  overflow: visible;
+}
+.obs-board__spark path {
+  fill: none;
+  stroke: rgba(201, 214, 220, 0.7);
+  stroke-width: 1.5;
+}
+.obs-board__spark circle {
+  fill: #c9d6dc;
+}
+.obs-board__spark.is-bad circle {
+  fill: #f07a68;
+}
+.obs-board__spark.is-good circle {
+  fill: #7fe0b0;
+}
+.obs-board__levers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.obs-board__lever {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid rgba(246, 215, 122, 0.55);
+  border-radius: 999px;
+  color: #f6d77a;
+  font: 700 12px var(--obs-mono);
+}
+.obs-board__gauge {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(151, 224, 232, 0.12);
+}
+.obs-board__gauge i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: #f07a68;
+}
+.obs-board__note {
+  margin: 0;
+  color: #7fe0b0;
+  font: 700 12px var(--obs-mono);
+}
+.obs-board__limits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-board__limits li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px dashed rgba(143, 169, 178, 0.55);
+  border-radius: 999px;
+  color: #c9d6dc;
+  font-size: 12px;
+  cursor: help;
+}
+
+.obs-board__legend {
+  margin: 10px 0 0;
+  color: var(--obs-dim);
+  font: 600 12px var(--obs-mono);
+}
+.obs-cockpit .obs-tour {
+  z-index: 6;
+}
+.obs-cockpit .obs-zoom__whole {
+  width: auto;
+  padding: 0 12px;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.obs-cockpit .obs-legend {
+  left: 230px;
+  max-width: calc(100% - 250px);
+}
+
+/* ---------------------------------------------------------------- compact chrome: the figure gets the screen */
+.obs-top {
+  padding: 8px 20px 6px;
+}
+.obs-top h1 {
+  margin: 2px 0 0;
+  font-size: clamp(17px, 1.45vw, 22px);
+}
+.obs-watches {
+  padding-bottom: 8px;
+}
+.obs-watch {
+  gap: 0;
+  padding: 7px 12px 6px;
+}
+.obs-watch__value {
+  font-size: 19px;
+}
+.obs-watch__label {
+  font-size: 12px;
+}
+.obs-vcard {
+  grid-template-columns: minmax(220px, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+  padding: 8px 14px;
+}
+.obs-vcard__ask {
+  grid-column: 1;
+}
+.obs-vcard__read {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.obs-fact {
+  min-width: 96px;
+  padding: 4px 10px 5px;
+}
+.obs-fact strong {
+  font-size: 17px;
+}
+/* On the matrix the key line says what the legend said: the bottom is left to the year bar. */
+.obs-stage-cell:has(.obs-yearbar) .obs-legend {
+  display: none;
+}
+.obs-stage-cell:has(.obs-yearbar) .obs-zoom {
+  bottom: 14px;
+}
+.obs-yearbar {
+  left: auto;
+  right: 14px;
+  width: min(640px, calc(100% - 250px));
+  transform: none;
+}
+@media (max-width: 1180px) {
+  .obs-vcard {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .obs-yearbar,
+  .obs-stage-cell:has(.obs-yearbar) .obs-yearbar {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}
+
+.obs-top {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.obs-top__controls {
+  flex-wrap: nowrap;
+}
+.obs-top__controls .obs-pill,
+.obs-top__controls .obs-seg button {
+  padding: 0 11px;
+}
+@media (max-width: 1280px) {
+  .obs-top {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------------------------------------------------------------- phone: the figure first */
+@media (max-width: 767px) {
+  .obs-side {
+    height: 12vh;
+    height: 12dvh;
+    min-height: 92px;
+  }
+  .obs-yearbar,
+  .obs-stage-cell:has(.obs-yearbar) .obs-yearbar {
+    bottom: calc(max(12dvh, 92px) + 8px);
+  }
+  .obs-cockpit .obs-zoom,
+  .obs-stage-cell:has(.obs-yearbar) .obs-zoom {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+    flex-direction: row;
+  }
+  .obs-cockpit .obs-zoom button + button {
+    border-top: 0;
+    border-left: 1px solid rgba(151, 224, 232, 0.15);
+  }
+  .obs-zoom__whole span {
+    display: none;
+  }
+  .obs-cockpit .obs-zoom__whole {
+    width: 42px;
+    padding: 0;
+  }
+  .obs-watch__label,
+  .obs-watch__trend {
+    display: none;
+  }
+  .obs-watches {
+    grid-template-columns: repeat(5, 46%);
+  }
+  .obs-vcard__row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .obs-vcard__row .obs-facts {
+    flex-wrap: nowrap;
+  }
+  .obs-fact {
+    flex: none;
+  }
+}
+
+/* ---------------------------------------------------------------- hover bubble */
+.obs-tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 300px;
+  padding: 10px 13px 11px;
+  border: 1px solid rgba(151, 224, 232, 0.35);
+  border-radius: 12px;
+  background: rgba(6, 18, 26, 0.97);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: #d9eef1;
+  font-size: 12.5px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+.obs-tip__kicker {
+  margin: 0 0 3px;
+  color: var(--obs-dim);
+  font: 600 11px var(--obs-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.obs-tip__title {
+  margin: 0;
+  color: #f2fbfd;
+  font-size: 14px;
+  font-weight: 650;
+}
+.obs-tip__rows {
+  display: grid;
+  gap: 2px;
+  margin: 7px 0 0;
+}
+.obs-tip__rows div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 8px;
+}
+.obs-tip__rows dt {
+  color: var(--obs-dim);
+}
+.obs-tip__rows dd {
+  margin: 0;
+  color: #eef9fb;
+  font-weight: 600;
+}
+.obs-tip__note {
+  margin: 7px 0 0;
+  color: #b9cdd3;
+}
+.obs-tip .obs-ico {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ---------------------------------------------------------------- view arrows */
+.obs-viewbar__step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--obs-dim);
+  font: 600 12px var(--obs-mono);
+}
+.obs-viewbar__step button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--obs-glass-line);
+  border-radius: 50%;
+  background: transparent;
+  color: #cfe6ea;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.obs-viewbar__step button:hover {
+  background: rgba(151, 224, 232, 0.12);
+}
+
+/* ---------------------------------------------------------------- calm layout: air, fewer lines, lighter type */
+@media (min-width: 768px) {
+  .obs-top {
+    padding: 14px 28px 12px;
+  }
+  .obs-top h1 {
+    margin-top: 4px;
+    font-size: clamp(19px, 1.6vw, 25px);
+  }
+  .obs-watches {
+    gap: 14px;
+    padding: 0 28px 18px;
+  }
+  .obs-watch {
+    gap: 3px;
+    padding: 12px 16px 11px;
+    border-color: rgba(151, 224, 232, 0.12);
+    border-radius: 16px;
+    background: rgba(8, 26, 38, 0.5);
+  }
+  .obs-watch.is-on {
+    border-color: rgba(246, 215, 122, 0.5);
+    box-shadow: inset 0 2px 0 #f6d77a;
+  }
+  .obs-watch__value {
+    font-size: 22px;
+  }
+  .obs-main {
+    gap: 18px;
+    padding: 0 28px 22px;
+  }
+  .obs-viewbar {
+    gap: 14px;
+    padding: 14px 18px 0;
+  }
+  .obs-vcard {
+    margin: 14px 18px 0;
+    padding: 0 0 14px;
+    border: 0;
+    border-bottom: 1px solid rgba(151, 224, 232, 0.08);
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    row-gap: 6px;
+    column-gap: 28px;
+  }
+  .obs-vcard__ask {
+    font-size: 17px;
+  }
+  .obs-vcard__read {
+    color: var(--color-text-muted);
+    font: 400 12.5px var(--font-sans, inherit);
+    letter-spacing: 0;
+  }
+  .obs-side__body {
+    padding: 18px 22px 26px;
+  }
+  .obs-detail {
+    gap: 22px;
+  }
+  .obs-plist__rows {
+    gap: 6px;
+  }
+  .obs-prow {
+    padding: 10px 10px;
+  }
+}
+
+/* Figures as plain numbers, separated by a hairline, no box around each one. */
+.obs-fact {
+  min-width: 0;
+  padding: 0 18px;
+  border: 0;
+  border-left: 1px solid rgba(151, 224, 232, 0.14);
+  border-radius: 0;
+  background: transparent;
+}
+.obs-fact:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.obs-fact.is-good,
+.obs-fact.is-bad {
+  border-color: rgba(151, 224, 232, 0.14);
+}
+.obs-fact strong {
+  font-size: 22px;
+}
+.obs-fact span {
+  font-size: 12px;
+}
+.obs-hud-label {
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.obs-block {
+  border: 0;
+  background: rgba(255, 255, 255, 0.025);
+  padding: 14px 14px 12px;
+}
+.obs-hud-box {
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+}
+
+.obs-board__card {
+  border-style: solid;
+  border-color: rgba(151, 224, 232, 0.14);
+}
+.obs-board__card.is-bad {
+  border-color: rgba(240, 122, 104, 0.35);
+}
+.obs-board__card.is-good {
+  border-color: rgba(127, 224, 176, 0.35);
+}
+@media (max-width: 767px) {
+  .obs-fact {
+    padding: 0 12px;
+  }
+  .obs-fact strong {
+    font-size: 17px;
+  }
+}
+
+/* ---------------------------------------------------------------- watch tiles: four clean lines */
+.obs-watch__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--obs-dim);
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.obs-watch__head .obs-ico {
+  width: 15px;
+  height: 15px;
+  color: #97e0e8;
+}
+.obs-watch__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.obs-watch__chip {
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.obs-watch__trend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--obs-dim);
+  font: 500 12px var(--obs-mono);
+  white-space: nowrap;
+}
+.obs-watch__trend b {
+  color: #d9eef1;
+  font-weight: 700;
+}
+.obs-watch__trend .obs-spark {
+  flex: 1;
+  min-width: 40px;
+  height: 22px;
+}
+.obs-watch__chains {
+  gap: 12px;
+  font-size: 15px;
+}
+.obs-watch__chains span {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* ---------------------------------------------------------------- evidence of a tapped element */
+.obs-evidence {
+  display: grid;
+  gap: 16px;
+  animation: obs-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.obs-evidence .obs-link {
+  justify-self: start;
+}
+.obs-evidence__kicker {
+  margin: 0;
+  color: var(--obs-dim);
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.obs-evidence h3 {
+  margin: -8px 0 0;
+  color: #f2fbfd;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.obs-evidence .obs-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+.obs-evidence .obs-fact {
+  padding: 0;
+  border: 0;
+}
+.obs-evidence .obs-fact strong {
+  font-size: 21px;
+  white-space: normal;
+}
+.obs-evidence__note {
+  margin: 0;
+  color: #d9eef1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.obs-evidence__note .obs-ico {
+  color: #f6d77a;
+}
+.obs-evidence__line {
+  margin: 0;
+}
+.obs-evidence__line svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.obs-evidence__line path {
+  fill: none;
+  stroke: #97e0e8;
+  stroke-width: 1.8;
+}
+.obs-evidence__line circle {
+  fill: #97e0e8;
+}
+.obs-evidence__line figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--obs-dim);
+  font: 500 12px var(--obs-mono);
+}
+.obs-evidence__line b {
+  color: #f2fbfd;
+  font-size: 15px;
+}
+
+/* ---------------------------------------------------------------- the view's header: question on its line, figures below */
+.obs-vcard {
+  grid-template-columns: minmax(0, 1fr);
+}
+.obs-vcard__ask,
+.obs-vcard__read {
+  grid-column: 1;
+  grid-row: auto;
+}
+
+.obs-vcard__chains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  order: 2;
+  padding: 0;
+  border: 0;
+}
+/* The stage card ends where its figure ends (its box gets the height the figure needs). */
+@media (min-width: 768px) {
+  .obs-stage-cell {
+    align-self: start;
+    max-height: 100%;
+  }
+  .obs-stage-box {
+    flex: 0 1 auto;
+    min-height: 320px;
+  }
+}
+
+/* ---------------------------------------------------------------- vertical layout (desktop and tablet)
+   The figure card takes the height its figure needs (the stage reports it) and never leaves space under itself.
+   The extra height of a tall window goes first to the top: the title and the scorecards, whose trend lines grow.
+   In a short window the figure card shrinks, not the scorecards. */
+@media (min-width: 768px) {
+  .obs-cockpit {
+    display: flex;
+    flex-direction: column;
+  }
+  .obs-top {
+    flex: none;
+    padding: 22px 28px 18px;
+  }
+  .obs-top h1 {
+    margin-top: 8px;
+    font-size: clamp(22px, 2vw, 30px);
+  }
+  .obs-watches {
+    flex: 1 1 auto;
+    min-height: min-content;
+    max-height: 300px;
+    padding: 4px 28px 22px;
+    align-items: stretch;
+  }
+  .obs-watch {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 18px 12px;
+  }
+  .obs-watch__value {
+    font-size: 26px;
+  }
+  .obs-watch__trend {
+    flex: 1;
+    align-items: flex-end;
+    min-height: 26px;
+  }
+  .obs-watch__trend .obs-spark {
+    align-self: stretch;
+    height: auto;
+    min-height: 22px;
+    max-height: 130px;
+  }
+  .obs-main {
+    flex: 0.0001 1 auto;
+    min-height: 0;
+  }
+  .obs-side {
+    contain: size;
+  }
+  .obs-stage-cell {
+    align-self: stretch;
+    max-height: none;
+  }
+  .obs-stage-box {
+    flex: 1 1 auto;
+    min-height: 280px;
+  }
+}
+/* Air, not taller lines: the extra height spaces the title and the scorecards; a trend line keeps a sober height,
+   so a small change does not look dramatic. The title stays on one line, the buttons never wrap their text. */
+@media (min-width: 768px) {
+  .obs-top {
+    padding: clamp(14px, 2.4vh, 34px) 28px clamp(12px, 2vh, 28px);
+  }
+  .obs-top h1 {
+    font-size: clamp(21px, 1.75vw, 28px);
+    white-space: nowrap;
+  }
+  .obs-top__controls .obs-pill,
+  .obs-top__controls .obs-seg button,
+  .obs-top__controls .obs-select {
+    white-space: nowrap;
+  }
+  .obs-watches {
+    max-height: 250px;
+    padding-bottom: clamp(16px, 2.6vh, 36px);
+  }
+  .obs-watch {
+    justify-content: space-between;
+    gap: 6px;
+    padding: clamp(12px, 1.6vh, 20px) 18px;
+  }
+  .obs-watch__trend {
+    flex: none;
+    min-height: 0;
+    margin-top: 6px;
+  }
+  .obs-watch__trend .obs-spark {
+    align-self: center;
+    height: 26px;
+    max-height: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1280px) {
+  .obs-top h1 {
+    white-space: normal;
+  }
+}
+/* Icon buttons are round: a plain sign inside one frame, never a circled sign inside a square. */
+.obs-icon-btn {
+  border-radius: 50%;
+}
+.obs-icon-btn .obs-ico {
+  width: 16px;
+  height: 16px;
+  vertical-align: 0;
+}
+/* Grow factors: the scorecards take the extra height first (100 to 1); once they reach their maximum, the figure card
+   takes all the rest, so nothing is left empty at the bottom. (A factor below 1 would only hand out that fraction.) */
+@media (min-width: 768px) {
+  .obs-watches {
+    flex: 100 1 auto;
+  }
+  .obs-main {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------------------------------------------------------------- the balance line (exports = imports), in white:
+   a reference, never the colour of a data series */
+.obs-key-line line {
+  stroke: #f2fbfd;
+  stroke-width: 2.2;
+  opacity: 0.9;
+}
+.obs-key-line text {
+  fill: #f2fbfd;
+  font: 700 calc(11px * var(--obs-inv)) var(--obs-mono);
+  letter-spacing: 0.08em;
+  paint-order: stroke;
+  stroke: rgba(4, 14, 20, 0.9);
+  stroke-width: 4px;
+}
+.obs-watch__value {
+  white-space: nowrap;
+}
+
+/* ================================================================ rhythm: one spacing scale for the whole cockpit
+   Wide between levels of information (section → title → figures → key), tight within one group (a value and its
+   label). Every panel uses the same steps. */
+.obs-cockpit {
+  --gap-tight: 6px;
+  --gap-group: 16px;
+  --gap-level: 30px;
+  --gap-section: 40px;
+}
+
+/* ---------------------------------------------------------------- the title section */
+.obs-top__sub {
+  margin: 0;
+  color: #b9cdd3;
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (min-width: 768px) {
+  .obs-top {
+    align-items: center;
+    padding: var(--gap-section) 28px 26px;
+  }
+  .obs-top__title {
+    display: grid;
+    gap: 0;
+  }
+  .obs-crumb {
+    margin-bottom: 16px;
+  }
+  .obs-top h1 {
+    margin: 0;
+    font-size: clamp(26px, 2.3vw, 38px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  .obs-top__sub {
+    margin-top: 10px;
+  }
+  .obs-top__controls {
+    align-self: center;
+  }
+}
+@media (max-width: 767px) {
+  .obs-top__sub {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the view header: tabs, question, figures, key */
+@media (min-width: 768px) {
+  .obs-viewbar {
+    padding: 18px 20px 0;
+  }
+  .obs-vcard {
+    margin: var(--gap-level) 20px 0;
+    padding-bottom: var(--gap-level);
+    row-gap: 0;
+  }
+  .obs-vcard__ask {
+    margin-bottom: var(--gap-group);
+    font-size: 19px;
+  }
+  .obs-vcard__row {
+    gap: var(--gap-group) 32px;
+  }
+  .obs-vcard__read {
+    margin-top: var(--gap-group);
+  }
+  .obs-fact {
+    gap: var(--gap-tight);
+  }
+}
+
+/* ---------------------------------------------------------------- scorecards */
+.obs-watch__head {
+  margin-bottom: 10px;
+}
+.obs-watch__label {
+  margin-top: var(--gap-tight);
+}
+.obs-watch__trend {
+  margin-top: var(--gap-group);
+}
+
+/* ---------------------------------------------------------------- side panel: list, detail, evidence, reading */
+.obs-side__body {
+  padding: var(--gap-level) 22px 28px;
+}
+.obs-plist__head {
+  gap: var(--gap-group);
+  margin-bottom: var(--gap-level);
+}
+
+.obs-plist__tools {
+  margin-top: var(--gap-tight);
+}
+.obs-plist__rows {
+  gap: 10px;
+}
+.obs-detail,
+.obs-evidence,
+.obs-reading {
+  gap: var(--gap-level);
+}
+.obs-detail__head h3 {
+  margin: 6px 0 var(--gap-group);
+}
+.obs-detail__pills {
+  gap: 8px;
+}
+.obs-block {
+  padding: 20px 20px 18px;
+}
+.obs-block__hint {
+  margin: 10px 0 var(--gap-group);
+}
+.obs-lever {
+  padding: 20px 22px;
+}
+.obs-lever__text {
+  margin-top: 12px;
+}
+.obs-bench caption {
+  margin-bottom: var(--gap-group);
+}
+.obs-hud-box {
+  padding: 18px 20px;
+}
+.obs-hud-box__body {
+  margin-top: 14px;
+}
+
+/* ---------------------------------------------------------------- tour, welcome, decision board */
+.obs-tour {
+  padding: 22px 24px 18px;
+}
+.obs-tour h2 {
+  margin: var(--gap-group) 0 var(--gap-group);
+}
+.obs-tour__look {
+  margin-bottom: var(--gap-group);
+}
+.obs-tour .obs-facts {
+  margin-bottom: var(--gap-level);
+}
+.obs-welcome {
+  padding: 24px 26px 22px;
+}
+.obs-welcome h2 {
+  margin: var(--gap-group) 0 var(--gap-level);
+}
+.obs-welcome__lines {
+  gap: var(--gap-group);
+  margin-bottom: var(--gap-level);
+}
+.obs-board {
+  padding: var(--gap-level) 24px 28px;
+}
+.obs-board__head {
+  margin-bottom: var(--gap-level);
+}
+.obs-board__grid {
+  gap: var(--gap-level) 20px;
+}
+.obs-board__group {
+  gap: var(--gap-group);
+}
+.obs-board__card {
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+/* ---------------------------------------------------------------- title section, final layout
+   Row 1: the path back and the controls. Row 2: the title, on its own full line. Row 3: the headline question.
+   The scorecards keep their natural height; the figure card takes the rest of the window. */
+@media (min-width: 768px) {
+  .obs-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'crumb controls'
+      'title title'
+      'sub sub';
+    align-items: center;
+    row-gap: 0;
+    column-gap: 24px;
+  }
+  .obs-top__title {
+    display: contents;
+  }
+  .obs-crumb {
+    grid-area: crumb;
+    margin: 0;
+  }
+  .obs-top__controls {
+    grid-area: controls;
+  }
+  .obs-top h1 {
+    grid-area: title;
+    margin-top: 22px;
+    white-space: normal;
+  }
+  .obs-top__sub {
+    grid-area: sub;
+  }
+  .obs-watches {
+    flex: 0 0 auto;
+    max-height: none;
+  }
+  .obs-main {
+    flex: 1 1 auto;
+  }
+}
+/* A short window: the same order, a little tighter, so the figure keeps its room. */
+@media (min-width: 768px) and (max-height: 960px) {
+  .obs-top {
+    padding-top: 18px;
+    padding-bottom: 16px;
+  }
+  .obs-top h1 {
+    margin-top: 14px;
+    font-size: clamp(24px, 2vw, 30px);
+  }
+  .obs-top__sub {
+    margin-top: 6px;
+  }
+  .obs-watches {
+    padding-bottom: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- concept chips: what each idea is, why it matters */
+.obs-concepts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: var(--gap-group, 12px) 0 0;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+}
+.obs-concepts__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--obs-dim);
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.obs-concepts__label .obs-ico {
+  color: #f6d77a;
+}
+.obs-concept {
+  color: #cfe6ea;
+  text-decoration: underline dotted rgba(151, 224, 232, 0.65);
+  text-underline-offset: 4px;
+  cursor: help;
+}
+a.obs-concept {
+  cursor: pointer;
+}
+.obs-concept:hover,
+.obs-concept:focus-visible {
+  color: #97e0e8;
+}
+.obs-detail__head .obs-concepts,
+.obs-board__head .obs-concepts {
+  margin-top: var(--gap-group, 12px);
+}
+
+/* ---------------------------------------------------------------- panel headers: one level, one breath
+   Back link → kicker and title → pills → concepts → figures, each separated by a full step. */
+.obs-detail__head,
+.obs-evidence,
+.obs-reading {
+  display: grid;
+}
+.obs-detail__head .obs-link,
+.obs-evidence > .obs-link {
+  justify-self: start;
+  margin-bottom: 26px;
+}
+.obs-detail__head .obs-micro,
+.obs-evidence__kicker {
+  margin-bottom: 8px;
+}
+.obs-detail__head h3 {
+  margin: 0 0 22px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.obs-detail__pills {
+  row-gap: 12px;
+}
+.obs-detail__head .obs-concepts {
+  margin-top: 24px;
+}
+.obs-detail > .obs-facts {
+  margin-top: 8px;
+}
+.obs-evidence h3 {
+  margin: 0;
+}
+.obs-plist__head .obs-concepts {
+  margin: 0 0 4px;
+}
+.obs-reading > .obs-hud-label {
+  margin-bottom: 4px;
+}
+.obs-reading h3 {
+  margin: 0 0 6px;
+}
+
+/* ---------------------------------------------------------------- folded boxes: say they open
+   A box that holds secondary information (how it is measured, the full analysis, what a watch found) is folded; its
+   label carries a chevron that turns when it opens. */
+.obs-hud-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.obs-hud-details > summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: #8fa6ad;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.2s ease;
+}
+.obs-hud-details[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.obs-hud-details > summary:hover::after {
+  color: #e9f1f3;
+}
+.obs-hud-details[open] > .obs-hud-box__body {
+  margin-top: 18px;
+}
+
+/* ---------------------------------------------------------------- inside a box: one block, one breath
+   Paragraphs and bullets of a reading stand apart, so each fact reads on its own. */
+.obs-cockpit .obs-hud-box__body {
+  line-height: 1.6;
+}
+.obs-cockpit .obs-hud-box__body > * + * {
+  margin-top: 18px;
+}
+.obs-cockpit .obs-hud-box__body p {
+  margin: 0;
+}
+.obs-cockpit .obs-hud-box__body ul {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 18px;
+}
+.obs-cockpit .obs-hud-box__body li > ul {
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ---------------------------------------------------------------- key figures: each in its own coloured box
+   Red = bad for Europe, green = good, grey = no change; figures without a verdict take distinct calm hues, so every
+   figure stands apart at a glance. */
+.obs-cockpit .obs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.obs-cockpit .obs-facts .obs-fact {
+  --fact: #7fd8e6;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 104px;
+  padding: 10px 16px 12px;
+  border: 1px solid color-mix(in srgb, var(--fact) 42%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fact) 9%, transparent);
+}
+.obs-cockpit .obs-facts .obs-fact.is-good {
+  --fact: #7fe0b0;
+}
+.obs-cockpit .obs-facts .obs-fact.is-bad {
+  --fact: #f07a68;
+}
+.obs-cockpit .obs-facts .obs-fact.is-warn {
+  --fact: #e8b77e;
+}
+.obs-cockpit .obs-facts .obs-fact.is-flat {
+  --fact: #9aaeb6;
+}
+.obs-cockpit .obs-facts .obs-fact strong {
+  color: var(--fact);
+}
+.obs-cockpit .obs-facts .obs-fact span {
+  color: #d4e6ea;
+}
+
+/* ---------------------------------------------------------------- a label whose description lives in its bubble */
+.obs-has-tip {
+  cursor: help;
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------- the Decision button: the page's outcome, in gold */
+.obs-top .obs-pill.obs-pill--decision {
+  border-color: #f6d77a;
+  background: #f6d77a;
+  color: #061018;
+  font-weight: 700;
+}
+.obs-top .obs-pill.obs-pill--decision:hover,
+.obs-top .obs-pill.obs-pill--decision:focus-visible {
+  border-color: #ffe9a8;
+  background: #ffe9a8;
+  color: #061018;
+}
+.obs-top .obs-pill.obs-pill--decision svg {
+  color: #061018;
+}
+
+/* ---------------------------------------------------------------- flags: beside the name, one text-line high */
+.obs-flag {
+  display: inline-block;
+  width: auto;
+  height: 0.85em;
+  margin-right: 0.3em;
+  border-radius: 2px;
+  outline: 1px solid rgba(255, 255, 255, 0.18);
+  outline-offset: -1px;
+  vertical-align: -0.08em;
+}
+h3 .obs-flag {
+  height: 0.75em;
+  margin-right: 0.35em;
+}
+.obs-flag-svg {
+  overflow: hidden;
+}
+.obs-mlist strong.is-flat {
+  color: #9aaeb6;
+}
+
+/* ---------------------------------------------------------------- the view card in two columns (DEC-063)
+   Key figures on the left; how to read the figure (chain legend, key, concepts) on the right. The card stays low, so
+   the figure keeps the height of the screen. */
+.obs-cockpit .obs-vcard__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-group) 32px;
+  margin-top: var(--gap-group);
+}
+.obs-cockpit .obs-vcard__keys {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.obs-cockpit .obs-vcard__keys > * {
+  margin: 0;
+}
+.obs-cockpit .obs-vcard__keys .obs-concepts {
+  margin: 0;
+}
+@media (max-width: 1023px) {
+  .obs-cockpit .obs-vcard__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- five colours for every range (DEC-064)
+   Red, orange, yellow, blue, green: worst to best for Europe, thresholds per measure in utils/levels.ts. */
+.obs-cockpit .obs-facts .obs-fact.is-l1 {
+  --fact: #f07a68;
+}
+.obs-cockpit .obs-facts .obs-fact.is-l2 {
+  --fact: #f2a65a;
+}
+.obs-cockpit .obs-facts .obs-fact.is-l3 {
+  --fact: #f1d36b;
+}
+.obs-cockpit .obs-facts .obs-fact.is-l4 {
+  --fact: #7fb2f0;
+}
+.obs-cockpit .obs-facts .obs-fact.is-l5 {
+  --fact: #7fe0b0;
+}
+.obs-legend .obs-legend__title {
+  color: #e9f1f3;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- the splitter: the reader sets the panel's width */
+.obs-splitter {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .obs-cockpit .obs-main {
+    grid-template-columns: minmax(0, 1fr) 20px var(--side-w, minmax(360px, 30vw));
+    column-gap: 0;
+  }
+  .obs-splitter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .obs-splitter span {
+    width: 4px;
+    height: 56px;
+    border-radius: 2px;
+    background: rgba(151, 224, 232, 0.22);
+    transition:
+      background-color 0.15s ease,
+      height 0.15s ease;
+  }
+  .obs-splitter:hover span,
+  .obs-splitter:focus-visible span {
+    height: 96px;
+    background: #a9e7f1;
+  }
+  .obs-splitter:focus-visible {
+    outline: none;
+  }
+}
+
+/* ---------------------------------------------------------------- sub-sections of a panel: one level per line (DEC-065)
+   Every sub-section reads the same way: its title, then its verdict, then its content, then its source, each a full
+   step apart, so a reader finds the same thing in the same place everywhere. */
+.obs-cockpit .obs-sub,
+.obs-cockpit .obs-detail > .obs-block,
+.obs-cockpit .obs-detail > .obs-lever,
+.obs-cockpit .obs-detail > .obs-bench,
+.obs-cockpit .obs-evidence > .obs-block {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid rgba(151, 224, 232, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.obs-cockpit .obs-sub > *,
+.obs-cockpit .obs-detail > .obs-block > *,
+.obs-cockpit .obs-detail > .obs-lever > * {
+  margin: 0;
+}
+.obs-cockpit .obs-sub__title,
+.obs-cockpit .obs-block h4 {
+  margin: 0;
+  color: #a9e7f1;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.obs-prod__mark {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid rgba(151, 224, 232, 0.2);
+  border-radius: 999px;
+  color: #e9f1f3;
+  font-size: 13px;
+  font-weight: 600;
+}
+.obs-prod__fact {
+  color: #e9f1f3;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.obs-prod__quote {
+  margin: 0;
+  padding: 4px 0 4px 16px;
+  border-left: 2px solid rgba(151, 224, 232, 0.35);
+  color: #b9cdd3;
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.6;
+}
+.obs-prod__source {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(151, 224, 232, 0.1);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.obs-prod__source-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8fa6ad;
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.obs-prod__source small {
+  color: #8fa6ad;
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- the chain legend: one chain per line, always */
+.obs-cockpit .obs-vcard__chains {
+  display: grid;
+  grid-auto-flow: row;
+  justify-items: start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-cockpit .obs-vcard__chains li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.obs-zone-row__sub {
+  opacity: 0.75;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* ---------------------------------------------------------------- a reading in parts: one idea per line (DEC-068) */
+.obs-parts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-parts li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  line-height: 1.55;
+}
+.obs-parts__icon {
+  display: inline-flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+.obs-parts__icon .obs-ico {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------------------------------------------------------------- the stacked supply chart */
+.obs-stack-band {
+  transition: opacity 0.2s ease;
+}
+.obs-stack-cursor {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+  pointer-events: none;
+}
+.obs-stack-frame {
+  fill: none;
+  stroke: rgba(151, 224, 232, 0.22);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- small labels, readable (DEC-070)
+   Kickers, box labels, tabs, captions: never under 12 px (11 px for the tiniest marks), in every panel. */
+
+/* Priority rows: the name and its line of figures wrap instead of being cut (a text never leaves its box, DEC-061). */
+.obs-cockpit .obs-prow strong,
+.obs-cockpit .obs-prow small {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+
+/* ---------------------------------------------------------------- one fact per line, everywhere (DEC-070) */
+.obs-line {
+  display: block;
+}
+.obs-hud-label__text {
+  display: grid;
+  gap: 3px;
+}
+.obs-hud-label__sub {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  opacity: 0.78;
+}
+.obs-hud-label:has(.obs-hud-label__text) {
+  align-items: flex-start;
+}
+.obs-hud-label:has(.obs-hud-label__text) > .obs-ico {
+  margin-top: 1px;
+}
+.obs-tab__count {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(151, 224, 232, 0.14);
+  font-size: 0.92em;
+}
+.obs-vcard__read {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.obs-crumb > span[data-tip] {
+  display: inline-grid;
+  gap: 2px;
+  vertical-align: top;
+}
+.obs-welcome__lines li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------- the formula box: room around the formula */
+.obs-cockpit .obs-math {
+  margin-top: 10px;
+  padding: 26px 10px 24px;
+}
+.obs-cockpit .obs-formula-box__hint {
+  margin: 16px 0 0;
+}
+.obs-cockpit .obs-formula-box__example {
+  margin: 26px 0 0;
+  padding-top: 20px;
+}
+.obs-lever__text {
+  display: grid;
+  gap: 10px;
+}
+.obs-lever__one {
+  margin: 0;
+}
+.obs-lever__one .obs-line:first-child,
+.obs-board__lever .obs-line:first-child {
+  font-weight: 700;
+}
+.obs-board__lever {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* ---------------------------------------------------------------- stage images and element tiles (DEC-071) */
+.obs-element {
+  display: inline-block;
+  width: 1.45em;
+  height: 1.45em;
+  vertical-align: -0.35em;
+}
+.obs-element__box {
+  fill: rgba(246, 215, 122, 0.1);
+  stroke: rgba(246, 215, 122, 0.75);
+  stroke-width: 1.2;
+}
+.obs-element__number {
+  fill: rgba(246, 215, 122, 0.85);
+  font: 600 6px var(--obs-mono);
+}
+.obs-element__symbol {
+  fill: #f6d77a;
+  font: 700 12px var(--font-sans);
+}
+.obs-stage-glyph {
+  color: #cfe6ea;
+}
+
+/* ---------------------------------------------------------------- boxes: generous room (DEC-070 follow-up)
+   Every box breathes: wide padding, a full step between its blocks, the formula well clear of its hint and example. */
+.obs-cockpit .obs-hud-box {
+  padding: 22px 24px;
+}
+.obs-cockpit .obs-hud-box__body > * + * {
+  margin-top: 22px;
+}
+.obs-cockpit .obs-hud-details[open] > .obs-hud-box__body {
+  margin-top: 22px;
+}
+.obs-cockpit .obs-formula-box .obs-math {
+  margin-top: 12px;
+  padding: 34px 12px 32px;
+}
+.obs-cockpit .obs-formula-box .obs-formula-box__hint {
+  margin-top: 22px;
+}
+.obs-cockpit .obs-formula-box .obs-formula-box__example {
+  margin-top: 30px;
+  padding-top: 24px;
+}
+/* Heat-map column names: a narrower face, growing at most 1.1× on zoom-out, so neighbours never touch. */
+.obs-col-label {
+  font: 600 calc(11.5px * min(var(--obs-inv, 1), 1.1)) var(--font-sans);
+  letter-spacing: 0;
+}
+.obs-col-group__label {
+  font: 700 calc(12px * min(var(--obs-inv, 1), 1.1)) var(--obs-mono);
+  letter-spacing: 0.08em;
+}
+
+/* ---------------------------------------------------------------- the member picker: EU27 and the member states, flagged */
+.obs-picker {
+  position: relative;
+}
+.obs-picker__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 170px;
+  padding: 7px 12px;
+  border: 1px solid rgba(151, 224, 232, 0.28);
+  border-radius: 999px;
+  background: rgba(8, 26, 38, 0.8);
+  color: #e9f1f3;
+  font: 600 12px var(--obs-mono);
+  cursor: pointer;
+}
+.obs-picker__chevron {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+.obs-picker__list {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: 230px;
+  max-height: 420px;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  border-radius: 12px;
+  background: #0a1c28;
+  list-style: none;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.obs-picker__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: #d4e6ea;
+  font-size: 13px;
+  cursor: pointer;
+}
+.obs-picker__list li.is-active,
+.obs-picker__list li[aria-selected='true'] {
+  background: rgba(151, 224, 232, 0.12);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- a benchmark met or missed, said first (DEC-072) */
+.obs-verdict {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.obs-verdict .obs-ico {
+  width: 20px;
+  height: 20px;
+}
+.obs-verdict.is-met {
+  border-color: rgba(127, 224, 176, 0.55);
+  background: rgba(127, 224, 176, 0.12);
+  color: #7fe0b0;
+}
+.obs-verdict.is-missed {
+  border-color: rgba(240, 122, 104, 0.55);
+  background: rgba(240, 122, 104, 0.12);
+  color: #f07a68;
+}
+
+/* ---------------------------------------------------------------- why a member state invests what it does (DEC-073) */
+.obs-motive__source {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- the map of Europe (DEC-075) */
+.obs-map-context path {
+  fill: rgba(151, 224, 232, 0.05);
+  stroke: rgba(151, 224, 232, 0.16);
+  stroke-width: 0.5;
+}
+.obs-map-state__shape {
+  fill-opacity: 0.55;
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+  transition: fill-opacity 0.15s ease;
+}
+.obs-map-state:hover .obs-map-state__shape,
+.obs-map-state.is-selected .obs-map-state__shape {
+  fill-opacity: 0.85;
+}
+.obs-map-state.is-selected .obs-map-state__shape {
+  stroke-width: 2;
+}
+.obs-map-state.is-dim {
+  opacity: 0.45;
+}
+.obs-map-state__label {
+  fill: rgba(6, 16, 24, 0.82);
+  stroke-width: 1;
+}
+.obs-map-state__leader {
+  fill: none;
+  stroke-width: 1;
+  stroke-opacity: 0.75;
+}
+.obs-map-state__code {
+  fill: #e9f1f3;
+  font: 700 calc(11px * min(var(--obs-inv, 1), 1.1)) var(--obs-mono);
+  letter-spacing: 0.06em;
+}
+.obs-map-state__value {
+  font: 800 calc(15px * min(var(--obs-inv, 1), 1.1)) var(--obs-mono);
+}
+
+/* ---------------------------------------------------------------- the key under the question: chips in a row (DEC-076)
+   One key per chip (one fact each, DEC-070), laid one after the other and wrapping, so a long key stays low. */
+.obs-vcard__key-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.obs-key-chip {
+  padding: 3px 10px;
+  border: 1px solid rgba(151, 224, 232, 0.2);
+  border-radius: 999px;
+  background: rgba(151, 224, 232, 0.05);
+  color: #cfe6ea;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- the view card stays low (DEC-078)
+   Three columns side by side (figures · how to read · chains), all pinned to the top, a short step under the question
+   and under the card: the height goes to the chart. */
+.obs-cockpit .obs-vcard {
+  padding-bottom: 14px;
+}
+.obs-cockpit .obs-vcard__ask {
+  margin-bottom: 8px;
+}
+.obs-cockpit .obs-vcard__body {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 28px;
+  margin-top: 8px;
+}
+.obs-cockpit .obs-vcard__body > .obs-vcard__chains {
+  padding-top: 2px;
+}
+@media (max-width: 1023px) {
+  .obs-cockpit .obs-vcard__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Two rows, not three columns (DEC-078): figures and the chain legend side by side, then the key and the concepts
+   across the full width, so the key chips keep their row and the card stays low. */
+.obs-cockpit .obs-vcard__body {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'facts chains'
+    'keys keys';
+  align-items: start;
+  gap: 10px 28px;
+}
+.obs-cockpit .obs-vcard__body > .obs-facts {
+  grid-area: facts;
+}
+.obs-cockpit .obs-vcard__body > .obs-vcard__chains {
+  grid-area: chains;
+}
+.obs-cockpit .obs-vcard__body > .obs-vcard__keys {
+  grid-area: keys;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.obs-cockpit .obs-vcard__keys .obs-concepts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+@media (max-width: 1023px) {
+  .obs-cockpit .obs-vcard__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'facts'
+      'chains'
+      'keys';
+  }
+}
+
+/* ---------------------------------------------------------------- fold the card above the chart (DEC-079) */
+.obs-vcard__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  border-radius: 999px;
+  background: rgba(8, 26, 38, 0.6);
+  color: #cfe6ea;
+  font: 600 12px var(--obs-mono);
+  cursor: pointer;
+}
+.obs-vcard__toggle:hover {
+  border-color: rgba(151, 224, 232, 0.6);
+  color: #fff;
+}
+.obs-vcard__chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-135deg) translate(-1px, -1px);
+}
+.obs-vcard__toggle[aria-expanded='false'] .obs-vcard__chevron {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.obs-vcard__body[hidden] {
+  display: none;
+}
+.obs-cockpit .obs-vcard.is-folded {
+  padding-bottom: 10px;
+}
+
+/* ================================================================ full screen (DEC-080)
+   The chart takes the whole screen: the top bar and the watches step aside, the stage takes all the height, and the
+   side panel opens and closes on demand (closed, a tab on the right edge brings it back). */
+.obs-cockpit.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  height: 100vh;
+  height: 100dvh;
+}
+.obs-cockpit.is-full .obs-top,
+.obs-cockpit.is-full .obs-watches {
+  display: none;
+}
+.obs-cockpit.is-full .obs-main {
+  flex: 1 1 auto;
+  padding-top: 16px;
+}
+.obs-cockpit.is-full .obs-stage-box {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.obs-cockpit.is-full .obs-main.is-shut {
+  grid-template-columns: minmax(0, 1fr);
+}
+.obs-main.is-shut .obs-splitter,
+.obs-main.is-shut .obs-side {
+  display: none;
+}
+.obs-zoom__full[aria-pressed='true'] {
+  color: #f6d77a;
+}
+
+/* The tab that brings the panel back, on the right edge of the chart. */
+.obs-side-open {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 9px;
+  border: 1px solid var(--obs-glass-line);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: var(--obs-glass);
+  backdrop-filter: blur(10px);
+  color: #d8f0f4;
+  font: 700 12px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.obs-side-open:hover,
+.obs-side-open:focus-visible {
+  color: #f6d77a;
+  border-color: rgba(246, 215, 122, 0.5);
+}
+.obs-side-open svg {
+  transform: rotate(90deg);
+}
+
+/* The button that closes the panel, at the end of its tabs. */
+.obs-tabs .obs-tabs__shut {
+  margin-left: auto;
+  color: #9fb8be;
+}
+.obs-tabs .obs-tabs__shut:hover,
+.obs-tabs .obs-tabs__shut:focus-visible {
+  color: #f6d77a;
+}
+
+/* The legend and the year bar start where the zoom buttons end (the stage measures them: --obs-zoom-end). */
+.obs-cockpit .obs-legend {
+  left: var(--obs-zoom-end, 230px);
+  max-width: calc(100% - var(--obs-zoom-end, 230px) - 14px);
+}
+.obs-yearbar {
+  width: min(640px, calc(100% - var(--obs-zoom-end, 250px) - 14px));
+}
+.obs-zoom.is-compact .obs-zoom__whole span {
+  display: none;
+}
+.obs-cockpit .obs-zoom.is-compact .obs-zoom__whole {
+  width: 42px;
+  padding: 0;
+}
+
+/* The fold button sits on the row of the chart tabs, at its right end (DEC-079). */
+.obs-viewbar .obs-vcard__toggle {
+  margin-left: auto;
+}
+
+/* ================================================================ member view (DEC-081)
+   A member state chosen turns the cockpit to it where member-state data exists: a banner says which and how to leave,
+   the tiles and the charts with member data show its figures, the others say they are the EU27's. */
+.obs-mbanner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  margin: 0 28px 14px;
+  padding: 12px 18px;
+  border: 1px solid rgba(246, 215, 122, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(246, 215, 122, 0.1), rgba(9, 26, 36, 0.6) 60%);
+}
+.obs-mbanner__flag .obs-flag,
+.obs-mbanner__flag svg {
+  width: 36px;
+  height: auto;
+  border-radius: 4px;
+}
+.obs-mbanner__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+.obs-mbanner__who strong {
+  color: #f6d77a;
+  font-size: 18px;
+}
+.obs-mbanner__who span {
+  color: var(--obs-dim);
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.obs-mbanner__scope {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  color: #c9dde2;
+  font-size: 13px;
+}
+.obs-mbanner__scope .obs-ico {
+  color: #7fe0b0;
+}
+.obs-mbanner__leave {
+  margin-left: auto;
+}
+.obs-cockpit.is-full .obs-mbanner {
+  display: none;
+}
+
+/* Tiles: the member state's own figure, or the EU27's with a tag. */
+.obs-watch.is-member {
+  border-color: rgba(246, 215, 122, 0.45);
+}
+
+.obs-watch__head .obs-flag {
+  margin-left: 2px;
+}
+
+/* The scope of the chart, on the row of the chart tabs. */
+.obs-scope {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(151, 224, 232, 0.3);
+  border-radius: 999px;
+  color: #c9dde2;
+  font: 600 12px var(--obs-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.obs-scope.is-member,
+.obs-scope.is-highlight {
+  border-color: rgba(246, 215, 122, 0.55);
+  color: #f6d77a;
+}
+.obs-viewbar .obs-scope {
+  margin-left: auto;
+}
+.obs-viewbar .obs-scope + .obs-vcard__toggle {
+  margin-left: 0;
+}
+
+/* The member state chosen, in gold, on every chart of all member states. */
+.obs-bar-member {
+  fill: rgba(246, 215, 122, 0.1);
+  stroke: rgba(246, 215, 122, 0.75);
+  stroke-width: 1.5;
+}
+
+/* ---------------------------------------------------------------- DEC-085: tile titles, fold arrow, year labels */
+/* A watch tile's title wraps instead of being cut: a narrow tile keeps every word. */
+.obs-watch {
+  container-type: inline-size;
+}
+.obs-watch__head {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+.obs-watch__head .obs-ico {
+  flex: none;
+}
+.obs-watch__name {
+  min-width: 0;
+  hyphens: manual;
+}
+@container (max-width: 210px) {
+  .obs-watch__head {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+}
+/* The fold control is a plain arrow right of the chart's question. */
+.obs-vcard__ask .obs-vcard__toggle {
+  width: 26px;
+  height: 26px;
+  margin-left: 10px;
+  padding: 0;
+  justify-content: center;
+  vertical-align: middle;
+}
+.obs-vcard__ask .obs-vcard__chevron {
+  transform: rotate(-135deg) translate(-1px, -1px);
+}
+.obs-vcard__ask .obs-vcard__toggle[aria-expanded='false'] .obs-vcard__chevron {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+/* Each year label sits under its own position on the track; a narrow track keeps the first, middle and last. */
+.obs-yearbar__track {
+  container-type: inline-size;
+}
+.obs-yearbar__ticks {
+  position: relative;
+  display: block;
+  height: 15px;
+}
+.obs-yearbar__ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.obs-yearbar__ticks span:first-child {
+  transform: none;
+}
+.obs-yearbar__ticks span:last-child {
+  transform: translateX(-100%);
+}
+.obs-yearbar__ticks span:nth-child(even) {
+  visibility: visible;
+}
+@container (max-width: 520px) {
+  .obs-yearbar__ticks span:not(.is-key) {
+    visibility: hidden;
+  }
+}
+
+/* The priority list's head: title left, what it shows right, the filters folded under one button (DEC-085). */
+.obs-plist__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.obs-plist__title {
+  white-space: nowrap;
+}
+.obs-plist__count {
+  display: grid;
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+  color: #f6d77a;
+  font: 600 11.5px var(--obs-mono);
+  letter-spacing: 0.06em;
+  text-align: right;
+  text-transform: uppercase;
+}
+.obs-plist__count span {
+  color: var(--obs-dim);
+}
+.obs-plist__fold {
+  display: inline-flex;
+  flex: none;
+  justify-self: start;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid rgba(151, 224, 232, 0.25);
+  border-radius: 999px;
+  background: rgba(8, 26, 38, 0.6);
+  color: #cfe6ea;
+  font: 600 11.5px var(--obs-mono);
+  cursor: pointer;
+}
+.obs-plist__fold:hover {
+  border-color: rgba(151, 224, 232, 0.6);
+  color: #fff;
+}
+.obs-plist__fold.is-active {
+  border-color: rgba(246, 215, 122, 0.7);
+}
+.obs-plist__fold .obs-ico {
+  width: 14px;
+  height: 14px;
+}
+.obs-plist__fold .obs-vcard__chevron {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.obs-plist__fold[aria-expanded='true'] .obs-vcard__chevron {
+  transform: rotate(-135deg) translate(-1px, -1px);
+}
+.obs-plist__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: #f6d77a;
+  color: #061018;
+  font-size: 10.5px;
+}
+.obs-plist__filters {
+  display: grid;
+  gap: var(--gap-group, 10px);
+}
+.obs-plist__filters[hidden] {
+  display: none;
+}
+/* A narrow chart: the year bar takes its own row above the zoom buttons, the full width (DEC-085). */
+@media (min-width: 768px) {
+  .obs-stage-box[data-narrow] .obs-yearbar,
+  .obs-stage-cell:has(.obs-yearbar) .obs-stage-box[data-narrow] .obs-yearbar {
+    left: 14px;
+    right: 14px;
+    bottom: 68px;
+    width: auto;
+    transform: none;
+  }
+}
+
+/* A key figure's small title, with its rank in a round gold badge (DEC-085). */
+.obs-fact__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  color: var(--obs-dim);
+  font: 600 11px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.obs-fact__kicker b {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #f6d77a;
+  color: #061018;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+/* ================================================================ country view (DEC-084) */
+.obs-scope.is-none {
+  border-color: rgba(154, 174, 182, 0.4);
+  color: var(--obs-dim);
+}
+.obs-nodata {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  height: 100%;
+  min-height: 260px;
+  padding: 24px;
+  text-align: center;
+}
+.obs-nodata .obs-flag {
+  width: 42px;
+  height: auto;
+}
+.obs-nodata h3 {
+  margin: 0;
+  color: #f2fbfd;
+  font-size: 18px;
+}
+.obs-nodata p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--obs-dim);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- the tour as a briefing (DEC-086) */
+/* The card floats over the cockpit, bottom left, and takes the height of its content; only a very short window makes it
+   scroll. */
+.obs-cockpit .obs-tour {
+  position: fixed;
+  z-index: 2100;
+  top: auto;
+  right: auto;
+  bottom: 20px;
+  left: 20px;
+  width: min(460px, calc(100vw - 40px));
+  max-height: calc(100dvh - 40px);
+  padding: 14px 18px 12px;
+}
+@media (max-width: 767px) {
+  .obs-cockpit .obs-tour {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: auto;
+    max-height: 62dvh;
+  }
+}
+.obs-tour header {
+  gap: 10px;
+}
+.obs-tour__beat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #f6d77a;
+  font: 600 11.5px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.obs-tour__beat .obs-ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.obs-tour__count {
+  margin-left: auto;
+  color: var(--obs-dim);
+  font: 600 11.5px var(--obs-mono);
+}
+.obs-cockpit .obs-tour h2 {
+  margin: 10px 0 12px;
+  font-size: 18px;
+}
+.obs-tour__points {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.obs-tour__points li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  color: #d9eef1;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.obs-tour__points .obs-ico {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: #97e0e8;
+}
+.obs-tour__brings {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-left: 3px solid #f6d77a;
+  border-radius: 0 10px 10px 0;
+  background: rgba(246, 215, 122, 0.08);
+  color: #f2fbfd;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.obs-tour__brings b {
+  color: #f6d77a;
+  font: 600 11px var(--obs-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.obs-tour .obs-facts {
+  margin-bottom: 10px;
+}
+.obs-cockpit .obs-tour__look {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--obs-dim);
+  font-size: 13px;
+}
+.obs-tour__look .obs-ico {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* ---------------------------------------------------------------- the tour box under its watch tile (DEC-089) */
+/* A stop that presents a watch sits right below that watch's tile; the place comes from the tile (useTileAnchor). */
+@media (min-width: 768px) {
+  .obs-cockpit .obs-tour[data-at-tile] {
+    top: var(--obs-tour-top);
+    bottom: auto;
+    left: var(--obs-tour-left);
+    max-height: calc(100dvh - var(--obs-tour-top) - 16px);
+  }
+}
+/* Previous and Next stay in sight when the box is taller than its room: the rest scrolls above them. */
+.obs-cockpit .obs-tour .obs-card__nav {
+  position: sticky;
+  z-index: 1;
+  bottom: -12px;
+  margin: 0 -18px -12px;
+  padding: 10px 18px 12px;
+  background: rgb(8, 24, 34);
+}
+
+/* ---------------------------------------------------------------- the evidence card, illustrated (DEC-092)
+   The card says what it is about at a glance: the item's own drawing beside its name (a stage's object in its chain's
+   colour, a raw material's tile), a state's flag beside its name, each figure with a range in its colour and placed on
+   its scale. */
+.obs-evidence__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.obs-evidence__title > .obs-stage-glyph .obs-ico {
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+.obs-evidence__title > .obs-element {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+.obs-facts.is-illustrated .obs-fact strong {
+  display: block;
+}
+.obs-facts.is-illustrated .obs-fact[class*='is-l'] {
+  border-color: color-mix(in srgb, var(--fact) 45%, transparent);
+}
+.obs-fact__scale {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+}
+.obs-fact__scale > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  opacity: 0.5;
+}
+.obs-fact__scale > span:first-child {
+  border-radius: 2px 0 0 2px;
+}
+.obs-fact__scale > span:nth-last-child(2) {
+  border-radius: 0 2px 2px 0;
+}
+.obs-fact__scale > .obs-fact__mark {
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #f2fbfd;
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgb(8, 24, 34);
+}
+
+/* ---------------------------------------------------------------- the Tour button calls a new reader (DEC-093)
+   Until the reader has opened the Tour once in this browser, its button brightens: four slow pulses on arrival, then it
+   stays a little brighter than the other buttons. */
+.obs-pill--gold.is-calling {
+  border-color: #f6d77a;
+  background: rgba(246, 215, 122, 0.2);
+  /* on arrival, one call after the other (28 Nov: "arrow left, arrow right, full screen, Tour"): the chart's arrow
+     (0.5 s), Full screen (2.8 s), then Tour (5.1 s) */
+  animation: obs-call 1.2s ease-in-out 5.1s 2;
+}
+@keyframes obs-call {
+  0%,
+  100% {
+    background: rgba(246, 215, 122, 0.2);
+    color: #f6d77a;
+  }
+  50% {
+    background: #f6d77a;
+    color: #071a24;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-pill--gold.is-calling {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the details arrow calls on each chart (DEC-095)
+   Each time a chart opens, the arrow right of its question brightens twice, so the reader sees the key figures fold and
+   unfold there. */
+.obs-vcard__ask .obs-vcard__toggle {
+  animation: obs-arrow-call 1.1s ease-in-out 0.5s 2;
+}
+@keyframes obs-arrow-call {
+  0%,
+  100% {
+    border-color: rgba(151, 224, 232, 0.25);
+    background: rgba(8, 26, 38, 0.6);
+    color: #cfe6ea;
+  }
+  50% {
+    border-color: #f6d77a;
+    background: rgba(246, 215, 122, 0.22);
+    color: #f6d77a;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-vcard__ask .obs-vcard__toggle {
+    animation: none;
+  }
+}
+
+/* ================================================================ smooth, delicate motion everywhere (DEC-096)
+   Every change of the screen eases: one curve, short durations, height and opacity together. A fold grows and fades; a
+   panel, a list or a box that appears rises a few pixels; full screen settles in; buttons change colour gently. The
+   reader's "reduce motion" setting turns it all off. */
+.obs-cockpit {
+  --obs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --obs-fold: 0.38s;
+}
+
+/* Folds: the chart card's figures, the priority list's filters. */
+.obs-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--obs-fold) var(--obs-ease),
+    opacity 0.22s ease,
+    margin var(--obs-fold) var(--obs-ease),
+    visibility 0s linear var(--obs-fold);
+}
+.obs-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--obs-fold) var(--obs-ease),
+    opacity 0.3s ease 0.06s,
+    margin var(--obs-fold) var(--obs-ease),
+    visibility 0s;
+}
+.obs-fold > * {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.obs-cockpit .obs-fold > .obs-vcard__body {
+  margin-top: 0;
+  padding-top: 0;
+  transition: padding-top var(--obs-fold) var(--obs-ease);
+}
+.obs-cockpit .obs-fold.is-open > .obs-vcard__body {
+  padding-top: 8px;
+}
+/* The filters' gap opens and closes with them. */
+.obs-plist__filterbox {
+  display: grid;
+  justify-items: start;
+}
+.obs-plist__filterbox > .obs-fold {
+  justify-self: stretch;
+}
+.obs-plist__filterbox .obs-plist__filters {
+  padding-top: 0;
+  transition: padding-top var(--obs-fold) var(--obs-ease);
+}
+.obs-plist__filterbox .obs-fold.is-open .obs-plist__filters {
+  padding-top: var(--gap-group, 16px);
+}
+
+/* Arrows and chevrons turn instead of jumping. */
+.obs-vcard__chevron {
+  transition: transform 0.3s var(--obs-ease);
+}
+.obs-hud-details > summary::after {
+  transition:
+    transform 0.3s var(--obs-ease),
+    color 0.2s ease;
+}
+
+/* Folded boxes (how it is measured, the full analysis, what a watch found): the content fades in; where the browser
+   can, the box also grows and shrinks to its height. */
+.obs-hud-details[open] > .obs-hud-box__body {
+  animation: obs-unfold 0.35s var(--obs-ease) both;
+}
+@keyframes obs-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@supports (interpolate-size: allow-keywords) {
+  .obs-cockpit {
+    interpolate-size: allow-keywords;
+  }
+  .obs-hud-details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--obs-fold) var(--obs-ease),
+      content-visibility var(--obs-fold) allow-discrete;
+  }
+  .obs-hud-details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* Full screen settles in; leaving it, the top bar and the watches come back the same way. */
+.obs-cockpit.is-full .obs-main {
+  animation: obs-settle 0.42s var(--obs-ease) both;
+}
+@keyframes obs-settle {
+  from {
+    opacity: 0.35;
+    transform: scale(0.985);
+  }
+}
+.obs-cockpit .obs-top {
+  animation: obs-fade 0.35s ease both;
+}
+@keyframes obs-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* The side panel slides back in when it reopens in full screen; the tab that reopens it fades in. */
+.obs-cockpit.is-full .obs-side {
+  animation: obs-side-in 0.38s var(--obs-ease) both;
+}
+@keyframes obs-side-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+.obs-side-open {
+  animation: obs-fade 0.3s ease both;
+}
+
+/* What the side panel shows (a tab, an evidence, a member state) rises in when it changes. */
+.obs-side__body > * {
+  animation: obs-rise 0.32s var(--obs-ease) both;
+}
+/* The member-state list drops open; the hover bubble fades in. */
+.obs-picker__list {
+  animation: obs-drop 0.22s var(--obs-ease) both;
+}
+@keyframes obs-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.obs-tip {
+  animation: obs-fade 0.14s ease both;
+}
+
+/* Buttons and chips change colour gently (any rule of their own still wins). */
+:where(.obs-cockpit) :where(button, .obs-pill, .obs-chip, .obs-key-chip, summary) {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-fold,
+  .obs-fold.is-open,
+  .obs-vcard__chevron,
+  .obs-hud-details > summary::after,
+  .obs-hud-details::details-content {
+    transition: none;
+  }
+  .obs-hud-details[open] > .obs-hud-box__body,
+  .obs-cockpit.is-full .obs-main,
+  .obs-cockpit .obs-top,
+  .obs-cockpit.is-full .obs-side,
+  .obs-side-open,
+  .obs-side__body > *,
+  .obs-picker__list,
+  .obs-tip {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- range colours drawn in the bubble (DEC-097)
+   A figure with a range shows its five ranges as swatches with their bounds; its own range is lit. */
+.obs-tip__scale {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(151, 224, 232, 0.14);
+}
+.obs-tip__scale ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.obs-tip__scale li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #9fb6bd;
+  font: 500 11.5px var(--obs-mono);
+}
+.obs-tip__scale li > span:last-child {
+  color: #6f878e;
+  font-size: 10.5px;
+}
+.obs-tip__scale i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.obs-tip__scale li.is-here {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f2fbfd;
+  font-weight: 700;
+}
+.obs-tip__scale li.is-here > span:last-child {
+  color: #d9eef1;
+}
+.obs-tip__scale li.is-here i {
+  box-shadow: 0 0 0 2px rgba(242, 251, 253, 0.85);
+}
+
+/* ---------------------------------------------------------------- what is better, right of the question (DEC-098)
+   The green line leaves the chart and sits at the right end of the question's line, in the same colours and type: the
+   label in green capitals (mono), the arrow in green, the words in pale green. On a narrow card it takes its own line. */
+.obs-cockpit .obs-vcard__ask {
+  display: flex;
+  align-items: center;
+  row-gap: 6px;
+}
+@media (max-width: 767px) {
+  .obs-cockpit .obs-vcard__ask {
+    flex-wrap: wrap;
+  }
+}
+.obs-vcard__q {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.obs-cockpit .obs-vcard__q > .obs-ico {
+  flex: none;
+  margin-right: 8px;
+}
+.obs-better {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 20px;
+  color: #b5d6c9;
+  font: 500 13px var(--font-sans, 'Inter', system-ui, sans-serif);
+  letter-spacing: 0;
+  cursor: help;
+}
+.obs-cockpit .obs-vcard__ask .obs-better .obs-ico {
+  width: 16px;
+  height: 16px;
+  color: #7fe0b0;
+  opacity: 0.75;
+  stroke-width: 1.8;
+}
+.obs-better__label {
+  color: #7fe0b0;
+  opacity: 0.85;
+  font: 700 10.5px var(--obs-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.obs-better__arrow {
+  color: #7fe0b0;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- DEC-101: shorter scorecards, the question in half
+   The scorecards keep their own height: the spare height of the screen goes to the chart (it went to the scorecards
+   first, DEC-057). Inside a tile, the same four lines, closer: the trend line stays at the bottom of every tile. */
+@media (min-width: 768px) {
+  .obs-cockpit .obs-watches {
+    flex: none;
+    max-height: none;
+  }
+  .obs-cockpit .obs-watch {
+    gap: 4px;
+    padding: 10px 16px;
+  }
+  .obs-cockpit .obs-watch__head {
+    margin-bottom: 4px;
+  }
+  .obs-cockpit .obs-watch__label {
+    margin-top: 0;
+  }
+  .obs-cockpit .obs-watch__trend {
+    margin-top: 6px;
+  }
+  .obs-cockpit .obs-watch__trend .obs-spark {
+    height: 20px;
+  }
+  /* The question takes the left half of the card at most, what is better for Europe the right half. */
+  .obs-cockpit .obs-vcard__ask.has-way {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+  }
+  .obs-cockpit .obs-vcard__ask.has-way .obs-better {
+    justify-self: end;
+    margin-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* ================================================================ every screen size (DEC-102)
+   Four sizes, each with its own layout. Nothing is cut, squeezed, covered or scrolled sideways.
+   - Desktop (from 1280 px): the full-window cockpit, as validated. Nothing below applies to it.
+   - Laptop (1024–1279 px): the same cockpit. The tiles, the view bar and the list head reflow inside it.
+   - Tablet (768–1023 px) and Phone (below 768 px): a page that scrolls. The title, the controls, the tiles, the chart
+     with its tools under it, then the panel. A tap that opens a detail brings the panel into view. */
+
+/* -------- Laptop, Tablet and Phone: what reflows inside a tile, the view bar and the list head */
+@media (max-width: 1279px) {
+  /* Five tiles side by side on a Laptop; a tile adapts to its own width (container query). */
+  .obs-cockpit .obs-watches {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .obs-cockpit .obs-watch {
+    container-type: inline-size;
+  }
+  /* The whole label, on two lines when needed, never cut. */
+  .obs-cockpit .obs-watch__label {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  /* The value and its badge share a line when they fit, the badge goes under the value when they do not. */
+  .obs-cockpit .obs-watch__main {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  /* A narrow tile: each year sits above its value, the trend line takes the width between them. */
+  @container (max-width: 190px) {
+    .obs-cockpit .obs-watch__trend:not(.obs-watch__chains) {
+      display: grid;
+      grid-template-columns: auto minmax(24px, 1fr) auto;
+      align-items: end;
+      column-gap: 8px;
+    }
+    .obs-cockpit .obs-watch__trend:not(.obs-watch__chains) > span {
+      display: grid;
+      line-height: 1.3;
+    }
+    .obs-cockpit .obs-watch__trend:not(.obs-watch__chains) > span:last-child {
+      justify-items: end;
+    }
+    .obs-cockpit .obs-watch__trend .obs-spark {
+      width: 100%;
+      min-width: 0;
+    }
+    /* The three chains of the Instrumentalisation risk tile: closer, on two lines if needed. */
+    .obs-cockpit .obs-watch__chains {
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+  }
+  /* The view bar: the watch and the pager on one line; the view tabs or the view menu beside them when there is room,
+     on their own line when there is not. */
+  .obs-cockpit .obs-viewbar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  /* The priority list head and its filters keep to the width of the panel. */
+  .obs-cockpit .obs-plist__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .obs-cockpit .obs-plist__filterbox,
+  .obs-cockpit .obs-plist__filterbox > .obs-fold,
+  .obs-cockpit .obs-plist__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .obs-cockpit .obs-plist__top,
+  .obs-cockpit .obs-plist__tools,
+  .obs-cockpit .obs-plist__filters .obs-filters {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    min-width: 0;
+  }
+  /* A legend entry wraps inside the chart instead of running past its edge. */
+  .obs-cockpit .obs-legend li {
+    min-width: 0;
+    white-space: normal;
+  }
+  /* The sort switch of the filters keeps to the panel: tighter buttons on a narrow phone. */
+  .obs-cockpit .obs-plist__filters .obs-seg {
+    max-width: 100%;
+  }
+  .obs-cockpit .obs-plist__filters .obs-seg button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: clamp(6px, 2vw, 10px);
+  }
+  /* The keys of a chart (what a mark means): each key wraps inside the card instead of running past it. */
+  .obs-cockpit .obs-vcard__read,
+  .obs-cockpit .obs-vcard__key-chips {
+    min-width: 0;
+  }
+  .obs-cockpit .obs-key-chip {
+    white-space: normal;
+  }
+  /* A key figure never runs past its card: its words wrap. */
+  .obs-cockpit .obs-facts .obs-fact {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* -------- Laptop: the way back beside the controls, the edition at the right of the question */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Three columns, so each row splits its own width: the way back and the controls, the title, the question and the
+     edition. */
+  .obs-cockpit .obs-top {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'crumb controls controls'
+      'title title title'
+      'sub sub meta';
+  }
+  .obs-cockpit .obs-top__controls {
+    justify-self: end;
+  }
+  .obs-cockpit .obs-crumb {
+    display: contents;
+  }
+  .obs-cockpit .obs-back {
+    grid-area: crumb;
+    align-self: center;
+    justify-self: start;
+  }
+  .obs-cockpit .obs-crumb > span {
+    display: grid;
+    grid-area: meta;
+    align-self: end;
+    justify-items: end;
+    font: 700 10px/1.4 var(--obs-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #97e0e8;
+  }
+}
+
+/* -------- Tablet and Phone: a page that scrolls */
+@media (max-width: 1023px) {
+  .obs-cockpit {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+    overflow-x: clip;
+  }
+  /* The title section: the way back and the edition on the first line, the title, the question, then the controls. */
+  .obs-cockpit .obs-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'crumb'
+      'title'
+      'sub'
+      'controls';
+    row-gap: 0;
+    padding: 18px 20px 16px;
+  }
+  .obs-cockpit .obs-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    width: auto;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  .obs-cockpit .obs-crumb > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  .obs-cockpit .obs-top h1 {
+    margin-top: 16px;
+    overflow: visible;
+    font-size: clamp(22px, 4vw, 30px);
+    white-space: normal;
+    text-overflow: clip;
+  }
+  .obs-cockpit .obs-top__sub {
+    display: block;
+    margin-top: 6px;
+  }
+  .obs-cockpit .obs-top__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: auto;
+    margin-top: 16px;
+    overflow: visible;
+  }
+  .obs-cockpit .obs-top__controls > * {
+    flex: none;
+  }
+  /* The tiles: three on the first row, two on the second, every tile whole. */
+  .obs-cockpit .obs-watches {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0 20px 16px;
+  }
+  .obs-cockpit .obs-watch {
+    grid-column: span 2;
+  }
+  .obs-cockpit .obs-watch:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .obs-cockpit .obs-mbanner {
+    flex-wrap: wrap;
+    margin: 0 20px 16px;
+  }
+  /* The chart card, then the panel, one under the other. */
+  .obs-cockpit .obs-main {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 16px;
+    height: auto;
+    padding: 0 20px 28px;
+  }
+  .obs-cockpit .obs-main .obs-stage-cell {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    min-height: 0;
+    border-width: 1px;
+    border-radius: 18px;
+  }
+  .obs-cockpit .obs-main .obs-stage-box {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    padding: 0 16px 16px;
+  }
+  /* The chart takes the height its figure needs, within the screen. A finger moving up or down scrolls the page;
+     sideways or with two fingers, it moves and zooms the chart. */
+  .obs-cockpit .obs-main .obs-stage {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .obs-cockpit .obs-main .obs-stage__svg {
+    position: relative;
+    inset: auto;
+    flex: 0 0 100%;
+    height: clamp(120px, var(--obs-fit, 460px), 72svh);
+    /* The camera keeps 52 px free under a whole figure: the tools rise into 40 px of it, 12 px of air remain. */
+    margin-bottom: -40px;
+    touch-action: pan-y;
+  }
+  /* Under the chart: the zoom buttons and the legend, then the year bar of the matrix. */
+  .obs-cockpit .obs-main .obs-stage-cell .obs-zoom,
+  .obs-cockpit .obs-main .obs-stage-cell:has(.obs-yearbar) .obs-zoom {
+    position: relative;
+    inset: auto;
+    z-index: 3;
+    flex-direction: row;
+  }
+  .obs-cockpit .obs-main .obs-zoom button + button {
+    border-top: 0;
+    border-left: 1px solid rgba(151, 224, 232, 0.15);
+  }
+  .obs-cockpit .obs-main .obs-stage-cell .obs-legend,
+  .obs-cockpit .obs-main .obs-stage-cell:has(.obs-yearbar) .obs-legend {
+    position: relative;
+    inset: auto;
+    z-index: 3;
+    display: flex;
+    flex: 1 1 240px;
+    justify-content: flex-start;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 6px 0;
+  }
+  .obs-cockpit .obs-main .obs-stage-cell .obs-stage-box .obs-yearbar,
+  .obs-cockpit .obs-main .obs-stage-cell:has(.obs-yearbar) .obs-stage-box .obs-yearbar,
+  .obs-cockpit .obs-main .obs-stage-cell:has(.obs-yearbar) .obs-stage-box[data-narrow] .obs-yearbar {
+    position: static;
+    width: auto;
+    margin-top: 12px;
+    transform: none;
+  }
+  /* The Decision board takes the place of the chart card. */
+  .obs-cockpit .obs-main .obs-stage-cell:has(> .obs-board) > :not(.obs-board) {
+    display: none;
+  }
+  .obs-cockpit .obs-main .obs-board {
+    position: static;
+    inset: auto;
+    overflow: visible;
+  }
+  /* The panel: under the chart, at its full height (no scroll inside it). */
+  .obs-cockpit .obs-main .obs-side {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: none;
+    width: auto;
+    contain: none;
+    height: auto;
+    max-height: none;
+    border-radius: 18px;
+    background: rgba(8, 26, 38, 0.74);
+    scroll-margin-top: 12px;
+    transition: none;
+  }
+  .obs-cockpit .obs-main .obs-side__handle,
+  .obs-cockpit .obs-main .obs-splitter {
+    display: none;
+  }
+  .obs-cockpit .obs-main .obs-side__body {
+    flex: none;
+    overflow: visible;
+    max-height: none;
+  }
+  /* The tour card stays at the bottom of the screen while the page under it scrolls. */
+  .obs-cockpit .obs-tour,
+  .obs-cockpit .obs-tour[data-at-tile] {
+    position: fixed;
+    z-index: 40;
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    max-width: 640px;
+    max-height: min(48svh, 440px);
+    margin: 0 auto;
+  }
+  .obs-cockpit:has(.obs-tour) {
+    padding-bottom: min(50svh, 460px);
+  }
+}
+
+/* -------- Phone */
+@media (max-width: 767px) {
+  .obs-cockpit .obs-top {
+    padding: 14px 16px 12px;
+  }
+  .obs-cockpit .obs-top h1 {
+    margin-top: 12px;
+    font-size: clamp(21px, 6vw, 26px);
+    line-height: 1.2;
+  }
+  /* The controls on three full rows: Main view and the unit; the member state; Tour, Decision and Method. */
+  .obs-cockpit .obs-top__controls {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .obs-cockpit .obs-top__controls > * {
+    grid-column: span 2;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+  }
+  .obs-cockpit .obs-top__controls > :nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .obs-cockpit .obs-top__controls > :nth-child(3) {
+    grid-column: span 6;
+  }
+  .obs-cockpit .obs-top__controls .obs-pill {
+    padding-inline: 8px;
+  }
+  .obs-cockpit .obs-top__controls .obs-picker__button {
+    justify-content: space-between;
+    width: 100%;
+  }
+  /* The tiles: two per row, the fifth (Priorities) across the width. */
+  .obs-cockpit .obs-watches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 16px 14px;
+  }
+  .obs-cockpit .obs-watch,
+  .obs-cockpit .obs-watch:nth-child(n + 4) {
+    grid-column: span 1;
+  }
+  .obs-cockpit .obs-watch:nth-child(5) {
+    grid-column: span 2;
+  }
+  .obs-cockpit .obs-main {
+    padding: 0 12px 24px;
+  }
+  .obs-cockpit .obs-main .obs-stage-box {
+    padding: 0 10px 12px;
+  }
+  .obs-cockpit .obs-viewbar__lens {
+    display: inline-flex;
+  }
+  .obs-cockpit .obs-main .obs-stage__svg {
+    height: clamp(120px, var(--obs-fit, 420px), 68svh);
+  }
+  .obs-cockpit .obs-mbanner {
+    margin: 0 16px 14px;
+  }
+}
+
+/* -------- Every size: the view tabs when they fit on one line, the view menu when they do not (DEC-102) */
+.obs-viewbar__views {
+  position: relative;
+  display: flex;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.obs-viewbar__views > .obs-viewbar__chips {
+  flex: none;
+  flex-wrap: nowrap;
+  width: max-content;
+  overflow: visible;
+}
+/* The tabs stay in the page, unseen, so the view bar knows when they fit again: a box of no size that clips them still
+   measures their whole width (scrollWidth) without widening anything around it. */
+.obs-viewbar__views.is-menu > .obs-viewbar__chips {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.obs-viewmenu {
+  min-width: 0;
+  max-width: 100%;
+}
+.obs-viewmenu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 5px 14px;
+  border: 1px solid #97e0e8;
+  border-radius: 16px;
+  background: rgba(151, 224, 232, 0.18);
+  color: #f2fbfd;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.obs-viewmenu__button:hover,
+.obs-viewmenu__button[aria-expanded='true'] {
+  background: rgba(151, 224, 232, 0.26);
+}
+.obs-viewmenu__button:focus-visible {
+  outline: 2px solid #f6d77a;
+  outline-offset: 2px;
+}
+.obs-viewmenu__label {
+  min-width: 0;
+}
+.obs-viewmenu__button .obs-picker__chevron {
+  flex: none;
+  transition: transform 0.3s var(--obs-ease, ease);
+}
+.obs-viewmenu__button[aria-expanded='true'] .obs-picker__chevron {
+  transform: rotate(-135deg) translate(-2px, -1px);
+}
+/* The open list lies over the chart card (same layer, later in the page): its bar rises above it while it is open. */
+.obs-cockpit .obs-viewbar:has(.obs-viewmenu__list) {
+  z-index: 8;
+}
+.obs-cockpit .obs-viewmenu__list {
+  right: auto;
+  left: 0;
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(420px, 60vh);
+}
+.obs-viewmenu__list li {
+  align-items: baseline;
+  line-height: 1.35;
+}
+.obs-viewmenu__n {
+  flex: none;
+  min-width: 1.4em;
+  color: var(--obs-dim);
+  font: 700 11px var(--obs-mono);
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-viewmenu__button .obs-picker__chevron {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- where the work comes from (DEC-105)
+   In the welcome card: the EFREI logo, the speech it was born from, the cartography it is built on, the alert. */
+.obs-welcome__origin {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 var(--gap-level, 18px);
+  padding-top: 14px;
+  border-top: 1px dashed rgba(151, 224, 232, 0.2);
+  color: #b9cdd3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.obs-welcome .obs-welcome__logo {
+  flex: none;
+  width: auto;
+  height: 28px;
+  opacity: 0.92;
+}
+.obs-welcome__origin q {
+  color: #f6d77a;
+  font-style: italic;
+}
+.obs-welcome__origin a {
+  color: #97e0e8;
+}
+
+/* ---------------------------------------------------------------- its loss, simulated (DEC-113)
+   In an item's detail: a link to the cartography's What if block, opened already cut on the item. */
+.obs-whatif {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  margin: var(--gap-group, 16px) 0;
+  padding: 9px 16px;
+  border: 1px solid rgba(240, 122, 104, 0.6);
+  border-radius: 999px;
+  color: #f4a294;
+  font: 700 11.5px var(--obs-mono);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background-color 0.25s var(--obs-ease, ease),
+    border-color 0.25s var(--obs-ease, ease);
+}
+.obs-whatif:hover,
+.obs-whatif:focus-visible {
+  border-color: #f07a68;
+  background: rgba(240, 122, 104, 0.12);
+}
+.obs-whatif span {
+  transition: transform 0.25s var(--obs-ease, ease);
+}
+.obs-whatif:hover span {
+  transform: translateX(3px);
+}
+/* each watch's way back to the cartography block it reads (audit M3): the cyan of the cartography's links */
+.obs-reads {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  padding: 6px 13px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 999px;
+  color: #97e0e8;
+  font: 700 11px var(--obs-mono);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+.obs-reads:hover,
+.obs-reads:focus-visible {
+  border-color: #97e0e8;
+  background: rgba(151, 224, 232, 0.1);
+}
+.obs-reads .obs-ico {
+  width: 14px;
+  height: 14px;
+}
+.obs-reads span {
+  transition: transform 0.25s var(--obs-ease, ease);
+}
+.obs-reads:hover span {
+  transform: translateX(3px);
+}
+
+/* ---- on arrival, Full screen brightens twice after the chart's arrow, before Tour (28 Nov), in the gold of the calls */
+@keyframes obs-full-call {
+  50% {
+    border-color: #f6d77a;
+    background: rgba(246, 215, 122, 0.22);
+    color: #f6d77a;
+  }
+}
+.obs-zoom__full {
+  animation: obs-full-call 1.1s ease-in-out 2.8s 2;
+}
+/* a view without Full screen: Tour right after the arrow */
+body:not(:has(.obs-zoom__full)) .obs-pill--gold.is-calling {
+  animation-delay: 2.8s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .obs-zoom__full {
+    animation: none;
+  }
+}
+
+/* the watches numbered 1 to 5, as the tour reads them and as the cartography numbers its blocks (audit M10 d) */
+.obs-watch__n {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  border: 1px solid rgba(151, 224, 232, 0.45);
+  border-radius: 50%;
+  color: #cfeff3;
+  font: 700 10px var(--obs-mono);
+  letter-spacing: 0;
+}
+.obs-watch.is-on .obs-watch__n {
+  border-color: #97e0e8;
+  color: #97e0e8;
+}
+
+/* the link to the Systemic cartography, at the end of the controls (audit M3 d) */
+.obs-pill.obs-pill--carto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+@media (max-width: 767px) {
+  .obs-cockpit .obs-top__controls > .obs-pill--carto {
+    grid-column: span 6;
+  }
+}

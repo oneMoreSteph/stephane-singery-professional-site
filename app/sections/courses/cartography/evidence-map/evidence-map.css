@@ -1,0 +1,1026 @@
+/* The cartography's evidence map, phase 1 port (22 Nov 2026): the standalone page's styles, unchanged, scoped to .carto--evidence-map.
+   :root and html become html:has(.carto--evidence-map), body becomes body:has(.carto--evidence-map); a class the page set on <body> is set on the
+   page root instead; animations are prefixed carto-. Source: evaluation/project/cartography/EVIDENCE_MAP.html. */
+
+html:has(.carto--evidence-map) {
+  --bg: #061018;
+  --text: #eaf3f4;
+  --muted: #abc4cd;
+  --data: #97e0e8;
+  --gold: #f6d77a;
+  --alert: #f0a868;
+  --red: #f07a68;
+  --ok: #7fe0b0;
+  --eu: #6f9cf2;
+  --eu-ink: #b9cdfb;
+  --eu-bg: #10285a;
+  --sans: Inter, 'Avenir Next', Avenir, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+/* The page is dark in both themes, like the portfolio it belongs to. */
+@media (prefers-color-scheme: light) {
+  html:has(.carto--evidence-map):not([data-theme='dark']) {
+    color-scheme: dark;
+  }
+}
+html:has(.carto--evidence-map)[data-theme='light'],
+html:has(.carto--evidence-map)[data-theme='dark'] {
+  color-scheme: dark;
+}
+.carto--evidence-map,
+.carto--evidence-map * {
+  box-sizing: border-box;
+}
+html:has(.carto--evidence-map),
+body:has(.carto--evidence-map) {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+}
+.carto--evidence-map a {
+  color: inherit;
+}
+.carto--evidence-map .page {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.carto--evidence-map .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 26px 50px 24px;
+  border-bottom: 1px solid rgba(184, 230, 238, 0.14);
+}
+.carto--evidence-map .crumb {
+  font: 800 10px var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--data);
+  text-transform: uppercase;
+}
+.carto--evidence-map .status {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: #7f9ba6;
+  text-transform: uppercase;
+}
+.carto--evidence-map header.intro {
+  padding: 30px 50px 0;
+}
+.carto--evidence-map h1 {
+  font: 600 clamp(26px, 2.8vw, 38px)/1.12 var(--sans);
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+}
+.carto--evidence-map .lead {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--data);
+  color: #d6e9ee;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 900px;
+}
+.carto--evidence-map .lead .b {
+  color: var(--eu-ink);
+}
+.carto--evidence-map .lead .r {
+  color: var(--red);
+}
+.carto--evidence-map .lead .g {
+  color: var(--gold);
+}
+.carto--evidence-map .tabs {
+  display: flex;
+  margin: 28px 50px 0;
+  border-top: 1px solid rgba(184, 230, 238, 0.14);
+  border-bottom: 1px solid rgba(184, 230, 238, 0.14);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.carto--evidence-map .tab {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 15px 20px 14px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: #abc4cd;
+  font: 500 13px var(--sans);
+  cursor: pointer;
+}
+.carto--evidence-map .tab b {
+  font: 500 10px var(--mono);
+  color: #7f9ba6;
+}
+.carto--evidence-map .tab[aria-selected='true'] {
+  color: #fff;
+  border-bottom-color: var(--data);
+  background: linear-gradient(180deg, transparent, rgba(151, 224, 232, 0.06));
+}
+.carto--evidence-map .tab:hover {
+  color: #fff;
+}
+.carto--evidence-map .tab:focus-visible,
+.carto--evidence-map .scene-camera [data-inspect]:focus-visible,
+.carto--evidence-map .ctl button:focus-visible,
+.carto--evidence-map .nav button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.carto--evidence-map main.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
+  margin: 0 50px;
+}
+.carto--evidence-map .scene-wrap {
+  position: relative;
+  border-right: 1px solid rgba(184, 230, 238, 0.1);
+  min-width: 0;
+}
+.carto--evidence-map .case-scene {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 38%, #0f2c3a, #06141e 78%);
+}
+.carto--evidence-map .case-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(151, 224, 232, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(151, 224, 232, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.carto--evidence-map .scene-camera {
+  position: relative;
+}
+.carto--evidence-map .story-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--mono);
+  overflow: visible;
+}
+.carto--evidence-map .ctl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(184, 230, 238, 0.1);
+  background: rgba(3, 14, 22, 0.5);
+}
+.carto--evidence-map .ctl .btns {
+  display: flex;
+  border: 1px solid rgba(166, 222, 232, 0.3);
+}
+.carto--evidence-map .ctl button {
+  width: 38px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: #d8f0f4;
+  font-size: 15px;
+  cursor: pointer;
+}
+.carto--evidence-map .ctl button + button {
+  border-left: 1px solid rgba(166, 222, 232, 0.2);
+}
+.carto--evidence-map .ctl button:hover {
+  background: rgba(29, 80, 96, 0.7);
+}
+.carto--evidence-map .ctl .hint {
+  font-size: 12px;
+  color: #7f9ba6;
+}
+.carto--evidence-map .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-left: auto;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.carto--evidence-map .legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.carto--evidence-map .legend i {
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+}
+.carto--evidence-map .lg-mine {
+  color: var(--data);
+}
+.carto--evidence-map .lg-mine i {
+  border-top: 3px dotted var(--data);
+  height: 3px;
+}
+.carto--evidence-map .lg-eu {
+  color: var(--eu-ink);
+}
+.carto--evidence-map .lg-eu i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--eu-bg);
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+.carto--evidence-map .lg-add {
+  color: var(--eu-ink);
+}
+.carto--evidence-map .lg-add i {
+  border: 1.5px dashed var(--eu);
+}
+.carto--evidence-map .lg-div {
+  color: var(--red);
+}
+.carto--evidence-map .lg-div i {
+  border: 1.5px dashed var(--red);
+}
+.carto--evidence-map .lg-pos {
+  color: var(--gold);
+}
+.carto--evidence-map .lg-pos i {
+  background: var(--gold);
+  height: 3px;
+}
+.carto--evidence-map .story {
+  padding: 44px 0 40px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.carto--evidence-map .story .kicker {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  color: #7f9ba6;
+  text-transform: uppercase;
+  margin: 0;
+}
+.carto--evidence-map .story h2 {
+  font: 600 clamp(26px, 2.6vw, 36px)/1.12 var(--sans);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.carto--evidence-map .story ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.carto--evidence-map .story li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #e4eff1;
+}
+.carto--evidence-map .story li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--gold);
+  opacity: 0.85;
+}
+.carto--evidence-map .story li.eu::before {
+  background: var(--eu);
+  border-radius: 50%;
+}
+.carto--evidence-map .story li.dv::before {
+  background: none;
+  border: 1.5px dashed var(--red);
+}
+.carto--evidence-map .story li.dv b {
+  color: var(--red);
+  font-weight: 600;
+}
+.carto--evidence-map .story li .fr {
+  font-style: italic;
+  color: #cfe3e8;
+}
+.carto--evidence-map .pos {
+  color: var(--gold);
+  font-weight: 600;
+}
+.carto--evidence-map .nav {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 18px;
+  border-top: 1px solid rgba(184, 230, 238, 0.14);
+}
+.carto--evidence-map .nav button {
+  background: none;
+  border: 0;
+  color: #e4eff1;
+  font: 500 13px var(--sans);
+  cursor: pointer;
+  padding: 0;
+}
+.carto--evidence-map .nav button:disabled {
+  color: #5d7a84;
+  cursor: default;
+}
+.carto--evidence-map .progress {
+  height: 2px;
+  background: rgba(184, 230, 238, 0.14);
+  margin-top: -10px;
+}
+.carto--evidence-map .progress i {
+  display: block;
+  height: 100%;
+  background: var(--data);
+  transition: width 0.4s;
+}
+.carto--evidence-map .explore {
+  border-top: 2px solid rgba(184, 230, 238, 0.25);
+  padding-top: 18px;
+}
+.carto--evidence-map .explore strong.h {
+  display: block;
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 600;
+}
+.carto--evidence-map .explore p.h {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #abc4cd;
+  line-height: 1.5;
+}
+.carto--evidence-map .inspection {
+  margin-top: 18px;
+  display: none;
+}
+.carto--evidence-map .inspection.on {
+  display: block;
+}
+.carto--evidence-map .inspection strong {
+  display: block;
+  font-size: 15px;
+  color: var(--gold);
+}
+.carto--evidence-map .inspection .lbl {
+  display: block;
+  font: 700 10px var(--mono);
+  letter-spacing: 1.2px;
+  color: #7f9ba6;
+  margin: 12px 0 3px;
+}
+.carto--evidence-map .inspection p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #c9dde2;
+}
+.carto--evidence-map .inspection blockquote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--eu);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #e4eff1;
+  font-style: italic;
+}
+.carto--evidence-map .inspection .ref {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font: 600 10.5px var(--mono);
+  color: #9fbec6;
+}
+.carto--evidence-map .inspection .ref a {
+  color: var(--eu-ink);
+}
+.carto--evidence-map .kind {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.carto--evidence-map .k-eu {
+  color: var(--eu-ink);
+}
+.carto--evidence-map .k-div {
+  color: var(--red);
+}
+.carto--evidence-map .k-own {
+  color: var(--gold);
+}
+.carto--evidence-map footer.sources {
+  margin: 0 50px;
+  padding: 26px 0 50px;
+  border-top: 1px solid rgba(184, 230, 238, 0.14);
+}
+.carto--evidence-map footer.sources h2 {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.16em;
+  color: #7f9ba6;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+.carto--evidence-map footer.sources ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2 420px;
+  column-gap: 40px;
+  font-size: 12.5px;
+  color: #abc4cd;
+}
+.carto--evidence-map footer.sources li {
+  break-inside: avoid;
+  margin-bottom: 6px;
+}
+.carto--evidence-map footer.sources b {
+  font: 700 11px var(--mono);
+  color: var(--eu-ink);
+  margin-right: 6px;
+}
+.carto--evidence-map footer.sources p {
+  font-size: 12px;
+  color: #7f9ba6;
+  margin: 14px 0 0;
+  line-height: 1.5;
+}
+/* Drawing language (from the site's mission-visuals.css) */
+.carto--evidence-map .story-svg .tx-eyebrow {
+  font: 800 11px var(--mono);
+  letter-spacing: 1.8px;
+  fill: var(--data);
+}
+.carto--evidence-map .story-svg .tx-label {
+  font: 700 14px var(--mono);
+  letter-spacing: 0.6px;
+  fill: #d8eef2;
+  paint-order: stroke;
+  stroke: #071923;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.carto--evidence-map .story-svg .tx-label.sm {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.carto--evidence-map .story-svg .tx-label.xs {
+  font-size: 10.5px;
+  letter-spacing: 0.6px;
+}
+.carto--evidence-map .story-svg .tx-label.warm {
+  fill: var(--gold);
+}
+.carto--evidence-map .story-svg .tx-label.strong {
+  fill: #fff;
+}
+.carto--evidence-map .story-svg .tx-label.cy {
+  fill: var(--data);
+}
+.carto--evidence-map .story-svg .tx-label.red {
+  fill: var(--red);
+}
+.carto--evidence-map .story-svg .tx-label.dim {
+  fill: #7f9ba6;
+}
+.carto--evidence-map .story-svg .tx-label.eu {
+  fill: var(--eu-ink);
+}
+.carto--evidence-map .story-svg .tx-sub {
+  font:
+    500 13px system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  fill: #a9c5ce;
+  paint-order: stroke;
+  stroke: #071923;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.carto--evidence-map .story-svg .tx-sub.sm {
+  font-size: 11.5px;
+}
+.carto--evidence-map .story-svg .tx-sub.warm {
+  fill: #e9d08a;
+}
+.carto--evidence-map .story-svg .tx-sub.eu {
+  fill: var(--eu-ink);
+  font-style: italic;
+}
+.carto--evidence-map .story-svg .tx-note {
+  font:
+    500 10.5px system-ui,
+    -apple-system,
+    sans-serif;
+  fill: #6f8f99;
+  font-style: italic;
+}
+.carto--evidence-map .story-svg .center {
+  text-anchor: middle;
+}
+.carto--evidence-map .story-svg .end {
+  text-anchor: end;
+}
+.carto--evidence-map .story-svg .tx-num {
+  font: 700 34px var(--mono);
+  fill: #fff;
+  letter-spacing: -1px;
+}
+.carto--evidence-map .story-svg .tx-win-t {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.5px;
+  fill: #d8eef2;
+}
+.carto--evidence-map .story-svg .tx-win-bg {
+  fill: #071923;
+  stroke: #7fa9b6;
+  stroke-width: 1.5;
+}
+.carto--evidence-map .story-svg .tx-win.eu-win .tx-win-bg {
+  stroke: var(--eu);
+}
+.carto--evidence-map .story-svg .tx-win-bar {
+  fill: none;
+  stroke: #3f6b79;
+}
+.carto--evidence-map .story-svg .tx-win > circle {
+  fill: #3f6b79;
+}
+.carto--evidence-map .story-svg .tx-body {
+  font: 500 12px var(--mono);
+  fill: #a8ecc6;
+}
+.carto--evidence-map .story-svg .tx-body.eu {
+  fill: var(--eu-ink);
+  font-style: italic;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 12.5px;
+}
+.carto--evidence-map .story-svg .tx-link {
+  fill: none;
+  stroke: #2f5e70;
+  stroke-width: 3;
+}
+.carto--evidence-map .story-svg .tx-flow {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 3 13;
+  animation: carto-tx-flow 1s linear infinite;
+}
+.carto--evidence-map .story-svg .tx-head {
+  fill: var(--data);
+}
+.carto--evidence-map .story-svg .thin.tx-link {
+  stroke-width: 1.5;
+}
+.carto--evidence-map .story-svg .thin.tx-flow {
+  stroke-width: 1.5;
+  stroke-dasharray: 2 8;
+}
+.carto--evidence-map .story-svg .add.tx-link {
+  stroke: #1e3566;
+  stroke-dasharray: 4 6;
+}
+.carto--evidence-map .story-svg .add.tx-flow {
+  stroke: var(--eu);
+  opacity: 0.8;
+}
+.carto--evidence-map .story-svg .add.tx-head {
+  fill: var(--eu);
+  opacity: 0.8;
+}
+.carto--evidence-map .story-svg .gold.tx-flow {
+  stroke: var(--gold);
+}
+.carto--evidence-map .story-svg .gold.tx-head {
+  fill: var(--gold);
+}
+.carto--evidence-map .story-svg .risk.tx-flow {
+  stroke: var(--alert);
+}
+@keyframes carto-tx-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.carto--evidence-map .story-svg .ob-f {
+  fill: #123847;
+  stroke: var(--data);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.carto--evidence-map .story-svg .ob-s {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--evidence-map .story-svg .ob-l {
+  fill: none;
+  stroke: #5d8795;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.carto--evidence-map .story-svg .ob-ground {
+  fill: none;
+  stroke: #3f6b79;
+  stroke-width: 1.5;
+}
+.carto--evidence-map .story-svg .add-ob .ob-f {
+  stroke: var(--eu);
+  stroke-dasharray: 4 4;
+  fill: rgba(111, 156, 242, 0.07);
+}
+.carto--evidence-map .story-svg .add-ob .ob-s {
+  stroke: var(--eu);
+  stroke-dasharray: 4 4;
+}
+.carto--evidence-map .story-svg .add-ob .ob-l,
+.carto--evidence-map .story-svg .add-ob .ob-ground {
+  stroke: #4b6aa8;
+}
+.carto--evidence-map .story-svg .gold-ob .ob-f {
+  stroke: var(--gold);
+  stroke-dasharray: 5 4;
+  fill: rgba(246, 215, 122, 0.08);
+}
+.carto--evidence-map .story-svg .gold-ob .ob-s,
+.carto--evidence-map .story-svg .gold-ob .ob-l {
+  stroke: var(--gold);
+}
+.carto--evidence-map .story-svg .tx-icon path,
+.carto--evidence-map .story-svg .tx-icon circle,
+.carto--evidence-map .story-svg .tx-icon ellipse,
+.carto--evidence-map .story-svg .tx-icon rect {
+  fill: none;
+  stroke: #d8eef2;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carto--evidence-map .story-svg .tx-medal > circle {
+  fill: #0d2a36;
+  stroke: var(--data);
+  stroke-width: 1.5;
+}
+.carto--evidence-map .story-svg .tx-led {
+  fill: var(--ok);
+  animation: carto-tx-pulse 1.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+@keyframes carto-tx-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.carto--evidence-map .story-svg .tx-ping {
+  fill: rgba(240, 122, 104, 0.12);
+  stroke: var(--red);
+  stroke-width: 2;
+  animation: carto-arm-ping 1.8s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes carto-arm-ping {
+  0% {
+    transform: scale(0.75);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.carto--evidence-map .story-svg .tx-ring {
+  fill: rgba(151, 224, 232, 0.05);
+  stroke: var(--data);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+  animation: carto-dash-run 8s linear infinite;
+}
+@keyframes carto-dash-run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.carto--evidence-map .story-svg .tx-div {
+  fill: none;
+  stroke: #2f5e70;
+  stroke-dasharray: 3 5;
+}
+.carto--evidence-map .story-svg .tx-bracket {
+  fill: none;
+  stroke: #5d8795;
+  stroke-width: 1.5;
+}
+.carto--evidence-map .story-svg .tx-grid {
+  fill: none;
+  stroke: #2f5e70;
+  stroke-dasharray: 2 5;
+}
+.carto--evidence-map .story-svg .tx-leader {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+}
+.carto--evidence-map .story-svg .tx-leader.eu {
+  stroke: var(--eu);
+}
+.carto--evidence-map .story-svg .eu-member {
+  fill: #1f5a70;
+  stroke: var(--data);
+  stroke-width: 0.8;
+}
+.carto--evidence-map .story-svg .eu-outside {
+  fill: #12303d;
+  stroke: #2f5e70;
+  stroke-width: 0.6;
+}
+.carto--evidence-map .story-svg .eu-disc {
+  fill: rgba(31, 90, 112, 0.28);
+  stroke: var(--data);
+  stroke-width: 1.5;
+}
+.carto--evidence-map .story-svg .eu-star {
+  fill: var(--gold);
+}
+.carto--evidence-map .story-svg .track {
+  fill: #10303d;
+}
+.carto--evidence-map .story-svg .fill-red {
+  fill: var(--alert);
+}
+.carto--evidence-map .story-svg .fill-eu {
+  fill: var(--eu);
+}
+.carto--evidence-map .story-svg .tick-gold {
+  stroke: var(--gold);
+  stroke-width: 2.5;
+}
+.carto--evidence-map .story-svg .cap {
+  fill: rgba(111, 156, 242, 0.08);
+  stroke: var(--eu);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 4;
+}
+.carto--evidence-map .story-svg .dv-panel {
+  fill: rgba(240, 122, 104, 0.04);
+  stroke: var(--red);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 5;
+}
+.carto--evidence-map .story-svg .fin-band {
+  fill: rgba(246, 215, 122, 0.045);
+  stroke: rgba(246, 215, 122, 0.4);
+  stroke-width: 1;
+}
+.carto--evidence-map .story-svg .chip-r {
+  fill: rgba(14, 44, 59, 0.75);
+  stroke: rgba(166, 222, 232, 0.45);
+  stroke-width: 1;
+}
+.carto--evidence-map .story-svg .chip-t {
+  font: 800 10.5px var(--mono);
+  letter-spacing: 1.1px;
+  fill: #e0f4f7;
+}
+.carto--evidence-map .story-svg .chip-s {
+  font:
+    500 11.5px system-ui,
+    -apple-system,
+    sans-serif;
+  fill: #a9c5ce;
+}
+.carto--evidence-map .story-svg .proof:hover .chip-r {
+  fill: #1d5060;
+  stroke: #c4f3f7;
+}
+.carto--evidence-map .story-svg .cell-d {
+  fill: var(--data);
+}
+.carto--evidence-map .story-svg .cell-i {
+  fill: none;
+  stroke: #7fa9b6;
+  stroke-width: 1.5;
+}
+.carto--evidence-map .story-svg .cell-0 {
+  fill: #2f5e70;
+}
+.carto--evidence-map .story-svg .num-m circle {
+  fill: var(--gold);
+}
+.carto--evidence-map .story-svg .num-m text {
+  font: 800 11px var(--mono);
+  fill: #071923;
+  text-anchor: middle;
+}
+.carto--evidence-map .story-svg .meas-y {
+  fill: var(--ok);
+}
+.carto--evidence-map .story-svg .meas-p {
+  fill: var(--alert);
+}
+.carto--evidence-map .story-svg .meas-n {
+  fill: none;
+  stroke: #5d8795;
+  stroke-dasharray: 1.5 2;
+}
+/* EU badge: a small EU disc and the source code */
+.carto--evidence-map .story-svg .eu-b rect {
+  fill: var(--eu-bg);
+  stroke: var(--eu);
+  stroke-width: 1;
+}
+.carto--evidence-map .story-svg .eu-b .disc {
+  fill: #1b3f8f;
+}
+.carto--evidence-map .story-svg .eu-b .stars {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-dasharray: 0.9 1.3;
+}
+.carto--evidence-map .story-svg .eu-b text {
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.4px;
+  fill: var(--eu-ink);
+}
+/* tour: one gold highlight at a time; the other clickable elements step back */
+.carto--evidence-map .scene-camera [data-inspect] {
+  cursor: pointer;
+  transition: opacity 0.4s;
+  outline: none;
+}
+.carto--evidence-map .scene-camera.is-touring [data-inspect] {
+  opacity: 0.6;
+}
+.carto--evidence-map .scene-camera [data-inspect].is-toured,
+.carto--evidence-map .scene-camera [data-inspect].is-inspected,
+.carto--evidence-map .scene-camera [data-inspect]:hover,
+.carto--evidence-map .scene-camera [data-inspect]:focus-visible {
+  opacity: 1;
+  filter: none;
+}
+/* The gold highlight is the element's own outline in gold, never a glow behind it (DRAWING_SPEC 3b, 22 Nov). */
+.carto--evidence-map
+  .scene-camera
+  [data-inspect]:is(.is-toured, .is-inspected, :hover, :focus-visible)
+  :is(rect, circle, ellipse, polygon) {
+  stroke: #f6d77a;
+  stroke-width: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carto--evidence-map .story-svg .tx-flow,
+  .carto--evidence-map .story-svg .tx-led,
+  .carto--evidence-map .story-svg .tx-ping,
+  .carto--evidence-map .story-svg .tx-ring {
+    animation: none;
+  }
+}
+/* #step=N opens a step; adding &scene shows the drawing alone (captures, embedding) */
+.carto--evidence-map .scene-only .top,
+.carto--evidence-map .scene-only header.intro,
+.carto--evidence-map .scene-only .tabs,
+.carto--evidence-map .scene-only .story,
+.carto--evidence-map .scene-only .ctl,
+.carto--evidence-map .scene-only footer.sources {
+  display: none;
+}
+.carto--evidence-map .scene-only main.case {
+  display: block;
+  margin: 0;
+}
+@media (max-width: 1023px) {
+  .carto--evidence-map .top,
+  .carto--evidence-map header.intro {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .carto--evidence-map .tabs,
+  .carto--evidence-map main.case,
+  .carto--evidence-map footer.sources {
+    margin-left: 24px;
+    margin-right: 24px;
+  }
+  .carto--evidence-map main.case {
+    grid-template-columns: 1fr;
+  }
+  .carto--evidence-map .scene-wrap {
+    border-right: 0;
+  }
+  .carto--evidence-map .story {
+    padding: 28px 0 32px;
+  }
+}
+@media (max-width: 600px) {
+  .carto--evidence-map .top {
+    padding: 18px 16px;
+  }
+  .carto--evidence-map header.intro {
+    padding: 22px 16px 0;
+  }
+  .carto--evidence-map .tabs,
+  .carto--evidence-map main.case,
+  .carto--evidence-map footer.sources {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .carto--evidence-map .status {
+    display: none;
+  }
+  .carto--evidence-map .legend {
+    margin-left: 0;
+  }
+}
+
+/* The title section is the blocks' own (DEC-107, cartography.css); the evidence map keeps its wider margins, so the
+   title section lines up with the page under it, and drops its rule under the header, as on the Observatory. */
+.carto.carto--evidence-map .hud.top {
+  padding-right: 50px;
+  padding-left: 50px;
+  border-bottom: 0;
+}
+.carto.carto--evidence-map .top .sub.lead {
+  max-width: 900px;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+.carto.carto--evidence-map .carto-top__meta {
+  display: flex;
+}
+@media (max-width: 1023px) {
+  .carto.carto--evidence-map .hud.top {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .carto.carto--evidence-map .hud.top {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+/* ---- Lightness (DEC-108): names in sentence case and calm sans, the micro-labels keep their mono capitals; the EU
+   badges a step back until their element is lit or hovered; more air between the story's points */
+.carto--evidence-map .story-svg .tx-label.nm {
+  font: 600 14px var(--sans);
+  letter-spacing: 0;
+}
+.carto--evidence-map .story-svg .tx-label.nm.sm {
+  font-size: 13px;
+}
+.carto--evidence-map .story-svg .eu-b {
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+.carto--evidence-map
+  .scene-camera
+  [data-inspect]:is(.is-toured, .is-inspected, :hover, :focus-visible)
+  .eu-b {
+  opacity: 1;
+}
+.carto--evidence-map .story ul {
+  gap: 18px;
+}
+.carto--evidence-map .story li {
+  line-height: 1.55;
+}
+.carto--evidence-map .story-svg .tx-label.nm.xs {
+  font-size: 12px;
+}
+/* the six steps wrap onto a second line when they do not fit, instead of scrolling sideways (DEC-108) */
+@media (max-width: 1023px) {
+  .carto--evidence-map .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
