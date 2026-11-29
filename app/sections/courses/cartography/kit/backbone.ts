@@ -55,13 +55,51 @@ export const N2 = [
     cap: 'Detection, protection, neutralisation, intervention, depending on the system',
   },
 ];
+/* Each function's definition (DEC-123, validated 29 Nov 2026): the shape of sovereignty's, "Europe's capacity to …",
+   worded from the cartography's own tables (what each system does, N2 → N3) and the EU passages that back them. */
 export const N3 = [
-  { id: 'def', l: 'DEFENCE', full: 'Defence', ic: 'shield' },
-  { id: 'det', l: 'DETERRENCE', full: 'Deterrence', ic: 'deter' },
-  { id: 'com', l: 'COMMUNICATION', full: 'Communication', ic: 'radio' },
-  { id: 'eco', l: 'ECONOMY', full: 'Economy', ic: 'econ' },
-  { id: 'inn', l: 'INNOVATION', full: 'Innovation', ic: 'bulb' },
-  { id: 'dec', l: 'DECISION', full: 'Decision', ic: 'scale' },
+  {
+    id: 'def',
+    l: 'DEFENCE',
+    full: 'Defence',
+    ic: 'shield',
+    text: 'Europe’s capacity to detect a threat and to protect its territory, its population and its interests against it.',
+  },
+  {
+    id: 'det',
+    l: 'DETERRENCE',
+    full: 'Deterrence',
+    ic: 'deter',
+    text: 'Europe’s capacity to discourage an attack before it happens, by making its cost higher than any gain.',
+  },
+  {
+    id: 'com',
+    l: 'COMMUNICATION',
+    full: 'Communication',
+    ic: 'radio',
+    text: 'Europe’s capacity to transmit and exchange information securely, between its institutions, forces, businesses and citizens.',
+  },
+  {
+    id: 'eco',
+    l: 'ECONOMY',
+    full: 'Economy',
+    ic: 'econ',
+    text: 'Europe’s capacity to produce, trade and deliver the goods and services its society and businesses run on.',
+  },
+  {
+    id: 'inn',
+    l: 'INNOVATION',
+    full: 'Innovation',
+    ic: 'bulb',
+    text: 'Europe’s capacity to research and develop new technologies, and put them to use in its systems.',
+  },
+  {
+    id: 'dec',
+    l: 'DECISION',
+    full: 'Decision',
+    ic: 'scale',
+    text: 'Europe’s capacity to assess a situation and decide, from information it trusts and controls.',
+  },
 ];
 export const FIN = {
   id: 'fin',

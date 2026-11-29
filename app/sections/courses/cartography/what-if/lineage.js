@@ -407,9 +407,13 @@ export function mountLineage(root, life) {
     if (n.kind === 'system')
       return `Served by ${(intoOf.get(n.id) ?? []).map((l) => node(l.source).name).join(', ') || 'no chain of the lineage'} · ${OWN}`;
     const by = (intoOf.get(n.id) ?? []).map((l) => node(l.source).name);
-    return by.length
-      ? `Served by ${by.join(', ')} · ${OWN}`
-      : `No critical system of the lineage serves it in my cartography’s table · ${OWN}`;
+    // a function: its definition first (DEC-123), as on the map
+    const text = N3.find((x) => x.id === n.key)?.text;
+    return `${text ? `${text} · ` : ''}${
+      by.length
+        ? `Served by ${by.join(', ')} · ${OWN}`
+        : `No critical system of the lineage serves it in my cartography’s table · ${OWN}`
+    }`;
   }
 
   /* ---------- the drawing: one circle per element, laid out for the stage's width ---------- */
@@ -1701,6 +1705,11 @@ export function mountLineage(root, life) {
     if (n.kind === 'system') {
       const cap = N2.find((x) => x.id === n.key)?.cap;
       if (cap) html += box(ICON_PATHS.info, 'What it does', `<p>${esc(cap)}</p>`);
+    }
+    // a function: its definition (DEC-123), the same as on the map
+    if (n.kind === 'function') {
+      const text = N3.find((x) => x.id === n.key)?.text;
+      if (text) html += box(ICON_PATHS.info, 'What it is', `<p>${esc(text)}</p>`);
     }
     if (n.kind === 'system' || n.kind === 'function' || n.kind === 'chain') {
       const ins = (intoOf.get(id) ?? []).filter((l) => n.kind !== 'chain' || isStep(node(l.source)));

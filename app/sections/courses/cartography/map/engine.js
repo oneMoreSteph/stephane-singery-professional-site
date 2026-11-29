@@ -266,6 +266,7 @@ export function mountMap(root, life) {
       l: 'PUBLIC HEALTH & SAFETY',
       full: 'Public health and safety',
       ic: 'cross',
+      text: 'Europe’s capacity to protect the health and the safety of the people who live in it.',
       src: [
         'S14',
         'vital societal functions, economic activities, public health and safety, or the environment',
@@ -279,6 +280,7 @@ export function mountMap(root, life) {
       l: 'ENVIRONMENT',
       full: 'Environment',
       ic: 'leaf',
+      text: 'Europe’s capacity to preserve the natural environment its population and its economy depend on.',
       src: [
         'S14',
         'vital societal functions, economic activities, public health and safety, or the environment',
@@ -1178,8 +1180,12 @@ export function mountMap(root, life) {
       h += `${originChip(n)}<div class="dvbox"><b>DIVERGENCE</b>${esc(n.text)}</div>${pw(PW, 'Position of the Observatory on where an EU text differs from the cartography.')}<h3><span>Linked to</span></h3>${n.to.map((t) => item(t)).join('')}`;
     } else if (!n.own) {
       // an element an EU text names: the passage first, then how it joins the map
-      h += originChip(n) + quote(n.src[0], n.src[1], n.src[2]);
-      h += pw(PW, `${esc(n.why)} Where it sits in the map and how it links: ${READING}`) + linkSections(n);
+      h += originChip(n) + (n.text ? `<p>${esc(n.text)}</p>` : '') + quote(n.src[0], n.src[1], n.src[2]);
+      h +=
+        pw(
+          PW,
+          `${n.text ? 'The definition is the Observatory’s; the passage is the EU’s. ' : ''}${esc(n.why)} Where it sits in the map and how it links: ${READING}`,
+        ) + linkSections(n);
     } else {
       h += originChip(n);
       if (n.lv === 'n1') {
@@ -1196,10 +1202,10 @@ export function mountMap(root, life) {
         );
       } else if (n.lv === 'n3') {
         const ownRel = links.filter((l) => l.ty === 'n23' && l.own && endId(l.target) === n.id);
-        h += `<p>A function Europe must keep running; the systems below make it work.</p>`;
+        h += `<p>${esc(n.text)}</p>`;
         h += pw(
           PW,
-          `This function comes from the systemic cartography, and the ◆ systems below from its N2 → N3 table of 9 Nov 2026 (09:13).${ownRel.length ? '' : ` No system serves it in that table: the working session of 9 Nov noted that ${OPEN_Q[n.id] || 'the relation was not established'}, and left the question open. The relations below come from EU passages that single them out; each is ${READING}`}`,
+          `This function comes from the systemic cartography; its definition is the Observatory’s, worded from the cartography’s tables. The ◆ systems below come from the cartography’s N2 → N3 table of 9 Nov 2026 (09:13).${ownRel.length ? '' : ` No system serves it in that table: the working session of 9 Nov noted that ${OPEN_Q[n.id] || 'the relation was not established'}, and left the question open. The relations below come from EU passages that single them out; each is ${READING}`}`,
         );
       } else if (n.lv === 'fin') {
         h += `<p>${esc(n.text)}</p><h3><span>Finality of the cartography</span></h3><p><i>${esc(n.finality)}</i></p>`;

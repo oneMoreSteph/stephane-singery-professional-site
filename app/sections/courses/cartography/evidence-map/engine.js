@@ -11,6 +11,7 @@ import { euContext, euMembers, euPoint } from '~/drawings/data/geography-eu';
 import { iconSvg } from '../kit/icons';
 import { EVIDENCE_PURPOSE, purposeClick, purposeHtml } from '../purpose';
 import { esc } from '../kit/html';
+import { N3 as FUNCTIONS } from '../kit/backbone';
 
 // The 27 member states and the neighbours drawn faintly around them; the standalone page left out Iceland and Libya.
 const OUTSIDE_LEFT_OUT = new Set(['Iceland', 'Libya']);
@@ -117,6 +118,8 @@ export function mountEvidenceMap(root, life) {
     own: ['Mine · no EU counterpart', 'k-own'],
   };
 
+  /* each function's definition, from the backbone (one source with the map) */
+  const FN = Object.fromEntries(FUNCTIONS.map((f) => [f.id, f.text]));
   /* ---------- click texts: [title, what it is, why it matters, EU text [source, place, quote, kind] or null] ---------- */
   const C = {
     'ov-fin': [
@@ -237,7 +240,7 @@ export function mountEvidenceMap(root, life) {
     ],
     'f-def': [
       'Defence',
-      'A strategic function (N3).',
+      FN.def,
       'Named as a function in EU law.',
       [
         'S4',
@@ -246,21 +249,11 @@ export function mountEvidenceMap(root, life) {
         'eu',
       ],
     ],
-    'f-det': [
-      'Deterrence',
-      'A strategic function (N3).',
-      'No EU text checked names it as a function: mine.',
-      null,
-    ],
-    'f-com': [
-      'Communication',
-      'A strategic function (N3).',
-      'Carried by space systems and telecommunications.',
-      null,
-    ],
+    'f-det': ['Deterrence', FN.det, 'No EU text checked names it as a function: mine.', null],
+    'f-com': ['Communication', FN.com, 'Carried by space systems and telecommunications.', null],
     'f-eco': [
       'Economy',
-      'A strategic function (N3).',
+      FN.eco,
       'Named as a function in EU law.',
       [
         'S4',
@@ -269,15 +262,10 @@ export function mountEvidenceMap(root, life) {
         'eu',
       ],
     ],
-    'f-inn': [
-      'Innovation',
-      'A strategic function (N3).',
-      'No EU text checked names it as a function: mine.',
-      null,
-    ],
+    'f-inn': ['Innovation', FN.inn, 'No EU text checked names it as a function: mine.', null],
     'f-dec': [
       'Decision',
-      'A strategic function (N3).',
+      FN.dec,
       'Named in the EU space strategy.',
       ['S11', 'Introduction', 'to support decision-making and actions of the EU', 'eu'],
     ],
