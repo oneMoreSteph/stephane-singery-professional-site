@@ -46,16 +46,11 @@
   gap: 20px;
   align-self: end;
 }
-.course__photo {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px var(--color-line);
-}
+/* Every course's teacher card on the same two columns, so the cards line up one under the other: the labels at one x,
+   the values at another, whatever their length (the longest value today, 232 px, fits). */
 .course__teacher {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: 72px 248px;
   gap: 8px 20px;
   margin: 0;
   font-size: 14px;
@@ -114,9 +109,11 @@
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: rotate(-45deg);
-  transition: transform 0.2s;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.course__projects[open] .course__projects-toggle {
+.course__projects[open] > .course__projects-title .course__projects-toggle,
+.course__group[open] > .course__group-title .course__projects-toggle,
+.course__origin[open] > .course__origin-title .course__projects-toggle {
   transform: rotate(45deg);
 }
 .course__projects-title:hover h3 {
@@ -127,12 +124,142 @@
   outline: 2px solid var(--color-gold);
   outline-offset: 4px;
 }
+/* A group of projects on one subject (DEC-100): its own fold inside Projects, its projects on a line of their own. */
+.course__group {
+  border-bottom: 1px solid var(--color-line);
+  scroll-margin-top: 24px;
+}
+.course__group-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+  padding: 32px 0;
+  color: var(--color-gold);
+  cursor: pointer;
+  list-style: none;
+}
+.course__group-title::-webkit-details-marker {
+  display: none;
+}
+.course__group-title h4 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.course__group-summary {
+  grid-column: 1 / -1;
+  max-width: 650px;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+}
+/* Hovering the header lights the way into its projects; the title stays clean. */
+.course__group-title:hover .course__group-action {
+  color: #fff0b8;
+}
+.course__group-title:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+.course__group-projects {
+  margin: 0 0 40px 24px;
+  padding-left: 32px;
+  border-left: 1px solid var(--color-line);
+}
+/* The group leads its course (DEC-103), its header in reading order (DEC-105): the title, the question, the way into
+   its projects, one under the other; its picture on the right, the copy centred beside it. */
+@media (min-width: 768px) {
+  .course__group-title {
+    grid-template-columns: minmax(0, 1.05fr) minmax(300px, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 36px;
+    padding: 0;
+  }
+  .course__group-title h4 {
+    grid-row: 2;
+  }
+  .course__group-summary {
+    grid-row: 3;
+  }
+  .course__group-action {
+    grid-row: 4;
+  }
+  .course__group-visual {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+}
+.course__group-title h4 {
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.12;
+}
+.course__group-summary {
+  max-width: 540px;
+  margin-top: 16px;
+  font-size: 17px;
+}
+/* The way into the projects: the count in words, the chevron turns when they open. */
+.course__group-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  margin-top: 26px;
+  padding: 8px 0;
+  border-bottom: 1px solid currentColor;
+  color: var(--color-gold);
+  font-size: 15px;
+}
+.course__group-visual {
+  display: grid;
+  align-items: center;
+  background: linear-gradient(130deg, transparent, #0b1f2b);
+}
+.course__group-visual svg {
+  display: block;
+  width: 100%;
+}
+
+/* Folds open and close smoothly (DEC-100): the content grows and fades in, then the chevron settles. */
+@supports (interpolate-size: allow-keywords) {
+  .course__projects,
+  .course__group {
+    interpolate-size: allow-keywords;
+  }
+  .course__projects::details-content,
+  .course__group::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    transition:
+      block-size 0.42s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.32s ease,
+      content-visibility 0.42s allow-discrete;
+  }
+  .course__projects[open]::details-content,
+  .course__group[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  /* Arriving at a group's anchor opens it at once (useOpenGroup). */
+  .course__projects.is-instant::details-content,
+  .course__group.is-instant::details-content {
+    transition: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .course__projects-toggle {
+  .course__projects-toggle,
+  .course__projects::details-content,
+  .course__group::details-content {
     transition: none;
   }
 }
 .project-entry {
+  scroll-margin-top: 24px;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   border-top: 1px solid var(--color-line);
@@ -144,7 +271,7 @@
 .project-entry__copy {
   padding: 42px 32px 48px 0;
 }
-.project-entry h4 {
+.project-entry :is(h4, h5) {
   color: var(--color-text);
   font-size: clamp(30px, 4vw, 46px);
   line-height: 1.15;
@@ -178,14 +305,69 @@
 .project-entry__visual svg {
   width: 100%;
 }
+/* A side project of the course, shown small after its main subject (DEC-103). */
+.project-entry--compact {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 200px);
+}
+.project-entry--compact .project-entry__copy {
+  padding: 22px 28px 24px 0;
+}
+.project-entry--compact :is(h4, h5) {
+  margin: 10px 0;
+  font-size: clamp(20px, 2vw, 24px);
+}
+.project-entry--compact .project-entry__copy > p:not(.eyebrow) {
+  font-size: 15px;
+}
+.project-entry--compact .project-entry__facts {
+  margin: 12px 0 14px;
+}
+.project-entry--compact .project-entry__visual svg {
+  max-height: 170px;
+}
 .project-entry:hover .project-entry__action {
   color: var(--color-gold);
   border-color: var(--color-gold);
 }
-.projects-index__note {
-  font-size: 14px;
-  margin-top: 32px;
+/* A document (DEC-120): the card is not a link, its links are; each lights on its own, the translation first, the
+   original beside it, quieter. */
+.project-entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 36px;
+  margin: 0;
 }
+.project-entry--document .project-entry__action {
+  text-decoration: none;
+  transition:
+    color 0.24s ease,
+    border-color 0.24s ease;
+}
+.project-entry--document:hover .project-entry__action {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.project-entry--document .project-entry__action--second,
+.project-entry--document:hover .project-entry__action--second {
+  color: var(--color-text-muted);
+  border-color: transparent;
+  font-size: 15px;
+}
+.project-entry--document .project-entry__action:is(:hover, :focus-visible) {
+  color: var(--color-gold);
+  border-color: var(--color-gold);
+}
+.project-entry__action:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-entry--document .project-entry__action {
+    transition: none;
+  }
+}
+
 @media (max-width: 767px) {
   .projects-index {
     padding: 48px 20px;
@@ -207,6 +389,21 @@
     margin-left: 12px;
     padding-left: 16px;
   }
+  .course__group-title {
+    padding: 24px 0;
+  }
+  .course__group-visual {
+    max-height: 340px;
+    margin-top: 24px;
+    overflow: hidden;
+  }
+  .project-entry--compact .project-entry__visual {
+    max-height: 150px;
+  }
+  .course__group-projects {
+    margin-left: 8px;
+    padding-left: 14px;
+  }
   .course__teacher-card {
     flex-direction: column;
     align-items: flex-start;
@@ -214,11 +411,574 @@
     width: 100%;
   }
   .course__teacher {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     width: 100%;
   }
-  .course__photo {
-    width: 72px;
-    height: 72px;
+}
+
+/* The Observatory's picture (DEC-083): the EU27 on its map, its dependencies arriving from their first state supplier. */
+.course-pic {
+  padding: 8px 0;
+}
+.course-pic__grid {
+  stroke: #a9e7f1;
+  stroke-opacity: 0.06;
+}
+.course-pic__context {
+  fill: none;
+  stroke: #a9e7f1;
+  stroke-opacity: 0.14;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.course-pic__member {
+  fill: rgba(169, 231, 241, 0.09);
+  stroke: #a9e7f1;
+  stroke-opacity: 0.5;
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+.course-pic__eu {
+  fill: #a9e7f1;
+  font:
+    700 13px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 3px;
+  opacity: 0.8;
+}
+.course-pic__flow {
+  fill: none;
+  stroke: #f07a68;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+  animation: course-pic-flow 1.4s linear infinite;
+}
+@keyframes course-pic-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-pic__flow {
+    animation: none;
+  }
+}
+.course-pic__state {
+  fill: #d9eef1;
+  font:
+    700 11px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 1.6px;
+}
+.course-pic__share {
+  fill: #f07a68;
+  font-size: 24px;
+  font-weight: 700;
+}
+.course-pic__item {
+  fill: #b9cdd3;
+  font-size: 12.5px;
+}
+.course-pic__caption {
+  fill: #abc4cd;
+  font:
+    600 10.5px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 2px;
+}
+.course-pic__sub {
+  fill: #8fa9b1;
+  font-size: 12px;
+}
+
+/* The group's picture (DEC-103): the EU27's twelve stars in a shield, the three technologies around it on one orbit.
+   The icons are the Observatory's (DEC-071), styled here because the Courses page does not load its stylesheet. */
+.course-group-pic .obs-ico {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.course-group-pic__orbit {
+  fill: none;
+  stroke: #a9e7f1;
+  stroke-opacity: 0.16;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+.course-group-pic__badge {
+  fill: #0a1c26;
+  stroke: currentColor;
+  stroke-opacity: 0.45;
+}
+.course-group-pic__link {
+  stroke: currentColor;
+  stroke-opacity: 0.35;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+.course-group-pic__shield {
+  fill: rgba(246, 215, 122, 0.04);
+  stroke: #f6d77a;
+  stroke-opacity: 0.7;
+  stroke-width: 1.2;
+}
+.course-group-pic__star {
+  fill: #f6d77a;
+}
+.course-group-pic__eu-name {
+  fill: #e9f1f3;
+  font:
+    700 11px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 3px;
+}
+/* One technology lit at a time, every 2 s: its ring and its link to the EU27 turn gold; the other two rest. Each
+   shorthand names its animation: the build's minifier turns a shorthand without a name into "none". */
+.course-group-pic__tech {
+  animation: course-group-rest 6s ease-in-out infinite both;
+}
+.course-group-pic__tech .course-group-pic__link,
+.course-group-pic__tech .course-group-pic__badge {
+  animation: course-group-gold 6s ease-in-out infinite both;
+}
+.course-group-pic__tech:nth-of-type(2),
+.course-group-pic__tech:nth-of-type(2) :is(.course-group-pic__link, .course-group-pic__badge) {
+  animation-delay: -4s;
+}
+.course-group-pic__tech:nth-of-type(3),
+.course-group-pic__tech:nth-of-type(3) :is(.course-group-pic__link, .course-group-pic__badge) {
+  animation-delay: -2s;
+}
+@keyframes course-group-rest {
+  0%,
+  30%,
+  100% {
+    opacity: 1;
+  }
+  40%,
+  90% {
+    opacity: 0.55;
+  }
+}
+@keyframes course-group-gold {
+  0%,
+  30%,
+  100% {
+    stroke: #f6d77a;
+    stroke-opacity: 0.9;
+  }
+  40%,
+  90% {
+    stroke: currentColor;
+    stroke-opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-group-pic__tech,
+  .course-group-pic__tech .course-group-pic__link,
+  .course-group-pic__tech .course-group-pic__badge {
+    animation: none;
+  }
+}
+
+/* The school, beside the course it teaches (DEC-105). The logo file is already white. */
+.efrei-logo {
+  display: inline-block;
+  width: auto;
+  height: 30px;
+  opacity: 0.94;
+}
+.course__school {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+/* 44 px tall, so the logo's middle line, "INGÉNIEURS - NUMÉRIQUE", reads (DEC-120). */
+.course__school .efrei-logo {
+  height: 44px;
+}
+/* The logo is a link to the school's site (DEC-120): on hover or focus it brightens and a thin gold line draws under
+   it, the line's place kept at rest so nothing moves. */
+.course__school-link {
+  display: inline-flex;
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.24s ease;
+}
+.course__school-link .efrei-logo {
+  transition: opacity 0.24s ease;
+}
+.course__school-link:is(:hover, :focus-visible) {
+  border-color: var(--color-gold);
+}
+.course__school-link:is(:hover, :focus-visible) .efrei-logo {
+  opacity: 1;
+}
+.course__school-link:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .course__school-link,
+  .course__school-link .efrei-logo {
+    transition: none;
+  }
+}
+
+/* Where the work comes from (DEC-105): its own fold, first inside the section, closed by default. On its line the
+   school's logo and the title; inside, three steps on one gold line, the reason, the alert. */
+.course__origin {
+  border-bottom: 1px solid var(--color-line);
+  scroll-margin-top: 24px;
+}
+.course__origin-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+  color: var(--color-gold);
+  cursor: pointer;
+  list-style: none;
+}
+.course__origin-title::-webkit-details-marker {
+  display: none;
+}
+.course__origin-title .efrei-logo {
+  height: 44px;
+}
+.course__origin-label,
+.origin__why-label,
+.origin__alert {
+  font:
+    700 11px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.course__origin-title:hover .course__origin-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.course__origin-title:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+.origin {
+  display: grid;
+  gap: 22px;
+  padding: 4px 0 32px;
+  color: var(--color-text);
+}
+.origin p,
+.origin ol {
+  margin: 0;
+}
+.origin__why-label {
+  color: var(--color-gold);
+}
+.origin__steps {
+  position: relative;
+  display: grid;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+/* The line that joins the three steps, from the first dot to the last. */
+.origin__steps::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: calc((100% - 56px) / 3 - 14px);
+  border-top: 1px dashed rgba(246, 215, 122, 0.5);
+}
+.origin__step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+/* Each step's dot on the line, unnumbered (M5): the line gives the order. */
+.origin__dot {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+.origin__name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.origin__quote {
+  color: var(--color-gold);
+  font-size: 15px;
+  font-style: italic;
+}
+.origin__text {
+  max-width: 320px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.origin__why {
+  max-width: 760px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.origin__why-label {
+  margin-right: 10px;
+}
+.origin__alert {
+  color: var(--color-text-muted);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+}
+@media (max-width: 767px) {
+  .origin__steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  /* On a phone the steps stack: the line runs down from the first dot to the last. */
+  .origin__steps::before {
+    top: 14px;
+    bottom: 14px;
+    left: 14px;
+    right: auto;
+    border-top: 0;
+    border-left: 1px dashed rgba(246, 215, 122, 0.5);
+  }
+  .origin__step {
+    padding-left: 44px;
+  }
+  .origin__dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+  .efrei-logo {
+    height: 24px;
+  }
+}
+
+/* The origin fold opens and closes like the others (DEC-100). */
+@supports (interpolate-size: allow-keywords) {
+  .course__origin {
+    interpolate-size: allow-keywords;
+  }
+  .course__origin::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    transition:
+      block-size 0.42s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.32s ease,
+      content-visibility 0.42s allow-discrete;
+  }
+  .course__origin[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  .course__origin.is-instant::details-content {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course__origin::details-content {
+    transition: none;
+  }
+}
+
+/* The three pictures share one size and one place (DEC-109): the same width, at the foot of their panel with the same
+   margin, so every caption ends at the same distance from the panel's edge, in the section header as in an entry. */
+.course__group-visual,
+.project-entry:not(.project-entry--compact) .project-entry__visual {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 28px 24px 24px;
+}
+.course__group-visual .course-pic,
+.project-entry__visual .course-pic {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+}
+@media (max-width: 767px) {
+  .course__group-visual,
+  .project-entry:not(.project-entry--compact) .project-entry__visual {
+    max-height: none;
+    overflow: visible;
+    padding: 20px 12px 16px;
+  }
+}
+
+/* When each project was released (DEC-112): at the right of its eyebrow, so a reader sees how recent it is first. */
+.project-entry__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 18px;
+}
+.project-entry__released {
+  color: var(--color-text-muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* A line to a project of another course (DEC-120): the label in gold capitals, the project's title, its course; the
+   arrow and the course light on hover, as a project's way in. */
+.course__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  padding: 22px 0 24px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text) !important;
+  text-decoration: none;
+  scroll-margin-top: 24px;
+}
+.course__link-label {
+  color: var(--color-gold);
+  font:
+    700 11px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.course__link-title {
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.course__link-where {
+  color: var(--color-accent);
+  font-size: 15px;
+  transition: color 0.24s ease;
+}
+.course__link-where span {
+  display: inline-block;
+  margin-left: 10px;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.course__link:hover .course__link-where {
+  color: var(--color-gold);
+}
+.course__link:hover .course__link-where span {
+  transform: translateX(4px);
+}
+.course__link:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .course__link-where,
+  .course__link-where span {
+    transition: none;
+  }
+}
+
+/* The speech's picture (DEC-120): its eight steps on a five-minute track, each drawn as the shape of its text. One step
+   lit at a time, every 2 s, in the speech's order: its name and its bars turn gold, the others rest. */
+.speech-pic__lane {
+  stroke: #a9e7f1;
+  stroke-opacity: 0.14;
+}
+.speech-pic__name {
+  fill: #8fa9b1;
+  font:
+    600 14px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 1.2px;
+}
+.speech-pic__bars {
+  stroke: #a9e7f1;
+  stroke-opacity: 0.55;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.speech-pic__axis {
+  stroke: #abc4cd;
+  stroke-opacity: 0.45;
+}
+.speech-pic__time {
+  fill: #8fa9b1;
+  font:
+    500 12.5px ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+/* Each shorthand names its animation (the minifier turns a nameless one into "none"); the step's turn comes from its
+   row (CardPicture.tsx). */
+.speech-pic__name {
+  animation: speech-pic-name 16s ease-in-out infinite both;
+  animation-delay: inherit;
+}
+.speech-pic__bars {
+  animation: speech-pic-bars 16s ease-in-out infinite both;
+  animation-delay: inherit;
+}
+@keyframes speech-pic-name {
+  0%,
+  9%,
+  100% {
+    fill: #f6d77a;
+  }
+  12.5%,
+  97% {
+    fill: #8fa9b1;
+  }
+}
+@keyframes speech-pic-bars {
+  0%,
+  9%,
+  100% {
+    stroke: #f6d77a;
+    stroke-opacity: 1;
+  }
+  12.5%,
+  97% {
+    stroke: #a9e7f1;
+    stroke-opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speech-pic__name,
+  .speech-pic__bars {
+    animation: none;
   }
 }

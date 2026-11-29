@@ -380,7 +380,7 @@ export default function TaxiProjectPage() {
                   Next →
                 </button>
               ) : (
-                <Link to={`/courses#${course.id}`} className="taxi-case__exit">
+                <Link to="/courses#nyc-taxi" className="taxi-case__exit" viewTransition>
                   Back to the course →
                 </Link>
               )}

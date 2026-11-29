@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Breadcrumb } from '~/components/Breadcrumb';
 import { ContactLinks } from '~/components/ContactLinks';
 import { SiteFooter } from '~/components/SiteFooter';
@@ -26,6 +27,13 @@ export default function ContactPage() {
         <p className="lede">
           {site.name}, {site.role}. Open to every domain where these skills grow, with a team to grow with.
           The quickest way to reach me is by email or LinkedIn.
+        </p>
+        {/* Where I am heading, in my cockpit line (DEC-110), and the project that shows it (DEC-121). */}
+        <p className="lede">
+          My next step: contributing to Europe’s technological sovereignty. Where it starts:{' '}
+          <Link to="/courses#european-technology-sovereignty" viewTransition>
+            European Technology Sovereignty <span aria-hidden="true">→</span>
+          </Link>
         </p>
         <ContactLinks className="contact-links contact-links--large" withText />
       </main>
