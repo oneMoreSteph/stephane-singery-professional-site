@@ -295,21 +295,10 @@ export const Header = ({ kicker }: { kicker: string }) => (
   </T>
 );
 
-/** Arrow marker and hatch pattern used by the operations scenes. */
+/** Hatch pattern used by the operations scenes. */
 export function OpsDefs() {
   return (
     <defs>
-      <marker
-        id="opsArrow"
-        viewBox="0 0 10 10"
-        refX="8"
-        refY="5"
-        markerWidth="7"
-        markerHeight="7"
-        orient="auto-start-reverse"
-      >
-        <path d="M0 0L10 5 0 10z" className="arrow-head" />
-      </marker>
       <pattern id="opsHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <path d="M0 0V8" stroke="#f0a868" strokeOpacity=".55" strokeWidth="2" />
       </pattern>
@@ -317,15 +306,6 @@ export function OpsDefs() {
   );
 }
 
-/** A full-width rule with a centred label, between "asked" and "built". */
-export function Divider({ y, t }: { y: number; t: string }) {
-  return (
-    <>
-      <path className="tx-div" d={`M40 ${y}H960`} />
-      <Lab x={500} y={y + 5} t={t} c="center strong" />
-    </>
-  );
-}
 /** A row heading: a strong label and its explanation. */
 export function Lane({ y, t, s }: { y: number; t: string; s: string }) {
   return (

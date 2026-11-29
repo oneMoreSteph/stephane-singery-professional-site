@@ -32,17 +32,6 @@ export function findCase(slug?: string): { section: Section; item: Case } | unde
   return undefined;
 }
 
-/** Every address of the site, for routes, prerendering and the sitemap. */
-export function allPaths(): string[] {
-  const paths = ['/', '/map'];
-  for (const s of sections) {
-    paths.push(sectionPath(s));
-    if (s.stop) paths.push(aboutPath(s));
-    for (const c of s.cases) paths.push(casePath(s, c));
-  }
-  return paths;
-}
-
 /** Plain text of a heading that may contain <br> and <em>. */
 export const plain = (html: string) =>
   html

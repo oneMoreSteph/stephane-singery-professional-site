@@ -16,45 +16,6 @@ export function Crew({ x, y, s = 1, color }: { x: number; y: number; s?: number;
   );
 }
 
-/** Bracket corners around a box. */
-export const Corner = ({ w, h, ox = 0, oy = 0 }: { w: number; h: number; ox?: number; oy?: number }) => {
-  const [l, t, r, b] = [ox, oy, ox + w, oy + h];
-  return (
-    <path
-      className="sys-corner"
-      d={`M${l} ${t + 9}v-9h9M${r - 9} ${t}h9v9M${r} ${b - 9}v9h-9M${l + 9} ${b}h-9v-9`}
-    />
-  );
-};
-
-/** A figure and its label in a framed chip. */
-export function ReadoutChip({
-  x,
-  y,
-  value,
-  label,
-  w = 200,
-}: {
-  x: number;
-  y: number;
-  value: string;
-  label: string;
-  w?: number;
-}) {
-  return (
-    <g transform={`translate(${x} ${y})`} className="readout-chip">
-      <rect width={w} height="66" rx="3" />
-      <Corner w={w} h={66} />
-      <T x={14} y={34} className="chip-value">
-        {value}
-      </T>
-      <T x={14} y={54} className="chip-label">
-        {label}
-      </T>
-    </g>
-  );
-}
-
 /** A plain path with no fill. */
 export const Line = ({ d, c = '' }: { d: string; c?: string }) => <path d={d} className={c} fill="none" />;
 
@@ -157,35 +118,6 @@ export function Actor(props: {
     </Inspectable>
   );
 }
-
-/** A rounded tag. */
-export function Pill({
-  x,
-  y,
-  w,
-  label,
-  c = '',
-}: {
-  x: number;
-  y: number;
-  w: number;
-  label: string;
-  c?: string;
-}) {
-  return (
-    <g className={`pill ${c}`} transform={`translate(${x} ${y})`}>
-      <rect width={w} height="26" rx="13" />
-      <T x={w / 2} y={17.5} className="center pill-text">
-        {label}
-      </T>
-    </g>
-  );
-}
-
-/** An arrow with the operations arrow head. */
-export const FlowArrow = ({ d, c = '' }: { d: string; c?: string }) => (
-  <path className={`flow-arrow ${c}`} d={d} markerEnd="url(#opsArrow)" />
-);
 
 /** Smooth curve through points (Catmull-Rom as cubic Bézier). */
 export const smooth = (pts: Pt[]) =>
