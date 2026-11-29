@@ -28,15 +28,17 @@ Three pages sit next to the journey:
 | 📚 **Courses**     | Engineering courses at EFREI: each course, its teacher, and the projects built for it                                                    |
 | ✉️ **Contact**     | Email, LinkedIn, GitHub and CV                                                                                                           |
 
-### 🚕 Featured project: NYC Taxi
+### 🇪🇺 Featured project: European Technology Sovereignty
 
-> _One day, different journeys._ An interactive reading of 97,986 New York taxi trips, built for the **Data Visualisation & BI** course at EFREI.
+> _Is Europe's technological sovereignty strengthening or weakening, and where?_ Built for the **Data Visualisation & BI** course at EFREI, from official EU datasets.
 
-- 🗺️ Nine steps on the site: data quality, clock and sample, distances, hours, map, travel time, weight, trip by trip, synthesis.
-- 📓 An executed Jupyter notebook, with every figure explained.
-- 🔁 Fully reproducible: raw data, pipeline, checks.
+- 📊 **The Observatory** (`/courses/sovereignty-observatory`): five watches on three value chains, EU trade 2015–2025 in € and tonnes, a priority matrix and a decision support, with a guided tour.
+- 🧭 **The systemic cartography** (`/courses/cartography`): what Europe's sovereignty rests on, in five blocks and an evidence map; the Observatory reads it, watch by watch. It grew from my speech for the **Rhetoric and Argumentation** module.
+- 📓 An executed Jupyter notebook and a reproducible pipeline: [`projects/sovereignty-observatory/`](projects/sovereignty-observatory/README.md).
 
-👉 Read the project: [`projects/nyc-taxi/`](projects/nyc-taxi/README.md)
+### 🚕 Also for the course: NYC Taxi
+
+> _One day, different journeys._ An interactive reading of 97,986 New York taxi trips: nine steps on the site, an executed notebook, a reproducible pipeline. 👉 [`projects/nyc-taxi/`](projects/nyc-taxi/README.md)
 
 ---
 
@@ -72,7 +74,7 @@ Then open <http://127.0.0.1:8901>.
 | 📦 npm     | 10 or later                       | Packages and scripts            |
 | 🌐 Chrome  | Any recent version                | Tests and screenshot comparison |
 | ☕ Java    | 11 or later                       | W3C HTML validation             |
-| 🐍 Python  | 3.11 or later                     | The NYC Taxi analysis only      |
+| 🐍 Python  | 3.11 or later                     | The two analyses only           |
 
 ---
 
@@ -113,29 +115,34 @@ The site is static: every page is rendered to HTML at build time. It needs no se
 <details>
 <summary><b>Open the folder map</b></summary>
 
-| Path                     | What it holds                                                                           |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `app/sections/`          | ⭐ **The content.** One folder per section; `index.ts` lists them in order              |
-| `app/sections/courses/`  | Courses, their teachers and projects (`catalogue.ts`), and the NYC Taxi pages           |
-| `app/sections/*/scenes/` | One drawing per file, picked up by its file name                                        |
-| `app/sections/types.ts`  | The content model: section, stop, case                                                  |
-| `app/content.ts`         | Everything derived from the section list: addresses, numbering, lookups                 |
-| `app/routes.ts`          | Pages, generated from the section list                                                  |
-| `app/routes/`            | Page components: home, section, case, "why this destination", 404                       |
-| `app/journey/`           | The cockpit, its live screens and UTC clock, and the 3D map markup                      |
-| `app/legacy/`            | The 3D journey script and its styles, from the previous version                         |
-| `app/cases/`             | The case window: steps, story, highlight tour, "what it is / why it matters" panel      |
-| `app/drawings/`          | What every drawing is built from: Layer, Inspectable, shared parts, maps, click texts   |
-| `app/career/`            | Career timeline, study orbits, their wide views and figure drawings                     |
-| `app/components/`        | Shared parts: navigation, path back to the cockpit, footer, contact links               |
-| `app/styles/`            | Design tokens and page styles                                                           |
-| `app/site.ts`            | Name, role, contact details, public address                                             |
-| `projects/nyc-taxi/`     | The NYC Taxi analysis: raw data, pipeline, notebook, checks                             |
-| `public/`                | Images (WebP), 3D model, CV, favicons. Credits in the `README.md` files under `assets/` |
-| `assets-src/`            | Original images, used by `npm run images`                                               |
-| `scripts/`               | Image building, 404 page, local server, HTML validation, Lighthouse, map builders       |
-| `tests/e2e/`             | Playwright tests                                                                        |
-| `tests/`                 | Screenshot capture and comparison                                                       |
+| Path                                 | What it holds                                                                             |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `app/sections/`                      | ⭐ **The content.** One folder per section; `index.ts` lists them in order                |
+| `app/sections/courses/`              | Courses, their teachers and projects (`catalogue.ts`), and one folder per project         |
+| `…/courses/sovereignty-observatory/` | The Observatory: cockpit, watches, scenes, tour, decision support                         |
+| `…/courses/cartography/`             | The systemic cartography: one folder per block, the evidence map, the shared kit and tour |
+| `…/courses/speech/`                  | The speech card of the Rhetoric and Argumentation course                                  |
+| `…/courses/nyc-taxi/`                | The NYC Taxi pages                                                                        |
+| `app/sections/*/scenes/`             | One drawing per file, picked up by its file name                                          |
+| `app/sections/types.ts`              | The content model: section, stop, case                                                    |
+| `app/content.ts`                     | Everything derived from the section list: addresses, numbering, lookups                   |
+| `app/routes.ts`                      | Pages, generated from the section list                                                    |
+| `app/routes/`                        | Page components: home, section, case, "why this destination", 404                         |
+| `app/journey/`                       | The cockpit, its live screens and UTC clock, and the 3D map markup                        |
+| `app/legacy/`                        | The 3D journey script and its styles, from the previous version                           |
+| `app/cases/`                         | The case window: steps, story, highlight tour, "what it is / why it matters" panel        |
+| `app/drawings/`                      | What every drawing is built from: Layer, Inspectable, shared parts, maps, click texts     |
+| `app/career/`                        | Career timeline, study orbits, their wide views and figure drawings                       |
+| `app/components/`                    | Shared parts: navigation, path back to the cockpit, footer, contact links                 |
+| `app/styles/`                        | Design tokens and page styles                                                             |
+| `app/site.ts`                        | Name, role, contact details, public address                                               |
+| `projects/nyc-taxi/`                 | The NYC Taxi analysis: raw data, pipeline, notebook, checks                               |
+| `projects/sovereignty-observatory/`  | The Observatory's pipeline: official EU downloads, the edition, notebook, checks          |
+| `public/`                            | Images (WebP), 3D model, CV, favicons. Credits in the `README.md` files under `assets/`   |
+| `assets-src/`                        | Original images, used by `npm run images`                                                 |
+| `scripts/`                           | Image building, 404 page, local server, HTML validation, Lighthouse, map builders         |
+| `tests/e2e/`                         | Playwright tests                                                                          |
+| `tests/`                             | Screenshot capture and comparison                                                         |
 
 </details>
 
