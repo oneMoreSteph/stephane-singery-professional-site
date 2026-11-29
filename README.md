@@ -35,6 +35,7 @@ Three pages sit next to the journey:
 - 📊 **The Observatory** (`/courses/sovereignty-observatory`): five watches on three value chains, EU trade 2015–2025 in € and tonnes, a priority matrix and a decision support, with a guided tour.
 - 🧭 **The systemic cartography** (`/courses/cartography`): what Europe's sovereignty rests on, in five blocks and an evidence map; the Observatory reads it, watch by watch. It grew from my speech for the **Rhetoric and Argumentation** module.
 - 📓 An executed Jupyter notebook and a reproducible pipeline: [`projects/sovereignty-observatory/`](projects/sovereignty-observatory/README.md).
+- 🧑‍🏫 **To review it**: the [five-minute start](projects/sovereignty-observatory/README.md#review-it-in-five-minutes), and where each point of the brief sits in the dashboard.
 
 ### 🚕 Also for the course: NYC Taxi
 

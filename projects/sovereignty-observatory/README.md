@@ -8,6 +8,60 @@ foreign state could turn against Europe, decide which to treat first, and recomm
 essential functions running. It is a dashboard in the portfolio, `/courses/sovereignty-observatory`, published as an
 **edition** (Edition 2026 · data to 2025).
 
+## Review it in five minutes
+
+The edition's data is in the repository, so the dashboard runs without the pipeline. You need **Node.js 22 or later**
+with npm.
+
+```bash
+git clone https://github.com/oneMoreSteph/stephane-singery-professional-site.git
+cd stephane-singery-professional-site
+npm ci            # the exact package versions of package-lock.json
+npm run build     # every page rendered to HTML
+npm run preview   # serves the built site
+```
+
+Then open:
+
+| Page                        | Address                                                                                                        |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| The Observatory             | [http://127.0.0.1:8901/courses/sovereignty-observatory](http://127.0.0.1:8901/courses/sovereignty-observatory) |
+| The systemic cartography    | [http://127.0.0.1:8901/courses/cartography](http://127.0.0.1:8901/courses/cartography)                         |
+| The course and its projects | [http://127.0.0.1:8901/courses](http://127.0.0.1:8901/courses)                                                 |
+
+On the Observatory, **Take the tour** on the welcome card, or **Tour** in the top bar, walks through the dashboard in
+nine stops: the question, how to read a screen, the five watches, the decision support, the tools.
+
+Checked from a fresh clone of the public repository on 29 Nov 2026: `npm ci` and `npm run build` take about 10 seconds
+together, and every page above answers.
+
+## What the brief asks, and where it is
+
+| The brief                                      | In the dashboard                                                                                                                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A decision-maker and the decisions it supports | The welcome card and the tour's first stop: an analyst in an EU economic-security unit; spot the dependencies, decide which to treat first, recommend the lever                                        |
+| At least 3 analytical questions                | Five standing **watches**, each a question: Dependencies, Chokepoints, Instrumentalisation risk, Levers, Priorities                                                                                    |
+| At least 5 KPIs                                | The five watch tiles under the title, each with its value, its trend since 2015 and whether it is better or worse for Europe (see [Indicators](#indicators))                                           |
+| An executive overview first                    | The main view: the five tiles, the priority matrix played from 2015 to 2025, and the priority list beside it                                                                                           |
+| A comparison: actual, benchmark, gap, change   | The Levers watch (defence R&T against the EDA 2% target, investment against the 20% benchmark), and the "Actual against benchmark" table of every item's detail: Actual · Benchmark · Gap · Since 2015 |
+| Drill-down and filters                         | EU27 → any member state (every chart turns to it), € ↔ tonnes, the list's filters by situation and by chain, an item's detail, each chart ↔ its table with a CSV export                                |
+| A Decision Support / Recommendations page      | **Decision** in the top bar: what to act on first, what to protect, the signals to watch, Europe's own effort, the limits; its lines open the items and views that show the evidence                   |
+| What-if, labelled as a simulation              | "What if it is missing?" in an item's detail opens the systemic cartography's What if, cut on that item. It traces dependencies through the cartography's links; it never forecasts losses             |
+| Data sourcing, cleaning and quality            | [Sources](#sources), [Data quality decisions](#data-quality-decisions), [Limits of the data](#limits-of-the-data), and the Method view in the top bar                                                  |
+
+## Explore the dashboard
+
+- **Watch tiles** (top): a tile opens its watch and the reading of its chart.
+- **Views**: each watch has several; the arrows under the title, or ← →, step through them.
+- **€ ↔ tonnes**: the same indicators by value or by weight.
+- **EU27 ↔ a member state**: the picker in the top bar; the banner says which state is shown.
+- **Priority list** (right): sort, filter, open an item's detail (why it ranks, the recommended lever, Europe's own
+  production, the benchmark, its path since 2015, who supplies it, the member states that buy it).
+- **Chart ↔ table**: every chart has its table and a CSV export.
+- **Method**: the question, the sources, the quality checks and how each indicator is computed, with its formula.
+- **Decision**: the decision support board.
+- **Full screen**, zoom and the player of the years sit on the chart.
+
 ## Tool versions
 
 | Tool    | Version used                          | For                                                       |
@@ -22,7 +76,7 @@ essential functions running. It is a dashboard in the portfolio, `/courses/sover
 **Pipeline**, from `projects/sovereignty-observatory/`:
 
 ```bash
-uv run --no-project --python 3.11 --with-requirements requirements.txt python fetch_data.py      # about 10 minutes
+uv run --no-project --python 3.11 --with-requirements requirements.txt python fetch_data.py      # 1 to 10 minutes, with the connection
 uv run --no-project --python 3.11 --with-requirements requirements.txt python analyse.py         # edition_<year>.json
 uv run --no-project --python 3.11 --with-requirements requirements.txt python export_texts.py    # texts_<year>.json
 uv run --no-project --python 3.11 --with-requirements requirements.txt python build_notebook.py  # review notebook (DEC-025)
@@ -37,6 +91,36 @@ npm ci            # the exact versions of package-lock.json
 npm run build
 npm run preview   # http://localhost:8901/courses/sovereignty-observatory
 ```
+
+The pipeline is optional to view the dashboard: its output, `data/editions/`, is in the repository. Run it to
+rebuild the edition from the official sources.
+
+Checked from a fresh clone on 29 Nov 2026: `fetch_data.py` then `analyse.py` ran in about a minute.
+`edition_2026.json` came out identical to the committed one, figure for figure; only its download date changed. The 27
+member-state files and `texts_2026.json` came out byte-identical.
+
+## Checks
+
+From the repository root, after `npm ci`:
+
+| Command                 | What it checks                                                                |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `npm run check`         | TypeScript types, ESLint and Prettier on the whole site                       |
+| `npm run build`         | every page renders to HTML                                                    |
+| `npm run validate:html` | every built page against the W3C Nu HTML Checker, offline (needs Java 11+)    |
+| `npm test`              | Playwright: pages, the journey, the courses, accessibility (axe, WCAG 2.2 AA) |
+
+`npm test` reads the built site (run `npm run build` first) and uses the installed Google Chrome.
+
+## Troubleshooting
+
+- **Port 8901 already in use**: `node scripts/serve.mjs 8902`, then use port 8902 in the addresses above.
+- **`npm ci` refuses to run**: check `node --version` (22 or later).
+- **No Python 3.11**: `uv` installs it on the fly with the commands above
+  ([install uv](https://docs.astral.sh/uv/getting-started/installation/)).
+- **`CERTIFICATE_VERIFY_FAILED` while downloading**: some Pythons lack the certificate Eurostat's chain needs.
+  `fetch_data.py` uses `certifi`'s certificates, installed by `requirements.txt`; with your own Python, install it
+  (`python3.11 -m pip install certifi`).
 
 ## Refresh an edition
 
