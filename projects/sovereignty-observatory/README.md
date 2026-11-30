@@ -14,14 +14,24 @@ My individual project for the **Data Visualisation & BI** course at EFREI (BDML2
 
 ## 🧑‍🏫 Review it in five minutes
 
-The edition's data is in the repository, so the dashboard runs without the pipeline. You need **Node.js 22 or later** with npm. Get the code, then work from the repository's root folder (the one that holds `package.json`):
+The edition's data is in the repository, so the dashboard runs without the pipeline. You need **Node.js 22 or later** with npm.
 
-> 📦 **From the ZIP**: unzip it, open a terminal in the unzipped folder (the one that holds `package.json`), and skip the first two commands below, `git clone` and `cd`. The ZIP also holds the demo video: `video/Videofile.mp4`.
+📦 **From the ZIP**: unzip it and open a terminal in the unzipped folder (the one that holds `package.json`). Then run these three commands, in this order. `npm ci` comes first: it installs the site's tools, and the build cannot run without them.
+
+```bash
+npm ci            # installs the exact package versions of package-lock.json
+npm run build     # every page rendered to HTML
+npm run preview   # serves the built site
+```
+
+The ZIP also holds the demo video: `video/Videofile.mp4`.
+
+🐙 **From GitHub**: get the code, then run the same three commands from the repository's root folder (the one that holds `package.json`):
 
 ```bash
 git clone https://github.com/oneMoreSteph/stephane-singery-professional-site.git
 cd stephane-singery-professional-site
-npm ci            # the exact package versions of package-lock.json
+npm ci            # installs the exact package versions of package-lock.json
 npm run build     # every page rendered to HTML
 npm run preview   # serves the built site
 ```
