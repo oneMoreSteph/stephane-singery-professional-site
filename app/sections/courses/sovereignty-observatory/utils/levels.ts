@@ -38,6 +38,9 @@ export const SCALES = {
   memberShare: { cuts: [0.25, 0.4, 0.5, 0.75], better: 'higher', format: pct, span: [0, 1] },
   /** Share of a target reached (defence R&T against 2%). */
   ofTarget: { cuts: [0.5, 0.75, 0.9, 1.0], better: 'higher', format: pct, span: [0, 1.25] },
+  /** Share of a cut the member states' surpluses together could cover (What if): 100% would replace it all; the lower
+   *  edges are our choice. */
+  cutCovered: { cuts: [0.5, 0.75, 0.9, 1.0], better: 'higher', format: pct, span: [0, 1.25] },
   /** Defence investment share of defence spending: the 20% benchmark. */
   investment: { cuts: [0.1, 0.15, 0.2, 0.3], better: 'higher', format: pct, span: [0, 0.4] },
   /** A change, in points, of a share that is better lower (one state's hold on a supply). */
@@ -64,6 +67,7 @@ export const SCALE_NAMES: Record<ScaleId, string> = {
   hhi: 'Colour = concentration (HHI)',
   memberShare: 'Colour = share of member states that sell more',
   ofTarget: 'Colour = share of the target reached',
+  cutCovered: 'Colour = share of the cut the member surpluses cover',
   investment: 'Colour = defence investment share',
   holdChange: 'Colour = change of one state’s share',
   shareChange: 'Colour = change of Europe’s share',

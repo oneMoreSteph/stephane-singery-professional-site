@@ -21,7 +21,7 @@ import { useCockpit } from './context';
 import { scopeOf } from './memberView';
 import type { Lens } from './model';
 import { player, usePlayer } from './player';
-import { TOUR, type TourStop } from './tour';
+import { TOUR, type BriefingStop } from './tour';
 import type { Way } from '../scenes/kit';
 import { ABOUT_CHAINS, VIEW_CARDS, VIEW_CONCEPTS, type Fact } from './viewFacts';
 import { CHAINS, CHAIN_KEYS } from '../constants';
@@ -105,8 +105,13 @@ export function TopBar({
         >
           <Icon name="home" /> Main view
         </button>
-        <UnitSwitch unit={unit} onChange={onUnit} disabled={!unitApplies} />
-        <MemberPicker member={member} onMember={onMember} />
+        <DataChoices
+          unit={unit}
+          unitApplies={unitApplies}
+          onUnit={onUnit}
+          member={member}
+          onMember={onMember}
+        />
         <button
           type="button"
           // The Tour stands out while it is not running (DEC-093); it brightens only on an arrival from the Courses page,
@@ -114,7 +119,7 @@ export function TopBar({
           className={`obs-pill obs-pill--gold${touring ? ' is-on' : ' is-calling'}${greet && !touring ? ' is-greeting' : ''}`}
           onClick={onTour}
           data-tip="Guided tour"
-          data-tip-note={`${TOUR.length} stops: what the Observatory is for, the five watches in reading order, the decision support, your tools`}
+          data-tip-note={`${TOUR.length} stops: the welcome, what the Observatory is for, the five watches in reading order, the decision support, your tools`}
         >
           {touring ? (
             <>
@@ -160,6 +165,23 @@ export function TopBar({
   );
 }
 
+/** The data the cockpit reads: € or tonnes, and the EU27 or one member state. The top bar holds them; in full screen,
+ *  where the top bar steps aside, the view bar does (DEC-168). */
+export function DataChoices({
+  unit,
+  unitApplies,
+  onUnit,
+  member,
+  onMember,
+}: Pick<TopBarProps, 'unit' | 'unitApplies' | 'onUnit' | 'member' | 'onMember'>) {
+  return (
+    <>
+      <UnitSwitch unit={unit} onChange={onUnit} disabled={!unitApplies} />
+      <MemberPicker member={member} onMember={onMember} />
+    </>
+  );
+}
+
 /* ================================================================================================= view bar */
 /** The question of a view whose question card is folded (DEC-134): a "?" right after the list of charts. */
 interface Ask {
@@ -179,11 +201,14 @@ export function ViewBar({
   view,
   onView,
   ask,
+  tools,
 }: {
   lens: Lens;
   view: string;
   onView: (id: string) => void;
   ask?: Ask;
+  /** Controls at the bar's right end: in full screen, the data choices of the top bar (DEC-168). */
+  tools?: ReactNode;
 }) {
   const i = lens.steps.findIndex((s) => s.id === view);
   const go = (to: number) => onView(lens.steps[(to + lens.steps.length) % lens.steps.length].id);
@@ -267,6 +292,7 @@ export function ViewBar({
         )}
       </div>
       <ScopeTag view={view} lens={lens.id} />
+      {tools && <div className="obs-viewbar__tools">{tools}</div>}
     </nav>
   );
 }
@@ -567,16 +593,6 @@ export function YearBar({ trails, onTrails }: { trails: boolean; onTrails: () =>
     // Folded to its play button, the block shows while the pointer is on it, or the keyboard, or the years play
     // (DEC-144, cockpit.css).
     <div className={`obs-yearbar${playing ? ' is-playing' : ''}`} role="group" aria-label="Play the years">
-      <button
-        type="button"
-        className="obs-yearbar__play"
-        onClick={() => (playing ? player.pause() : player.play())}
-        aria-label={playing ? 'Pause' : `Play ${FIRST} to ${LAST}`}
-        data-tip={playing ? 'Pause' : `Play ${FIRST} → ${LAST}`}
-        data-tip-note="Every item moves along its path, year by year"
-      >
-        <Icon name={playing ? 'pause' : 'play'} />
-      </button>
       <div
         className="obs-yearbar__track"
         data-tip="Drag to a year"
@@ -621,18 +637,63 @@ export function YearBar({ trails, onTrails }: { trails: boolean; onTrails: () =>
       >
         <Icon name="cycle" /> <span>{trails ? 'Hide trails' : 'Show trails'}</span>
       </button>
+      {/* The play button closes the bar on the right: folded, it stands alone in the figure's bottom right corner
+          (DEC-166). */}
+      <button
+        type="button"
+        className="obs-yearbar__play"
+        onClick={() => (playing ? player.pause() : player.play())}
+        aria-label={playing ? 'Pause' : `Play ${FIRST} to ${LAST}`}
+        data-tip={playing ? 'Pause' : `Play ${FIRST} → ${LAST}`}
+        data-tip-note="Every item moves along its path, year by year"
+      >
+        <Icon name={playing ? 'pause' : 'play'} />
+      </button>
     </div>
   );
 }
 
 /* ================================================================================================= tour */
-interface TourCardProps {
-  stop: TourStop;
-  unit: Unit;
+/** Where the tour stands and how to move in it: the tour card and the welcome, its first stop, share them. */
+export interface TourControls {
   index: number;
   total: number;
   onGo: (n: number) => void;
   onEnd: () => void;
+}
+interface TourCardProps extends TourControls {
+  stop: BriefingStop;
+  unit: Unit;
+}
+
+/** The tour's way through its stops: previous, one dot per stop, next (or Explore at the last stop). */
+function TourNav({ index, total, onGo, onEnd }: TourControls) {
+  return (
+    <nav className="obs-card__nav">
+      <button
+        type="button"
+        onClick={() => onGo(index - 1)}
+        disabled={index === 1}
+        data-tip="Previous stop · ←"
+      >
+        ← Previous
+      </button>
+      <span className="obs-card__dots" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <i key={i} className={i + 1 === index ? 'is-current' : undefined} />
+        ))}
+      </span>
+      {index < total ? (
+        <button type="button" onClick={() => onGo(index + 1)} data-tip="Next stop · →">
+          Next →
+        </button>
+      ) : (
+        <button type="button" onClick={onEnd} data-tip="End the tour and explore">
+          Explore <Icon name="check" />
+        </button>
+      )}
+    </nav>
+  );
 }
 
 /** A stop that presents a watch puts its box right below that watch's tile (DEC-089): its left edge under the tile's
@@ -721,30 +782,7 @@ export function TourCard({ stop, unit, index, total, onGo, onEnd }: TourCardProp
       <p className="obs-tour__look">
         <Icon name="eye" /> {stop.look}
       </p>
-      <nav className="obs-card__nav">
-        <button
-          type="button"
-          onClick={() => onGo(index - 1)}
-          disabled={index === 1}
-          data-tip="Previous stop · ←"
-        >
-          ← Previous
-        </button>
-        <span className="obs-card__dots" aria-hidden="true">
-          {Array.from({ length: total }, (_, i) => (
-            <i key={i} className={i + 1 === index ? 'is-current' : undefined} />
-          ))}
-        </span>
-        {index < total ? (
-          <button type="button" onClick={() => onGo(index + 1)} data-tip="Next stop · →">
-            Next →
-          </button>
-        ) : (
-          <button type="button" onClick={onEnd} data-tip="End the tour and explore">
-            Explore <Icon name="check" />
-          </button>
-        )}
-      </nav>
+      <TourNav index={index} total={total} onGo={onGo} onEnd={onEnd} />
     </aside>
   );
 }
@@ -759,9 +797,10 @@ export const closeWelcome = welcome.close;
 export const useWelcomeShown = welcome.useShown;
 
 /** The first screen of a visit: what the Observatory is, for whom, and how to read it. The tour and the main view stay
- *  one tap away. */
-export function Welcome({ onTour }: { onTour: () => void }) {
-  const shown = welcome.useShown();
+ *  one tap away. It is also the tour's first stop (DEC-165): there the tour's count, close and way through the stops
+ *  replace its two buttons. */
+export function Welcome({ onTour, tour }: { onTour: () => void; tour?: TourControls }) {
+  const shown = welcome.useShown() || !!tour;
   // Esc closes it, as "Explore on my own" does.
   useEffect(() => {
     if (!shown) return;
@@ -774,10 +813,26 @@ export function Welcome({ onTour }: { onTour: () => void }) {
   if (!shown) return null;
   const close = welcome.close;
   return (
-    <aside className="obs-welcome" aria-label="About this Observatory">
+    <aside className={`obs-welcome${tour ? ' is-touring' : ''}`} aria-label="About this Observatory">
       <HudLabel icon="eu" tone="gold">
         Edition {edition.edition} · data {FIRST}–{LAST}
       </HudLabel>
+      {tour && (
+        <span className="obs-welcome__tour">
+          <span className="obs-tour__count">
+            {tour.index} / {tour.total}
+          </span>
+          <button
+            type="button"
+            className="obs-icon-btn"
+            onClick={tour.onEnd}
+            aria-label="End the tour"
+            data-tip="End the tour"
+          >
+            <Icon name="close" />
+          </button>
+        </span>
+      )}
       <h2>Is Europe’s technological sovereignty strengthening or weakening, and where?</h2>
       <ul className="obs-welcome__lines">
         <li>
@@ -823,21 +878,25 @@ export function Welcome({ onTour }: { onTour: () => void }) {
           </span>
         </span>
       </p>
-      <div className="obs-welcome__actions">
-        <button
-          type="button"
-          className="obs-pill obs-pill--gold"
-          onClick={() => {
-            close();
-            onTour();
-          }}
-        >
-          <Icon name="play" /> Take the tour ({TOUR.length} stops)
-        </button>
-        <button type="button" className="obs-pill" onClick={close} data-tip="Close this card and explore">
-          Explore on my own
-        </button>
-      </div>
+      {tour ? (
+        <TourNav {...tour} />
+      ) : (
+        <div className="obs-welcome__actions">
+          <button
+            type="button"
+            className="obs-pill obs-pill--gold"
+            onClick={() => {
+              close();
+              onTour();
+            }}
+          >
+            <Icon name="play" /> Take the tour ({TOUR.length} stops)
+          </button>
+          <button type="button" className="obs-pill" onClick={close} data-tip="Close this card and explore">
+            Explore on my own
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

@@ -1,6 +1,6 @@
 // Decision Support / Recommendations of edition 2026: the three key insights, two recommendations and one limitation
 // the brief asks for, in Stéphane's validated words (DEC-122; row 3 as DEC-138; intros and row 10 as DEC-146; row 15b
-// as DEC-150; insight 2's uses and the recommendations as DEC-152). The board shows them under its cards, which are
+// as DEC-150; insight 2's uses and the recommendations as DEC-152; the limitation's kicker and intro as DEC-167). The board shows them under its cards, which are
 // their evidence, each item one click from the view that proves it. The figures in the text read edition 2026; a new
 // edition gets its own decision support.
 import type { LensId } from './model';
@@ -12,6 +12,20 @@ export interface Evidence {
   question: string;
 }
 
+/** A link on words of an item to the content of the site that explains them further (DEC-164, Stéphane: "add link to
+ *  content of the site that can enrich the understanding such as ‘more suppliers alone is not enough’ that should link
+ *  to Independance test"). The words stay as validated: the link only sits on them. */
+export type SupportLink = {
+  /** The words that carry the link, exactly as they stand in the intro or a row. */
+  words: string;
+  /** The hover bubble: where the link leads, and what it shows there. */
+  tip: string;
+  note: string;
+} & (
+  | { /** A page of the site (a cartography block, opened on the right case). */ page: string }
+  | { /** An item of the cockpit: its detail opens. */ item: string }
+);
+
 /** One item of the decision support: its headline, then its rows, one sentence each. */
 export interface SupportItem {
   title: string;
@@ -21,6 +35,7 @@ export interface SupportItem {
   /** The question the kicker asks, when it is not the evidence's (two recommendations share one view, DEC-152). */
   asks?: string;
   rows: string[];
+  links?: SupportLink[];
   /** Absent for the limitation, which reads the whole edition. */
   evidence?: Evidence;
 }
@@ -36,6 +51,9 @@ export interface DecisionSupport {
 }
 
 const PRIORITIES: Evidence = { lens: 'priorities', view: '8-2', question: 'Where must Europe act first?' };
+const CARTOGRAPHY = '/courses/cartography';
+const LEVER_NOTE =
+  'The Levers block opens on it: where Europe stands against each EU target, and the EU tools.';
 
 export const DECISION_SUPPORT: DecisionSupport = {
   question: 'Is Europe’s technological sovereignty strengthening or weakening, and where?',
@@ -92,6 +110,38 @@ export const DECISION_SUPPORT: DecisionSupport = {
         'Through lever 5, it can build strategic stocks and buy jointly, the tools the Critical Raw Materials Act provides.',
         'Securing that supply means diversifying toward independent suppliers, which depend neither on the leading state nor on the same source: more suppliers alone is not enough, as the first insight shows.',
       ],
+      links: [
+        {
+          words: 'secured access to the resource itself',
+          page: `${CARTOGRAPHY}/levers#lever=l4`,
+          tip: 'Lever 4 · secured access to primary resources',
+          note: LEVER_NOTE,
+        },
+        {
+          words: 'a secured supply of what it must still buy',
+          page: `${CARTOGRAPHY}/levers#lever=l5`,
+          tip: 'Lever 5 · secured external supply chains',
+          note: LEVER_NOTE,
+        },
+        {
+          words: 'launchers and spacecraft',
+          page: `${CARTOGRAPHY}/what-if?cut=8108`,
+          tip: 'What if titanium is missing?',
+          note: 'The What if block opens with titanium, the space chain’s raw materials, cut: the systems and functions it reaches.',
+        },
+        {
+          words: 'independent suppliers',
+          page: `${CARTOGRAPHY}/independence-test#case=lynas`,
+          tip: 'Independence test · a path outside China',
+          note: 'Rare earths mined and processed by Lynas, in Australia and Malaysia: a second path that never crosses China.',
+        },
+        {
+          words: 'more suppliers alone is not enough',
+          page: `${CARTOGRAPHY}/independence-test#case=ree`,
+          tip: 'Independence test · many suppliers, one magnet maker',
+          note: 'Europe buys its rare-earth compounds from five states, yet 88% of the magnets it buys come from China.',
+        },
+      ],
       evidence: PRIORITIES,
     },
     {
@@ -103,11 +153,28 @@ export const DECISION_SUPPORT: DecisionSupport = {
         'The capacity is already in Europe, since Ericsson and Nokia are among the world’s main suppliers.',
         'Telecom operators and public buyers can choose them when Europe’s networks are built or renewed.',
       ],
+      links: [
+        {
+          words: 'internal production',
+          page: `${CARTOGRAPHY}/levers#lever=l1`,
+          tip: 'Lever 1 · internal production',
+          note: LEVER_NOTE,
+        },
+        {
+          words: 'Ericsson and Nokia are among the world’s main suppliers',
+          item: 'tel_net',
+          tip: 'Network equipment · Europe’s own production',
+          note: 'Its detail opens: Europe produces it at scale, as the Draghi report states.',
+        },
+      ],
       evidence: PRIORITIES,
     },
   ],
   limitation: {
     title: 'Do not conclude that Europe is vulnerable: the data measure exposure.',
+    asks: 'What can trade data prove?',
+    intro:
+      'Exposure is how much Europe relies on one state for a good; vulnerability is whether losing that state would stop an essential function.',
     rows: [
       'Trade shows who supplies Europe and how much. Whether a cut would stop an essential function depends on stocks, substitutes and the supplier’s intent.',
       'The Observatory shows where Europe should look and act first; proving the damage of a cut needs evidence beyond trade.',

@@ -11,6 +11,9 @@ import { TOUR } from '../cockpit/tour';
 
 export type Panel = 'list' | 'reading' | 'decision' | 'member';
 const PANELS: Panel[] = ['list', 'reading', 'decision', 'member'];
+/** The side panel a view opens on (DEC-158, Stéphane: "reading displays for all section view, except for Priorities
+ *  section and Decision"): the Priorities watch opens on its list, every other watch on the reading of its chart. */
+export const panelFor = (lens: LensId): Panel => (lens === 'priorities' ? 'list' : 'reading');
 
 export interface CockpitState {
   lens: LensId;
@@ -49,7 +52,7 @@ function read(params: URLSearchParams): CockpitState {
     chain: chain && CHAIN_KEYS.includes(chain) ? chain : 'all',
     situations: SITUATION_KEYS.filter((s) => sit.includes(short(s))),
     member: member && MEMBER_CODES.includes(member) ? member : null,
-    panel: panel && PANELS.includes(panel) ? panel : 'list',
+    panel: panel && PANELS.includes(panel) ? panel : panelFor(lens),
     tour: Number.isInteger(tour) && tour >= 1 && tour <= TOUR.length ? tour : 0,
   };
 }
@@ -63,7 +66,7 @@ function write(state: CockpitState): URLSearchParams {
   if (state.chain !== 'all') out.set('chain', state.chain);
   if (state.situations.length) out.set('sit', state.situations.map(short).join(','));
   if (state.member) out.set('member', state.member);
-  if (state.panel !== 'list') out.set('panel', state.panel);
+  if (state.panel !== panelFor(state.lens)) out.set('panel', state.panel);
   if (state.tour) out.set('tour', String(state.tour));
   return out;
 }

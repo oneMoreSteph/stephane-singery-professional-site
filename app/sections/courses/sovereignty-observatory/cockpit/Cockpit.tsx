@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { dataSource, edition } from '../edition';
 import type { Box } from '../hooks/useZoom';
-import { useCockpitState, addressOf, type CockpitState } from '../hooks/useCockpitState';
+import { useCockpitState, addressOf, panelFor, type CockpitState } from '../hooks/useCockpitState';
 import { Stage } from '../components/Stage';
 import { Icon, type IconName } from '../components/Icon';
 import type { LinkResolver } from '../components/RichText';
@@ -21,6 +21,7 @@ import type { Evidence } from '../story/types';
 import { matrixBox } from '../scenes/PlayMatrixScene';
 import { CockpitContext, type CockpitShared } from './context';
 import {
+  DataChoices,
   TopBar,
   TourCard,
   ViewBar,
@@ -345,11 +346,11 @@ export function Cockpit() {
       update(
         code
           ? { member: code, panel: 'member' }
-          : { member: null, ...(state.panel === 'member' ? { panel: 'list' } : {}) },
+          : { member: null, ...(state.panel === 'member' ? { panel: panelFor(state.lens) } : {}) },
       );
       if (code) bringPanel();
     },
-    [state.panel, update, bringPanel],
+    [state.panel, state.lens, update, bringPanel],
   );
 
   const inspect = useCallback(
@@ -367,7 +368,14 @@ export function Cockpit() {
       if (!s) return;
       const box = s.item && s.view === MATRIX ? matrixBox(s.item, state.unit, player.get().t) : null;
       go(
-        { lens: s.lens, view: s.view, item: s.item ?? null, panel: s.panel ?? 'list', member: null, tour: n },
+        {
+          lens: s.lens,
+          view: s.view,
+          item: s.item ?? null,
+          panel: s.panel ?? panelFor(s.lens),
+          member: null,
+          tour: n,
+        },
         { focus: s.item ?? null, target: box },
       );
       if (s.play) player.rewindThenPlay();
@@ -452,7 +460,11 @@ export function Cockpit() {
       }}
     />
   ) : state.member && state.panel === 'member' ? (
-    <MemberPanel code={state.member} unit={state.unit} onClose={() => update({ panel: 'list' })} />
+    <MemberPanel
+      code={state.member}
+      unit={state.unit}
+      onClose={() => update({ panel: panelFor(state.lens) })}
+    />
   ) : state.panel === 'reading' ? (
     <ReadingPanel lens={lens} step={step} resolve={resolve} />
   ) : row ? (
@@ -543,7 +555,11 @@ export function Cockpit() {
           onTour={() => (state.tour ? update({ tour: 0 }) : tourTo(1))}
           onMethod={() => go({ lens: 'method', panel: 'reading', item: null })}
           onDecision={() =>
-            go(state.panel === 'decision' ? { panel: 'list' } : { panel: 'decision', item: null })
+            go(
+              state.panel === 'decision'
+                ? { panel: panelFor(state.lens) }
+                : { panel: 'decision', item: null },
+            )
           }
           home={
             state.lens === 'priorities' && onMatrix && !state.item && !state.member && state.panel === 'list'
@@ -581,6 +597,18 @@ export function Cockpit() {
               lens={lens}
               view={step.id}
               onView={(view) => go({ view, panel: 'reading' }, { focus })}
+              tools={
+                // full screen hides the top bar: its data choices come to the view bar (DEC-168)
+                full && (
+                  <DataChoices
+                    unit={state.unit}
+                    unitApplies={step.units}
+                    onUnit={(unit) => go({ unit }, { focus })}
+                    member={state.member}
+                    onMember={selectMember}
+                  />
+                )
+              }
               ask={
                 headFolded
                   ? {
@@ -690,8 +718,8 @@ export function Cockpit() {
                   setSheet(true);
                   reveal();
                 }}
-                onView={(l, view) => go({ lens: l, view, panel: 'list' })}
-                onClose={() => update({ panel: 'list' })}
+                onView={(l, view) => go({ lens: l, view, panel: panelFor(l) })}
+                onClose={() => update({ panel: panelFor(state.lens) })}
               />
             )}
           </div>
@@ -761,10 +789,20 @@ export function Cockpit() {
           </aside>
         </div>
         <TooltipLayer />
-        {/* The welcome of a first visit, centred on the screen above the whole cockpit at every size (DEC-102). */}
-        {!stop && <Welcome onTour={() => tourTo(1)} />}
+        {/* The welcome of a first visit, centred on the screen above the whole cockpit at every size (DEC-102), and the
+            tour's first stop (DEC-165): its "Take the tour" goes on to the second stop, the welcome being read. */}
+        {(!stop || stop.welcome) && (
+          <Welcome
+            onTour={() => tourTo(2)}
+            tour={
+              stop
+                ? { index: state.tour, total: TOUR.length, onGo: tourTo, onEnd: () => update({ tour: 0 }) }
+                : undefined
+            }
+          />
+        )}
         {/* The tour card floats over the cockpit and takes the height of its content (DEC-086). */}
-        {stop && (
+        {stop && !stop.welcome && (
           <TourCard
             key={state.tour}
             stop={stop}

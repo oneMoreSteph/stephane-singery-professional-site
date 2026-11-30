@@ -162,6 +162,16 @@ export interface BarsConfig {
 }
 
 const BAR = { x0: 330, x1: 900, top: 110, row: 40 };
+/** The room a value written left of a negative bar takes: its longest line in the mono figures at their largest zoom
+ *  (12 px × 0.6 per character × 1.25, Stage.tsx), the 10 px gap to the bar, a 6 px margin. */
+const valueRoom = (text: string) =>
+  16 +
+  9 *
+    Math.max(
+      ...plain(text)
+        .split(/\s+·\s+/)
+        .map((l) => l.length),
+    );
 
 export function barsScene(config: BarsConfig): Scene {
   const chips = config.choices ? layoutChips(config.choices, 20, 68, 880) : null;
@@ -174,7 +184,14 @@ export function barsScene(config: BarsConfig): Scene {
     const { member } = useCockpit();
     const items = config.items(unit, choice, member);
     const [d0, d1] = config.domain(unit);
-    const x = linear([d0, d1], [BAR.x0, BAR.x1]);
+    // A negative value is written left of its bar: the bars start just far enough right for each one to stay clear of
+    // the row names (DEC-160). Solved for the start L: L + t × (x1 − L) ≥ x0 + its room, t its place in the domain.
+    const start = items.reduce((at, item) => {
+      const t = (item.value - d0) / (d1 - d0);
+      if (item.value >= 0 || t >= 1) return at;
+      return Math.max(at, (BAR.x0 + valueRoom(item.text) - t * BAR.x1) / (1 - t));
+    }, BAR.x0);
+    const x = linear([d0, d1], [start, BAR.x1]);
     const bottom = top + items.length * BAR.row;
     const yOf = (i: number) => top + i * BAR.row + BAR.row / 2;
     return (

@@ -4,7 +4,7 @@
 // JavaScript scoped to its page (`root`); its listeners sit on the page's own elements, so leaving the page stops it.
 
 // The browser and library globals this script reads (ESLint lints plain JavaScript without browser globals).
-/* global document */
+/* global URLSearchParams, document, location */
 
 import { factsHtml } from '../kit/facts';
 import { LEVELS } from '../../sovereignty-observatory/utils/levels';
@@ -889,4 +889,7 @@ export function mountLevers(root) {
     render();
   };
   render();
+  // the address may name a lever to open, as the other blocks' addresses name a case or a chain (DEC-164)
+  const asked = byId(new URLSearchParams(location.hash.slice(1)).get('lever'));
+  if (asked) openLever(asked);
 }

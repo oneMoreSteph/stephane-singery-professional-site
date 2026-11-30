@@ -2423,7 +2423,7 @@ g.obs-ico {
 
 /* ---------------------------------------------------------------- side panel: list, detail, evidence, reading */
 .obs-side__body {
-  padding: var(--gap-level) 22px 28px;
+  padding: var(--gap-group) 22px 28px;
 }
 .obs-plist__head {
   gap: var(--gap-group);
@@ -2491,6 +2491,25 @@ g.obs-ico {
 .obs-welcome__lines {
   gap: var(--gap-group);
   margin-bottom: var(--gap-level);
+}
+/* The welcome as the tour's first stop (DEC-165): the tour's count and close at the top right, level with the edition
+   label; the tour's way through its stops closes the card, as in the tour card. */
+.obs-welcome__tour {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.obs-cockpit .obs-welcome .obs-card__nav {
+  /* pinned to the card's bottom when the card scrolls (a phone), as in the tour card */
+  position: sticky;
+  z-index: 1;
+  bottom: -16px;
+  margin: 0 -20px -16px;
+  padding: 12px 20px 14px;
+  background: rgb(6, 20, 30);
 }
 .obs-board {
   padding: var(--gap-level) 24px 28px;
@@ -2608,24 +2627,28 @@ a.obs-concept {
   margin-top: var(--gap-group, 12px);
 }
 
-/* ---------------------------------------------------------------- panel headers: one level, one breath
-   Back link → kicker and title → pills → concepts → figures, each separated by a full step. */
+/* ---------------------------------------------------------------- panel heads sit high (DEC-159)
+   Stéphane: "Level up the content for all layout with too much room at the top. We must have most of the information
+   without having to scroll down." The head of every panel view (Back link, kicker, title; the pills and concepts of a
+   detail) is one tight group at the top of the panel; the blocks under it keep their full step. */
 .obs-detail__head,
+.obs-evidence__head,
+.obs-reading__head,
 .obs-evidence,
 .obs-reading {
   display: grid;
 }
 .obs-detail__head .obs-link,
-.obs-evidence > .obs-link {
+.obs-evidence__head .obs-link {
   justify-self: start;
-  margin-bottom: 26px;
+  margin: 0 0 10px;
 }
 .obs-detail__head .obs-micro,
 .obs-evidence__kicker {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .obs-detail__head h3 {
-  margin: 0 0 22px;
+  margin: 0 0 12px;
   font-size: 24px;
   line-height: 1.2;
 }
@@ -2633,10 +2656,7 @@ a.obs-concept {
   row-gap: 12px;
 }
 .obs-detail__head .obs-concepts {
-  margin-top: 24px;
-}
-.obs-detail > .obs-facts {
-  margin-top: 8px;
+  margin-top: 12px;
 }
 .obs-evidence h3 {
   margin: 0;
@@ -2644,11 +2664,11 @@ a.obs-concept {
 .obs-plist__head .obs-concepts {
   margin: 0 0 4px;
 }
-.obs-reading > .obs-hud-label {
+.obs-reading__head > .obs-hud-label {
   margin-bottom: 4px;
 }
 .obs-reading h3 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 /* ---------------------------------------------------------------- folded boxes: say they open
@@ -4140,6 +4160,36 @@ h3 .obs-flag {
   }
 }
 
+/* Full screen keeps the data choices (DEC-168, Stéphane: "Add value tonne switch and EUR country filter in every full
+   screen view"): the top bar steps aside, so its € / tonnes switch and EU27 picker close the view bar on the right
+   (the bar keeps its own room for the corner button that folds the question). In the bar they take its height, 30 px,
+   and the picker its content's width, so the list of charts keeps its room. */
+.obs-viewbar__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+/* When they do not fit beside the list of charts (a member state's tag takes its room too), they go to a second row,
+   at the right, rather than squeeze the list. */
+.obs-cockpit.is-full .obs-viewbar {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.obs-viewbar__tools .obs-seg {
+  padding: 2px;
+}
+.obs-viewbar__tools .obs-seg button {
+  min-height: 0;
+  height: 24px;
+  padding: 0 10px;
+}
+.obs-viewbar__tools .obs-picker__button {
+  min-width: 0;
+  width: auto;
+  height: 30px;
+}
 /* Full screen settles in; leaving it, the top bar and the watches come back the same way. */
 .obs-cockpit.is-full .obs-main {
   animation: obs-settle 0.42s var(--obs-ease) both;
@@ -4933,8 +4983,9 @@ html.obs-morph--fold::view-transition-new(obs-watch-5) {
 .obs-viewmenu__button[aria-expanded='true'] .obs-picker__chevron {
   transform: rotate(-135deg) translate(-2px, -1px);
 }
-/* The open list lies over the chart card (same layer, later in the page): its bar rises above it while it is open. */
-.obs-cockpit .obs-viewbar:has(.obs-viewmenu__list) {
+/* The open list lies over the chart card (same layer, later in the page): its bar rises above it while it is open; so
+   does the member states' list in full screen (DEC-168). */
+.obs-cockpit .obs-viewbar:has(.obs-viewmenu__list, .obs-picker__list) {
   z-index: 8;
 }
 .obs-cockpit .obs-viewmenu__list {
@@ -6030,6 +6081,8 @@ html.obs-morph--fold::view-transition-new(obs-watch-5) {
   border: 1px solid color-mix(in srgb, var(--support-tone) 35%, transparent);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.02);
+  /* a click brings it to the middle of the board (DEC-161) */
+  cursor: pointer;
 }
 .obs-support__head {
   display: flex;
@@ -6079,6 +6132,26 @@ html.obs-morph--fold::view-transition-new(obs-watch-5) {
 .obs-support__item p.obs-support__intro {
   color: #9fbec6;
   font-style: italic;
+}
+/* Words that lead to the content of the site explaining them (DEC-164): underlined in the group's tone. */
+.obs-support__ref {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline 1px color-mix(in srgb, var(--support-tone) 75%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+.obs-support__ref:hover,
+.obs-support__ref:focus-visible {
+  color: var(--support-tone);
+  text-decoration-color: var(--support-tone);
 }
 .obs-support__link {
   display: inline-flex;

@@ -11,18 +11,29 @@ import type { Panel } from '../hooks/useCockpitState';
 /** A watch's stop carries the watch's own question as its title: one wording per question (audit M10 b). */
 const ask = (id: WatchId) => WATCHES.find((w) => w.id === id)?.question ?? '';
 
-export interface TourStop {
-  /** Its place in the briefing, shown above the title. */
-  beat: string;
-  /** The icon of the beat: a watch's own icon for the five watches. */
-  glyph: IconName;
-  title: string;
+/** What every stop drives in the cockpit. */
+interface StopBase {
   lens: LensId;
   view: string;
   item?: string;
   panel?: Panel;
   /** Plays the matrix from the first year to the last when the stop opens. */
   play?: boolean;
+}
+
+/** The first stop: the welcome card itself, with the tour's controls instead of its two buttons (DEC-165). */
+export interface WelcomeStop extends StopBase {
+  welcome: true;
+}
+
+/** A briefing stop, drawn in the tour card. */
+export interface BriefingStop extends StopBase {
+  welcome?: never;
+  /** Its place in the briefing, shown above the title. */
+  beat: string;
+  /** The icon of the beat: a watch's own icon for the five watches. */
+  glyph: IconName;
+  title: string;
   /** What the stop explains, one fact per line. */
   points: { icon: IconName; text: string }[];
   /** What it brings to the reader's decision, in one sentence. */
@@ -35,7 +46,12 @@ export interface TourStop {
   atTile?: boolean;
 }
 
+export type TourStop = WelcomeStop | BriefingStop;
+
 export const TOUR: TourStop[] = [
+  // The welcome card opens the tour (DEC-165, Stéphane: "Add also the welcome card as first step of the Tour"), over
+  // the main view, as on the first page of a visit.
+  { welcome: true, lens: 'priorities', view: '8-2' },
   {
     beat: 'Start here',
     glyph: 'eu',

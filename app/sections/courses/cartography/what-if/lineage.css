@@ -1180,6 +1180,18 @@ body:has(.carto--what-if) {
   margin-top: 8px;
   color: #8fb3f5;
 }
+/* the member states' surpluses together, under their heading: what they could cover of the cut */
+.carto--what-if .wi-col__cover {
+  font: 400 12px/1.4 var(--sans);
+  color: #abc4cd;
+}
+.carto--what-if .wi-col__cover b {
+  font: 700 12px var(--mono);
+}
+.carto--what-if .wi-lineage:not([data-mode='flow']) .wi-col__cover {
+  width: 100%;
+  text-align: center;
+}
 .carto--what-if .wi-sellers {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1749,6 +1761,10 @@ body:has(.carto--what-if) {
 }
 .carto--what-if .wi-angles .carto-facts {
   max-width: 720px;
+}
+/* four figures share the row while each keeps room for its value; on a phone they go two by two (DEC-061) */
+.carto.carto--what-if .wi-angles .carto-facts .carto-fact {
+  flex: 1 1 120px;
 }
 .carto--what-if .wi-geo {
   display: grid;

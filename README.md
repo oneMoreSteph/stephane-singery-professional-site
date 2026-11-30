@@ -6,6 +6,9 @@ My professional portfolio, built as a journey: you sit in a cockpit, pick a dest
 
 📧 [stephane.sing@gmail.com](mailto:stephane.sing@gmail.com) · 💼 [LinkedIn](https://www.linkedin.com/in/stephane-singery/) · 🐙 [GitHub](https://github.com/oneMoreSteph) · 📄 [CV](public/assets/cv.pdf)
 
+> [!IMPORTANT]
+> 🧑‍🏫 **Reviewing my Data Visualisation & BI project?** Start here 👉 **[European Technology Sovereignty Observatory: its README](projects/sovereignty-observatory/README.md)**. It gets the site running in five minutes, walks you from the site to the dashboard, and shows where each point of the brief sits. 🎬 [Demo video](https://efrei.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=9ef6ac8c-b9c3-4651-a69e-b512015bf50f&start=0) (10:32, EFREI Panopto; 💡 play it at 1.5× speed, about 7 minutes).
+
 ---
 
 ## 🧭 What you will find
@@ -34,7 +37,8 @@ Two pages open from the cockpit too:
 - 📊 **The Observatory** (`/courses/sovereignty-observatory`): five watches on three value chains, EU trade 2015–2025 in € and tonnes, a priority matrix and a decision support, with a guided tour.
 - 🧭 **The systemic cartography** (`/courses/cartography`): what Europe's sovereignty rests on, in five blocks and an evidence map; the Observatory reads it, watch by watch. It grew from my speech for the **Rhetoric and Argumentation** module.
 - 📓 An executed Jupyter notebook and a reproducible pipeline: [`projects/sovereignty-observatory/`](projects/sovereignty-observatory/README.md).
-- 🧑‍🏫 **To review it**: the [five-minute start](projects/sovereignty-observatory/README.md#review-it-in-five-minutes), and where each point of the brief sits in the dashboard.
+- 🧑‍🏫 **To review it**: open the site, click **Courses →** beside the EFREI logo, then the first project of **Data Visualisation & BI**, the Observatory. The [five-minute start](projects/sovereignty-observatory/README.md#review-it-in-five-minutes) walks you there step by step, and shows where each point of the brief sits in the dashboard.
+- 🎬 [Demo video](https://efrei.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=9ef6ac8c-b9c3-4651-a69e-b512015bf50f&start=0) (10:32, EFREI Panopto; 💡 play it at 1.5× speed, about 7 minutes).
 
 ### 🚕 Also for the course: NYC Taxi
 

@@ -18,7 +18,8 @@ import { ConceptChips } from './concepts';
 import { Flag } from '../components/Flag';
 import { ItemImage } from '../components/ItemImage';
 import type { Tone } from '../components/HudBox';
-import { DECISION_SUPPORT, type SupportItem } from './decisionSupport';
+import { DECISION_SUPPORT, type SupportItem, type SupportLink } from './decisionSupport';
+import { tips } from './tooltip';
 
 /** A small line of a series: grey, its last point coloured by the reading (good or bad for Europe). */
 function Spark({ values, tone }: { values: number[]; tone: 'good' | 'bad' | 'flat' }) {
@@ -57,6 +58,51 @@ function Levers({ lever }: { lever: string }) {
  *  columns whose boxes share rows (DEC-126, Stéphane: "Always fill the gap and align"): the insights on the left, the
  *  recommendations on the right, the limitation below the third insight across both (DEC-141). An insight opens with
  *  the watch and the question it answers, then its notion before its finding (DEC-146), so no two read alike. */
+/** A click on a box of the board brings it to the middle of the board's window (DEC-161, Stéphane: "while cliking on the
+ *  reco/insight/limitation box, center vertically over it"); a box taller than the window shows its top. */
+function centre(box: HTMLElement) {
+  tips.hide();
+  let frame = box.parentElement;
+  while (frame && !/auto|scroll/.test(getComputedStyle(frame).overflowY)) frame = frame.parentElement;
+  const room = frame && frame.scrollHeight > frame.clientHeight ? frame.clientHeight : window.innerHeight;
+  box.scrollIntoView({
+    block: box.offsetHeight > room ? 'start' : 'center',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  });
+}
+
+/** A sentence of the board with its links on their words (DEC-164): a page of the site, or an item's detail. */
+function Linked({
+  text,
+  links = [],
+  onItem,
+}: {
+  text: string;
+  links?: SupportLink[];
+  onItem: (key: string) => void;
+}) {
+  const link = links.find((l) => text.includes(l.words));
+  if (!link) return text;
+  const at = text.indexOf(link.words);
+  const rest = links.filter((l) => l !== link);
+  const tip = { 'data-tip': link.tip, 'data-tip-note': link.note };
+  return (
+    <>
+      <Linked text={text.slice(0, at)} links={rest} onItem={onItem} />
+      {'page' in link ? (
+        <Link className="obs-support__ref" to={link.page} prefetch="intent" viewTransition {...tip}>
+          {link.words}
+        </Link>
+      ) : (
+        <button type="button" className="obs-support__ref" onClick={() => onItem(link.item)} {...tip}>
+          {link.words}
+        </button>
+      )}
+      <Linked text={text.slice(at + link.words.length)} links={rest} onItem={onItem} />
+    </>
+  );
+}
+
 function SupportGroup({
   kind,
   label,
@@ -64,6 +110,7 @@ function SupportGroup({
   tone,
   items,
   onView,
+  onItem,
 }: {
   kind: 'insights' | 'recommendations' | 'limitation';
   label: string;
@@ -71,6 +118,7 @@ function SupportGroup({
   tone: Tone;
   items: SupportItem[];
   onView: (lens: LensId, view: string) => void;
+  onItem: (key: string) => void;
 }) {
   const numbered = items.length > 1;
   return (
@@ -79,10 +127,15 @@ function SupportGroup({
         {label}
       </HudLabel>
       <ol className="obs-support__items">
-        {items.map(({ title, intro, asks, rows, evidence }, i) => (
+        {items.map(({ title, intro, asks, rows, links, evidence }, i) => (
           <li
             key={title}
             className="obs-support__item"
+            onClick={(e) => {
+              // Its own link keeps its job.
+              if ((e.target as Element).closest('a, button')) return;
+              centre(e.currentTarget);
+            }}
             data-tip={title}
             data-tip-note={
               evidence
@@ -90,10 +143,11 @@ function SupportGroup({
                 : 'It reads the whole edition: every figure comes from trade statistics.'
             }
           >
-            {intro && evidence && (
+            {/* the limitation reads the whole edition: its kicker names the method (DEC-167) */}
+            {intro && (evidence || asks) && (
               <p className="obs-support__kicker">
-                <span>{WATCHES.find((w) => w.id === evidence.lens)?.name}</span>
-                <span>{asks ?? evidence.question}</span>
+                <span>{evidence ? WATCHES.find((w) => w.id === evidence.lens)?.name : 'Method'}</span>
+                <span>{asks ?? evidence?.question}</span>
               </p>
             )}
             <h4 className="obs-support__head">
@@ -104,9 +158,15 @@ function SupportGroup({
               )}
               <span>{title}</span>
             </h4>
-            {intro && <p className="obs-support__intro">{intro}</p>}
+            {intro && (
+              <p className="obs-support__intro">
+                <Linked text={intro} links={links} onItem={onItem} />
+              </p>
+            )}
             {rows.map((row) => (
-              <p key={row}>{row}</p>
+              <p key={row}>
+                <Linked text={row} links={links} onItem={onItem} />
+              </p>
             ))}
             {evidence && (
               <button
@@ -529,6 +589,7 @@ export function DecisionBoard({ onItem, onView, onClose }: Props) {
               tone="red"
               items={DECISION_SUPPORT.insights}
               onView={onView}
+              onItem={onItem}
             />
             <SupportGroup
               kind="recommendations"
@@ -537,6 +598,7 @@ export function DecisionBoard({ onItem, onView, onClose }: Props) {
               tone="gold"
               items={DECISION_SUPPORT.recommendations}
               onView={onView}
+              onItem={onItem}
             />
             <SupportGroup
               kind="limitation"
@@ -545,6 +607,7 @@ export function DecisionBoard({ onItem, onView, onClose }: Props) {
               tone="orange"
               items={[DECISION_SUPPORT.limitation]}
               onView={onView}
+              onItem={onItem}
             />
           </div>
         </section>

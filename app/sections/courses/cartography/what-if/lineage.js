@@ -8,7 +8,7 @@
 /* global URLSearchParams, document, history, location, matchMedia, ResizeObserver, window, Event, clearTimeout */
 
 import { euContext, euMembers } from '../../../../drawings/data/geography-eu';
-import { LEVELS } from '../../sovereignty-observatory/utils/levels';
+import { LEVELS, levelColour } from '../../sovereignty-observatory/utils/levels';
 import { N2, N3 } from '../kit/backbone';
 import { factsHtml } from '../kit/facts';
 import { flagHtml } from '../kit/flags';
@@ -143,9 +143,8 @@ export function mountLineage(root, life) {
     outOf.set(l.source, [...(outOf.get(l.source) ?? []), l]);
     intoOf.set(l.target, [...(intoOf.get(l.target) ?? []), l]);
   });
-  // Europe's own sellers: each member state sells part of what Europe sells outside the EU (its exports, the member
-  // files' production, the last year); from 5% of Europe's exports of an element its link is drawn, as a supplier
-  // state's from 5% of Europe's imports
+  // Europe's own possible sources (DEC-163): a member state's link to an element is drawn when it has a surplus of it,
+  // what it sells outside the EU beyond its own imports from there (the member files' production, the last year)
   const EU_SIDE = MEMBERS.europe.production;
   const elementOfKey = (key) => node(`sg:${key}`) ?? node(`rm:${key}`);
   /** A member state's share of Europe's exports of an element (its key: a stage id or a product code). */
@@ -169,23 +168,64 @@ export function mountLineage(root, life) {
     const p = MEMBERS.members[code]?.production?.[key];
     return p ? (p.exports ?? 0) - (p.imports ?? 0) : null;
   };
+  /** What the member states' surpluses could cover of a cut (DEC-162): all their surpluses of the cut elements
+   *  together ÷ Europe's imports of them from outside the EU (the last year, by value); null without those imports. */
+  const memberCover = (keys) => {
+    const imports = keys.reduce((t, k) => t + (EU_SIDE[k]?.imports ?? 0), 0);
+    if (!imports) return null;
+    const surplus = keys.reduce(
+      (t, k) =>
+        t + Object.keys(MEMBERS.members).reduce((s, code) => s + Math.max(0, surplusOf(code, k) ?? 0), 0),
+      0,
+    );
+    return { surplus, imports, share: surplus / imports };
+  };
+  // a share too small for whole percents keeps its first digits (0.17%, never 0%); a cut covered several times over
+  // reads 100%, its multiple in the bubble
+  const finePct = (x) =>
+    x >= 1
+      ? '100%'
+      : x === 0 || x >= 0.1
+        ? pct(x)
+        : x < 0.0001
+          ? '< 0.01%'
+          : `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`;
+  const coverNote = (c) =>
+    `All member states’ surpluses together, ${c.surplus > 0 ? euro(c.surplus) : 'none'}, against ${euro(c.imports)} of Europe’s imports from outside the EU (${LAST})${c.share >= 1.05 ? `: ${c.share >= 10 ? Math.round(c.share) : c.share.toFixed(1)} times the cut` : ''}. A surplus is what a member state sells outside the EU beyond its own imports from there. Colour thresholds: our choice.`;
+  // the member states' surpluses together under their heading, the share in its five-level colour (DEC-064)
+  const coverLine = (c, of) =>
+    `<span data-tip="Member surpluses together" data-tip-kicker="${esc(`${finePct(c.share)} ${of}`)}" data-tip-note="${esc(coverNote(c))}" data-tip-scale="cutCovered" data-tip-value="${c.share}">Together ${c.surplus > 0 ? `+${euro(c.surplus)}` : 'no surplus'} · <b style="color:${levelColour(c.share, 'cutCovered')}">${finePct(c.share)}</b> ${esc(of)}</span>`;
+  // the layout keeps its own links (DEC-163): the member states that sell 5% or more of Europe's exports of an element,
+  // as before the lines showed the surpluses, so every circle keeps its place
+  const layoutOut = new Map(outOf),
+    layoutInto = new Map(intoOf);
+  Object.entries(MEMBERS.members).forEach(([code, m]) =>
+    Object.keys(m.production ?? {}).forEach((key) => {
+      const n = elementOfKey(key);
+      if (!n || euShare(code, key) < 0.05) return;
+      const l = { source: `mb:${code}`, target: n.id };
+      layoutOut.set(l.source, [...(layoutOut.get(l.source) ?? []), l]);
+      layoutInto.set(l.target, [...(layoutInto.get(l.target) ?? []), l]);
+    }),
+  );
   const SELLS = [];
   Object.entries(MEMBERS.members).forEach(([code, m]) =>
     Object.keys(m.production ?? {}).forEach((key) => {
       const n = elementOfKey(key),
-        share = euShare(code, key);
-      if (n && share >= 0.05) SELLS.push({ source: `mb:${code}`, target: n.id, kind: 'sells', share });
+        surplus = surplusOf(code, key) ?? 0;
+      if (n && surplus > 0) SELLS.push({ source: `mb:${code}`, target: n.id, kind: 'sells', surplus });
     }),
   );
   SELLS.forEach((l) => {
     outOf.set(l.source, [...(outOf.get(l.source) ?? []), l]);
     intoOf.set(l.target, [...(intoOf.get(l.target) ?? []), l]);
   });
+  // each element's first possible source: the largest surplus
   const firstSell = new Set();
   model.nodes.filter(isStep).forEach((n) => {
     const top = (intoOf.get(n.id) ?? [])
       .filter((l) => l.kind === 'sells')
-      .sort((a, b) => b.share - a.share)[0];
+      .sort((a, b) => b.surplus - a.surplus)[0];
     if (top) firstSell.add(`${top.source}>${n.id}`);
   });
   // each element's first state supplier: its supply link stays drawn at rest, so nothing hangs without a source
@@ -243,8 +283,8 @@ export function mountLineage(root, life) {
     };
     return f;
   };
-  const depth = memo((id) => (intoOf.get(id) ?? []).map((l) => l.source));
-  const tail = memo((id) => (outOf.get(id) ?? []).map((l) => l.target));
+  const depth = memo((id) => (layoutInto.get(id) ?? []).map((l) => l.source));
+  const tail = memo((id) => (layoutOut.get(id) ?? []).map((l) => l.target));
   const LASTCOL = Math.max(...LINEAGE.map((n) => tail(n.id)));
   const COL = new Map(
     LINEAGE.map((n) => [n.id, isSeller(n) ? 0 : isStep(n) ? depth(n.id) : LASTCOL - tail(n.id)]),
@@ -256,7 +296,14 @@ export function mountLineage(root, life) {
   model.links
     .filter((l) => l.kind === 'supplies')
     .forEach((l) => weight.set(l.source, (weight.get(l.source) ?? 0) + (l.share?.last ?? 0)));
-  SELLS.forEach((l) => weight.set(l.source, (weight.get(l.source) ?? 0) + l.share));
+  // the member states keep their order: by their shares of Europe's exports, from 5% of an element's
+  Object.entries(MEMBERS.members).forEach(([code, m]) =>
+    Object.keys(m.production ?? {}).forEach((key) => {
+      const share = euShare(code, key);
+      if (elementOfKey(key) && share >= 0.05)
+        weight.set(`mb:${code}`, (weight.get(`mb:${code}`) ?? 0) + share);
+    }),
+  );
   const STATES = model.nodes
     .filter((n) => n.kind === 'state')
     .sort((a, b) => (weight.get(b.id) ?? 0) - (weight.get(a.id) ?? 0));
@@ -298,8 +345,8 @@ export function mountLineage(root, life) {
         list.map((n) => [
           n.id,
           forward
-            ? mean(n.id, intoOf.get(n.id) ?? [], 'source')
-            : mean(n.id, outOf.get(n.id) ?? [], 'target'),
+            ? mean(n.id, layoutInto.get(n.id) ?? [], 'source')
+            : mean(n.id, layoutOut.get(n.id) ?? [], 'target'),
         ]),
       );
       list.sort((a, b) => key.get(a.id) - key.get(b.id));
@@ -379,13 +426,13 @@ export function mountLineage(root, life) {
   const inline = (n) => (n.kind === 'stage' ? `${lower(n.name)} (${chainName(n.chain)})` : lower(n.name));
   function restNote(n) {
     if (n.kind === 'member') {
-      const out = SELLS.filter((l) => l.source === n.id).sort((a, b) => b.share - a.share);
+      const out = SELLS.filter((l) => l.source === n.id).sort((a, b) => b.surplus - a.surplus);
       return out.length
-        ? `Sells ${out
+        ? `Sells more than it buys outside the EU: ${out
             .slice(0, 3)
-            .map((l) => `${pct(l.share)} of Europe’s exports of ${inline(node(l.target))}`)
+            .map((l) => `${inline(node(l.target))} +${euro(l.surplus)}`)
             .join(', ')} (${LAST})`
-        : 'Under 5% of Europe’s exports of every element of the lineage';
+        : 'Buys more than it sells outside the EU of every element of the lineage';
     }
     if (n.kind === 'state') {
       const out = (outOf.get(n.id) ?? []).filter((l) => l.kind === 'supplies');
@@ -574,6 +621,17 @@ export function mountLineage(root, life) {
             'Possible sources inside the EU · what each sells to the world beyond its own imports',
           ),
         );
+        const cover = memberCover([key]);
+        if (cover) {
+          // its own cut when several are cut: the column ranks the sellers of one element
+          const what = lower(n ? n.name : key);
+          const of = !state.cuts.includes(n?.id)
+            ? `of Europe’s imports of ${what}`
+            : state.cuts.length > 1
+              ? `of the cut of ${what}`
+              : 'of the cut';
+          into.append(div('wi-col__cover', coverLine(cover, of)));
+        }
         const grid = div('wi-sellers wi-sellers--member');
         COLUMNS[0]
           .filter((x) => x.kind === 'member')
@@ -1941,6 +1999,8 @@ export function mountLineage(root, life) {
     const tab = (id, name) =>
       `<button type="button" role="tab" data-angle="${id}" aria-selected="${angle === id}">${name}</button>`;
     const kinds = [...new Set(cuts.map((c) => KIND_NAME[c.kind]))];
+    // the member states' surpluses against the cut raw materials and stages (a cut state has no such figure)
+    const cover = memberCover(cuts.filter(isStep).map((c) => c.key));
     let h = `<p class="wi-angles__k">Impact by angle</p><h2>If ${esc(andList(cuts.map(title)))} ${cuts.length > 1 ? 'are' : 'is'} missing</h2><div class="tags">${kinds.map((k) => `<span class="tag">${esc(k)}</span>`).join('')}<span class="tag fin">traces dependencies</span></div>`;
     h += `<div class="carto-facts">${factsHtml([
       {
@@ -1958,6 +2018,16 @@ export function mountLineage(root, life) {
         label: 'strategic functions hit',
         tone: count('function') ? 'bad' : '',
       },
+      ...(cover
+        ? [
+            {
+              value: finePct(cover.share),
+              label: 'of the cut covered · by member surpluses',
+              range: { value: cover.share, scale: 'cutCovered' },
+              note: coverNote(cover),
+            },
+          ]
+        : []),
     ])}</div>`;
     h += `<div class="wi-tabs" role="tablist">${tab('geo', 'Geography')}${tab('fn', 'Function')}${tab('chain', 'Chain')}${tab('time', 'Time')}</div>`;
     if (angle === 'geo') {

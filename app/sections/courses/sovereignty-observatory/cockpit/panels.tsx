@@ -43,24 +43,27 @@ export function ReadingPanel({ lens, step, resolve }: { lens: Lens; step: Step; 
   const eu = !member;
   return (
     <article className="obs-reading" aria-label={`Reading of ${step.title}`}>
-      <HudLabel icon={lens.glyph} tone="gold">
-        {lens.name} · the analysis
-      </HudLabel>
-      <h3>
-        <Glyphs text={step.title} />
-      </h3>
-      {READS[lens.id] && (
-        <Link
-          className="obs-reads"
-          to={READS[lens.id].to}
-          prefetch="intent"
-          viewTransition
-          data-tip="The cartography behind this watch"
-          data-tip-note={`The systemic cartography sets what the ${lens.name} watch measures: it reads ${READS[lens.id].name}`}
-        >
-          <Icon name="map" /> Reads {READS[lens.id].name} <span aria-hidden="true">→</span>
-        </Link>
-      )}
+      {/* The head sits high, one tight group (DEC-159). */}
+      <header className="obs-reading__head">
+        <HudLabel icon={lens.glyph} tone="gold">
+          {lens.name} · the analysis
+        </HudLabel>
+        <h3>
+          <Glyphs text={step.title} />
+        </h3>
+        {READS[lens.id] && (
+          <Link
+            className="obs-reads"
+            to={READS[lens.id].to}
+            prefetch="intent"
+            viewTransition
+            data-tip="The cartography behind this watch"
+            data-tip-note={`The systemic cartography sets what the ${lens.name} watch measures: it reads ${READS[lens.id].name}`}
+          >
+            <Icon name="map" /> Reads {READS[lens.id].name} <span aria-hidden="true">→</span>
+          </Link>
+        )}
+      </header>
       <HudBox icon="question" label="The question">
         <p>
           <Glyphs text={VIEW_CARDS[step.id]?.ask ?? step.question} />
@@ -172,20 +175,23 @@ export function EvidencePanel({
   const item = rowOf(evidence.id);
   return (
     <article className="obs-evidence" aria-live="polite">
-      <button type="button" className="obs-link" onClick={onClose}>
-        ← Back
-      </button>
-      {evidence.kicker && (
-        <p className="obs-evidence__kicker">
-          <Lines text={evidence.kicker} />
-        </p>
-      )}
-      <h3 className={item ? 'obs-evidence__title' : undefined}>
-        {item && <ItemImage kind={item.kind} code={item.key} />}
-        <span>
-          <Lines text={evidence.title} />
-        </span>
-      </h3>
+      {/* The head sits high, one tight group (DEC-159). */}
+      <header className="obs-evidence__head">
+        <button type="button" className="obs-link" onClick={onClose}>
+          ← Back
+        </button>
+        {evidence.kicker && (
+          <p className="obs-evidence__kicker">
+            <Lines text={evidence.kicker} />
+          </p>
+        )}
+        <h3 className={item ? 'obs-evidence__title' : undefined}>
+          {item && <ItemImage kind={item.kind} code={item.key} />}
+          <span>
+            <Lines text={evidence.title} />
+          </span>
+        </h3>
+      </header>
       {evidence.verdict && <Verdict {...evidence.verdict} />}
       {series ? (
         <YearLine rows={rows} />
