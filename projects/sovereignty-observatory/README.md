@@ -4,7 +4,7 @@
 
 My individual project for the **Data Visualisation & BI** course at EFREI (BDML2): an Observatory that answers this question, edition after edition, from official EU datasets. It is built for an analyst in an EU economic-security unit who must spot the dependencies a foreign state could turn against Europe, decide which to treat first, and recommend the lever that keeps Europe's essential functions running. It is a dashboard in my portfolio, `/courses/sovereignty-observatory`, published as an **edition** (Edition 2026 · data to 2025).
 
-🎬 [Demo video](https://efrei.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=9ef6ac8c-b9c3-4651-a69e-b512015bf50f&start=0) (10:32, EFREI Panopto; 💡 play it at 1.5× speed, about 7 minutes) · 🧭 [Decision Support / Recommendations](http://127.0.0.1:8901/courses/sovereignty-observatory?panel=decision) · 🚀 [The portfolio's README](../../README.md)
+🎬 [Demo video](https://efrei.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=9ef6ac8c-b9c3-4651-a69e-b512015bf50f&start=0) (10:32, EFREI Panopto; 💡 play it at 1.5× speed, about 7 minutes; also in the ZIP: `video/Videofile.mp4`) · 🧭 [Decision Support / Recommendations](http://127.0.0.1:8901/courses/sovereignty-observatory?panel=decision) · 🚀 [The portfolio's README](../../README.md)
 
 > 🧭 The Decision Support / Recommendations link opens once the site runs ([Review it in five minutes](#review-it-in-five-minutes)): the answer of the edition, three key insights, two recommendations and one limitation, each pointing to the view that holds its evidence.
 
@@ -15,6 +15,8 @@ My individual project for the **Data Visualisation & BI** course at EFREI (BDML2
 ## 🧑‍🏫 Review it in five minutes
 
 The edition's data is in the repository, so the dashboard runs without the pipeline. You need **Node.js 22 or later** with npm. Get the code, then work from the repository's root folder (the one that holds `package.json`):
+
+> 📦 **From the ZIP**: unzip it, open a terminal in the unzipped folder (the one that holds `package.json`), and skip the first two commands below, `git clone` and `cd`. The ZIP also holds the demo video: `video/Videofile.mp4`.
 
 ```bash
 git clone https://github.com/oneMoreSteph/stephane-singery-professional-site.git
